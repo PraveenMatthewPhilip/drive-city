@@ -98,6 +98,7 @@ function WrapHoverBookingContent({
       endTime={endTime}
       isVacation={isVacation}
       iconsCompact={false}
+      showInstructor={true}
     />
   )
 }
@@ -109,6 +110,7 @@ type StackedBookingContentProps = Omit<
   iconsCompact?: boolean
   verticalName?: boolean
   moreThanTwoItems?: boolean
+  showInstructor?: boolean
 }
 
 function StackedBookingContent({
@@ -123,6 +125,7 @@ function StackedBookingContent({
   iconsCompact = true,
   verticalName = false,
   moreThanTwoItems = false,
+  showInstructor = true,
 }: StackedBookingContentProps) {
   const nameTitle = isVacation
     ? `${studentName} · ${instructorName}`
@@ -131,7 +134,7 @@ function StackedBookingContent({
   const displayName = moreThanTwoItems ? studentName.split(/\s+/)[0] : studentName
 
   return (
-    <div className="@container flex h-full min-h-0 w-full flex-col items-start gap-0.5">
+    <div className="@container flex min-h-0 w-full flex-col items-start gap-0.5">
       {/* First line: Time */}
       {!isVacation ? (
         <p
@@ -182,7 +185,7 @@ function StackedBookingContent({
       </div>
 
       {/* Third line: Instructor name */}
-      {!isVacation && (
+      {!isVacation && showInstructor && (
         <p
           className={cn(
             "min-w-0 truncate leading-none text-foreground/70",
@@ -211,9 +214,11 @@ function BookingCardContent({
   isVacation = false,
   verticalName = false,
   moreThanTwoItems = false,
+  isShortBooking = false,
 }: Omit<BookingCardContentProps, "instructorInitials" | "instructorPhotoUrl"> & {
   verticalName?: boolean
   moreThanTwoItems?: boolean
+  isShortBooking?: boolean
 }) {
   if (wrapContent && expanded) {
     return (
@@ -244,6 +249,7 @@ function BookingCardContent({
         iconsCompact={compact || wrapContent}
         verticalName={verticalName}
         moreThanTwoItems={moreThanTwoItems}
+        showInstructor={!isShortBooking}
       />
     )
   }
@@ -261,6 +267,7 @@ function BookingCardContent({
       iconsCompact={compact}
       verticalName={false}
       moreThanTwoItems={false}
+      showInstructor={true}
     />
   )
 }
@@ -291,6 +298,14 @@ export function BookingCard({
     style.column,
     style.columns
   )
+  // Calculate booking duration in minutes from HH:MM format
+  const parseTimeToMinutes = (time: string) => {
+    const [hours, minutes] = time.split(':').map(Number)
+    return hours * 60 + minutes
+  }
+  const durationMinutes = parseTimeToMinutes(endTime) - parseTimeToMinutes(startTime)
+  const isShortBooking = durationMinutes < 60
+
   const cardStyle = {
     backgroundColor,
     borderColor: accentColor,
@@ -382,6 +397,7 @@ export function BookingCard({
           isVacation={isVacation}
           verticalName={view === 'week' && style.columns > 2}
           moreThanTwoItems={view === 'week' && style.columns > 2}
+          isShortBooking={isShortBooking}
         />
       </article>
 
@@ -414,7 +430,7 @@ export function BookingCard({
             : "100%",
           minWidth: isHovered && wrapContent ? wrapHoverExpandedStyle.minWidth : undefined,
           minHeight: "100%",
-          height: "100%",
+          height: isHovered ? "auto" : "100%",
           ...cardStyle,
         }}
       >
@@ -432,6 +448,7 @@ export function BookingCard({
           isVacation={isVacation}
           verticalName={false}
           moreThanTwoItems={false}
+          isShortBooking={false}
         />
       </article>
     </div>
