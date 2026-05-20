@@ -14,9 +14,6 @@ import type { ClassStatus, LessonClassType, VehicleType } from "@/types/classes"
 const hoverTransitionClassName =
   "transition-all duration-300 ease-in-out motion-reduce:transition-none"
 
-const studentLinkClassName =
-  "relative z-20 min-w-0 flex-1 text-left font-semibold leading-tight hover:underline focus-visible:underline focus-visible:outline-none"
-
 type BookingCardProps = {
   studentName: string
   instructorId: string
@@ -33,7 +30,6 @@ type BookingCardProps = {
   compact?: boolean
   isVacation?: boolean
   onClick?: () => void
-  onStudentClick?: () => void
   onDuplicate?: () => void
 }
 
@@ -63,7 +59,6 @@ type BookingCardContentProps = {
   compact: boolean
   expanded: boolean
   isVacation?: boolean
-  onStudentClick?: () => void
 }
 
 function StudentNameHeading({
@@ -72,43 +67,24 @@ function StudentNameHeading({
   isVacation,
   expanded,
   compact,
-  onStudentClick,
 }: {
   studentName: string
   instructorName: string
   isVacation: boolean
   expanded: boolean
   compact: boolean
-  onStudentClick?: () => void
 }) {
   const title = isVacation ? `${studentName} · ${instructorName}` : studentName
-  const className = cn(
-    studentLinkClassName,
-    expanded ? "text-sm whitespace-normal" : "truncate",
-    compact && !expanded ? "text-[11px]" : "text-sm",
-    !onStudentClick && "cursor-default hover:no-underline"
-  )
-
-  if (onStudentClick && !isVacation) {
-    return (
-      <button
-        type="button"
-        data-calendar-student-link
-        title={title}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation()
-          onStudentClick()
-        }}
-        className={className}
-      >
-        {studentName}
-      </button>
-    )
-  }
 
   return (
-    <h3 className={className} title={title}>
+    <h3
+      className={cn(
+        "min-w-0 flex-1 truncate text-left font-semibold leading-tight",
+        expanded ? "text-sm whitespace-normal" : "truncate",
+        compact && !expanded ? "text-[11px]" : "text-sm"
+      )}
+      title={title}
+    >
       {studentName}
     </h3>
   )
@@ -126,7 +102,6 @@ function BookingCardContent({
   compact,
   expanded,
   isVacation = false,
-  onStudentClick,
 }: BookingCardContentProps) {
   const iconCompact = compact && !expanded
   const metaClassName = cn(
@@ -144,7 +119,6 @@ function BookingCardContent({
             isVacation={isVacation}
             expanded={expanded}
             compact={compact}
-            onStudentClick={onStudentClick}
           />
           {!isVacation ? (
             <BookingTypeIcons
@@ -198,7 +172,6 @@ export function BookingCard({
   compact = false,
   isVacation = false,
   onClick,
-  onStudentClick,
   onDuplicate,
 }: BookingCardProps) {
   const [isHovered, setIsHovered] = useState(false)
@@ -215,13 +188,6 @@ export function BookingCard({
   }
 
   const handleBookingActivate = (event: MouseEvent | KeyboardEvent) => {
-    if (
-      event.target instanceof Element &&
-      event.target.closest("[data-calendar-student-link]")
-    ) {
-      return
-    }
-
     event.stopPropagation()
     setIsHovered(false)
     onClick?.()
@@ -290,7 +256,6 @@ export function BookingCard({
           compact={compact}
           expanded={false}
           isVacation={isVacation}
-          onStudentClick={onStudentClick}
         />
       </article>
 
@@ -330,7 +295,6 @@ export function BookingCard({
           compact={false}
           expanded
           isVacation={isVacation}
-          onStudentClick={onStudentClick}
         />
       </article>
     </div>

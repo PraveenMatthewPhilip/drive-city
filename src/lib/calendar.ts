@@ -44,6 +44,11 @@ export function toDateKey(date: Date) {
   return `${year}-${month}-${day}`
 }
 
+export function parseDateKey(dateKey: string) {
+  const [year, month, day] = dateKey.split("-").map(Number)
+  return new Date(year, month - 1, day)
+}
+
 export function isSameDay(a: Date, b: Date) {
   return toDateKey(a) === toDateKey(b)
 }

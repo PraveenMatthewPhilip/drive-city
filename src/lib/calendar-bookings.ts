@@ -10,6 +10,8 @@ export type ResolvedBooking = {
   id: string
   kind: "class" | "vacation"
   vacationId?: string
+  startDate?: string
+  endDate?: string
   studentId?: string
   studentName: string
   instructorId: string
@@ -130,11 +132,21 @@ export function getClassesForDate(
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
 }
 
+function vacationIncludesDate(booking: ResolvedBooking, dateKey: string) {
+  if (booking.startDate && booking.endDate) {
+    return dateKey >= booking.startDate && dateKey <= booking.endDate
+  }
+
+  return booking.date === dateKey
+}
+
 export function getVacationsForDate(
   bookings: ResolvedBooking[],
   dateKey: string
 ) {
   return bookings
-    .filter((booking) => booking.date === dateKey && booking.kind === "vacation")
+    .filter(
+      (booking) => booking.kind === "vacation" && vacationIncludesDate(booking, dateKey)
+    )
     .sort((a, b) => a.instructorName.localeCompare(b.instructorName))
 }

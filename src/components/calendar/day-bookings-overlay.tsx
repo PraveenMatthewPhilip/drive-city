@@ -8,14 +8,12 @@ import type { ResolvedBooking } from "@/lib/calendar-bookings"
 type DayBookingsOverlayProps = {
   bookings: ResolvedBooking[]
   onBookingClick?: (bookingId: string) => void
-  onSelectStudent?: (studentId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
 }
 
 export function DayBookingsOverlay({
   bookings,
   onBookingClick,
-  onSelectStudent,
   onBookingDuplicate,
 }: DayBookingsOverlayProps) {
   const layouts = useMemo(() => layoutDayBookings(bookings), [bookings])
@@ -50,11 +48,6 @@ export function DayBookingsOverlay({
             style={layout}
             compact={layout.columns > 1}
             onClick={() => onBookingClick?.(booking.id)}
-            onStudentClick={
-              booking.studentId
-                ? () => onSelectStudent?.(booking.studentId!)
-                : undefined
-            }
             onDuplicate={
               onBookingDuplicate
                 ? () => onBookingDuplicate(booking.id)

@@ -8,7 +8,6 @@ type WeekCalendarProps = {
   bookings: ResolvedBooking[]
   onSlotClick?: (dateKey: string, startTime: string) => void
   onBookingClick?: (bookingId: string) => void
-  onSelectStudent?: (studentId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
 }
 
@@ -17,7 +16,6 @@ export function WeekCalendar({
   bookings,
   onSlotClick,
   onBookingClick,
-  onSelectStudent,
   onBookingDuplicate,
 }: WeekCalendarProps) {
   const today = new Date()
@@ -73,7 +71,6 @@ export function WeekCalendar({
             bookings={bookings}
             onSlotClick={onSlotClick}
             onBookingClick={onBookingClick}
-            onSelectStudent={onSelectStudent}
             onBookingDuplicate={onBookingDuplicate}
           />
         </div>

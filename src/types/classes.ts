@@ -14,12 +14,13 @@ export type BookedClass = {
   startTime: string
   endTime: string
   status: ClassStatus
+  paid: boolean
   vehicleType: VehicleType
   classType: LessonClassType
   notes: string
 }
 
-export type NewBooking = Omit<BookedClass, "id" | "status">
+export type NewBooking = Omit<BookedClass, "id" | "status" | "paid">
 
 export type InstructorVacation = {
   id: string

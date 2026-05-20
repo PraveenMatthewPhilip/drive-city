@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 
-import { ClassStatusBadge } from "@/components/class-status-badge"
-import { DetailField } from "@/components/detail-section"
+import { BookingDetailsPanel } from "@/components/calendar/booking-details-panel"
 import { StudentAutocomplete } from "@/components/students/student-autocomplete"
 import { Button } from "@/components/ui/button"
 import {
@@ -24,12 +23,6 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { addMinutesToTime } from "@/lib/calendar"
 import { createDuplicateBookingForm } from "@/lib/duplicate-booking"
-import {
-  formatDate,
-  formatLessonClassType,
-  formatTimeRange,
-  formatVehicleType,
-} from "@/lib/format"
 import type {
   BookedClass,
   ClassStatus,
@@ -37,6 +30,7 @@ import type {
   VehicleType,
 } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
+import { PencilIcon, Trash2Icon } from "lucide-react"
 
 export type BookingDraft = {
   date: string
@@ -57,6 +51,7 @@ type BookingDialogProps = {
   initialDraft?: BookingDraft
   onEnterEdit?: () => void
   onCancelEdit?: () => void
+  onSelectStudent?: (studentId: string) => void
   onCreate: (booking: Omit<BookedClass, "id">) => void
   onUpdate: (booking: BookedClass) => void
   onDelete: (bookingId: string) => void
@@ -72,6 +67,7 @@ type BookingForm = {
   classType: LessonClassType
   notes: string
   status: ClassStatus
+  paid: boolean
 }
 
 function createEmptyForm(
@@ -88,6 +84,7 @@ function createEmptyForm(
     classType: "driving-hour",
     notes: "",
     status: "scheduled",
+    paid: false,
   }
 }
 
@@ -102,6 +99,7 @@ function formFromBooking(booking: BookedClass): BookingForm {
     classType: booking.classType,
     notes: booking.notes,
     status: booking.status,
+    paid: booking.paid,
   }
 }
 
@@ -117,6 +115,7 @@ export function BookingDialog({
   initialDraft,
   onEnterEdit,
   onCancelEdit,
+  onSelectStudent,
   onCreate,
   onUpdate,
   onDelete,
@@ -158,8 +157,8 @@ export function BookingDialog({
       const duplicateForm = createDuplicateBookingForm(duplicateFrom)
       setForm(
         lockedInstructorId
-          ? { ...duplicateForm, instructorId: lockedInstructorId }
-          : duplicateForm
+          ? { ...duplicateForm, instructorId: lockedInstructorId, paid: false }
+          : { ...duplicateForm, paid: false }
       )
       return
     }
@@ -203,6 +202,7 @@ export function BookingDialog({
       startTime: form.startTime,
       endTime: form.endTime,
       status: form.status,
+      paid: form.paid,
       vehicleType: form.vehicleType,
       classType: form.classType,
       notes: form.notes.trim(),
@@ -211,7 +211,7 @@ export function BookingDialog({
     if (isEditMode && booking) {
       onUpdate({ ...payload, id: booking.id })
     } else {
-      onCreate(payload)
+      onCreate({ ...payload, status: "scheduled", paid: false })
     }
 
     onOpenChange(false)
@@ -230,6 +230,22 @@ export function BookingDialog({
     onOpenChange(false)
   }
 
+  const handleMarkCompleted = () => {
+    if (!booking || booking.status === "completed") {
+      return
+    }
+
+    onUpdate({ ...booking, status: "completed" })
+  }
+
+  const handleMarkPaid = () => {
+    if (!booking || booking.paid) {
+      return
+    }
+
+    onUpdate({ ...booking, paid: true })
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -238,73 +254,62 @@ export function BookingDialog({
             <DialogHeader>
               <DialogTitle>Class details</DialogTitle>
               <DialogDescription>
-                Review the scheduled class details.
+                Scheduled lesson overview
               </DialogDescription>
             </DialogHeader>
 
-            <dl className="grid max-h-[70vh] gap-4 overflow-y-auto py-2 sm:grid-cols-2">
-              <DetailField
-                label="Student"
-                value={
-                  viewStudent
-                    ? `${viewStudent.firstName} ${viewStudent.lastName}`
-                    : "—"
-                }
-              />
-              <DetailField
-                label="Instructor"
-                value={
-                  viewInstructor
-                    ? `${viewInstructor.firstName} ${viewInstructor.lastName}`
-                    : "—"
-                }
-              />
-              <DetailField
-                label="Color"
-                value={
-                  <span
-                    className="inline-block size-4 rounded-full ring-1 ring-border"
-                    style={{
-                      backgroundColor:
-                        viewInstructor?.defaultColor ?? "#d4d4d8",
-                    }}
-                    aria-label={
-                      viewInstructor
-                        ? `Instructor color ${viewInstructor.defaultColor}`
-                        : "Instructor color"
+            <BookingDetailsPanel
+              booking={booking}
+              student={viewStudent}
+              instructor={viewInstructor}
+              onSelectStudent={
+                onSelectStudent
+                  ? (studentId) => {
+                      onSelectStudent(studentId)
+                      onOpenChange(false)
                     }
-                  />
-                }
-              />
-              <DetailField label="Date" value={formatDate(booking.date)} />
-              <DetailField
-                label="Time"
-                value={formatTimeRange(booking.startTime, booking.endTime)}
-              />
-              <DetailField
-                label="Vehicle type"
-                value={formatVehicleType(booking.vehicleType)}
-              />
-              <DetailField
-                label="Class type"
-                value={formatLessonClassType(booking.classType)}
-              />
-              <DetailField
-                label="Status"
-                value={<ClassStatusBadge status={booking.status} />}
-              />
-              <DetailField
-                label="Notes"
-                value={booking.notes.trim() || "—"}
-              />
-            </dl>
+                  : undefined
+              }
+            />
 
-            <DialogFooter className="pt-2 sm:justify-between">
-              <span />
-              {canEdit && onEnterEdit ? (
-                <Button type="button" onClick={onEnterEdit}>
-                  Edit
+            <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row sm:justify-between">
+              {canEdit ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={handleDelete}
+                >
+                  <Trash2Icon />
+                  Delete
                 </Button>
+              ) : (
+                <span />
+              )}
+              {canEdit ? (
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleMarkCompleted}
+                    disabled={booking.status === "completed"}
+                  >
+                    Completed
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleMarkPaid}
+                    disabled={booking.paid}
+                  >
+                    Paid
+                  </Button>
+                  {onEnterEdit ? (
+                    <Button type="button" onClick={onEnterEdit}>
+                      <PencilIcon />
+                      Edit class
+                    </Button>
+                  ) : null}
+                </div>
               ) : null}
             </DialogFooter>
           </>
@@ -481,27 +486,44 @@ export function BookingDialog({
               </div>
 
               {isEditMode ? (
-                <div className="grid gap-2">
-                  <Label>Status</Label>
-                  <Select
-                    value={form.status}
-                    onValueChange={(value) =>
-                      setForm((current) => ({
-                        ...current,
-                        status: value as ClassStatus,
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="scheduled">Scheduled</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                <>
+                  <div className="grid gap-2">
+                    <Label>Status</Label>
+                    <Select
+                      value={form.status}
+                      onValueChange={(value) =>
+                        setForm((current) => ({
+                          ...current,
+                          status: value as ClassStatus,
+                        }))
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="scheduled">Scheduled</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={form.paid}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          paid: event.target.checked,
+                        }))
+                      }
+                      className="size-4 rounded border-input"
+                    />
+                    Paid
+                  </label>
+                </>
               ) : null}
 
               <div className="grid gap-2">

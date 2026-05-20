@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useState } from "react"
+import { useEffect, useState } from "react"
 
-import { DetailField } from "@/components/detail-section"
+import { VacationDetailsPanel } from "@/components/calendar/vacation-details-panel"
 import { Button } from "@/components/ui/button"
+import { DateRangePicker } from "@/components/ui/date-range-picker"
 import {
   Dialog,
   DialogContent,
@@ -25,9 +26,9 @@ import {
   CALENDAR_START_HOUR,
   formatHourValue,
 } from "@/lib/calendar"
-import { formatDate, formatTimeRange } from "@/lib/format"
 import type { InstructorVacation } from "@/types/classes"
 import type { Instructor } from "@/types/people"
+import { PencilIcon, Trash2Icon } from "lucide-react"
 
 export type VacationDraft = {
   startDate: string
@@ -37,12 +38,14 @@ export type VacationDraft = {
 type VacationDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  mode: "create" | "view"
+  mode: "create" | "view" | "edit"
   canEdit?: boolean
   instructors: Instructor[]
   lockedInstructorId?: string | null
   vacation?: InstructorVacation | null
   initialDraft?: VacationDraft
+  onEnterEdit?: () => void
+  onCancelEdit?: () => void
   onCreate: (vacation: Omit<InstructorVacation, "id">) => void
   onUpdate: (vacation: InstructorVacation) => void
   onDelete: (vacationId: string) => void
@@ -92,13 +95,6 @@ function formFromVacation(vacation: InstructorVacation): VacationForm {
   }
 }
 
-function isVacationAllDay(vacation: InstructorVacation) {
-  return (
-    vacation.startTime === defaultAllDayStart &&
-    vacation.endTime === defaultAllDayEnd
-  )
-}
-
 export function VacationDialog({
   open,
   onOpenChange,
@@ -108,6 +104,8 @@ export function VacationDialog({
   lockedInstructorId = null,
   vacation,
   initialDraft,
+  onEnterEdit,
+  onCancelEdit,
   onCreate,
   onUpdate,
   onDelete,
@@ -117,29 +115,23 @@ export function VacationDialog({
       ? createEmptyForm(initialDraft)
       : createEmptyForm({ startDate: "", endDate: "" })
   )
-  const [isEditing, setIsEditing] = useState(false)
 
   const selectedInstructor = instructors.find(
     (instructor) => instructor.id === form.instructorId
   )
-  const showReadonlyDetails = mode === "view" && !isEditing
-  const showForm = mode === "create" || (mode === "view" && isEditing)
-
-  useLayoutEffect(() => {
-    if (open && mode === "view") {
-      setIsEditing(false)
-    }
-  }, [open, mode, vacation?.id])
+  const viewInstructor = vacation
+    ? instructors.find((instructor) => instructor.id === vacation.instructorId)
+    : undefined
+  const isViewMode = mode === "view"
+  const isEditMode = mode === "edit"
 
   useEffect(() => {
     if (!open) {
-      setIsEditing(false)
       return
     }
 
-    if (mode === "view" && vacation) {
+    if ((mode === "view" || mode === "edit") && vacation) {
       setForm(formFromVacation(vacation))
-      setIsEditing(false)
       return
     }
 
@@ -148,14 +140,14 @@ export function VacationDialog({
     }
   }, [open, mode, vacation, initialDraft, lockedInstructorId])
 
-  const handleStartDateChange = (startDate: string) => {
+  const handleDateRangeChange = (range: {
+    startDate: string
+    endDate: string
+  }) => {
     setForm((current) => ({
       ...current,
-      startDate,
-      endDate:
-        !current.endDate || current.endDate < startDate
-          ? startDate
-          : current.endDate,
+      startDate: range.startDate,
+      endDate: range.endDate,
     }))
   }
 
@@ -184,20 +176,10 @@ export function VacationDialog({
       notes: form.notes.trim(),
     }
 
-    if (mode === "view" && vacation) {
+    if (isEditMode && vacation) {
       onUpdate({ ...payload, id: vacation.id })
     } else {
       onCreate(payload)
-    }
-
-    onOpenChange(false)
-  }
-
-  const handleCancelEdit = () => {
-    if (mode === "view" && vacation) {
-      setForm(formFromVacation(vacation))
-      setIsEditing(false)
-      return
     }
 
     onOpenChange(false)
@@ -218,61 +200,55 @@ export function VacationDialog({
     onOpenChange(false)
   }
 
-  const dialogTitle = showReadonlyDetails
-    ? "Vacation details"
-    : mode === "view" && isEditing
-      ? "Edit vacation"
-      : "Add vacation"
-
-  const dialogDescription = showReadonlyDetails
-    ? "Review the scheduled vacation details."
-    : mode === "view" && isEditing
-      ? "Update the vacation details below."
-      : "Block time off on the calendar for an instructor."
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>{dialogTitle}</DialogTitle>
-            <DialogDescription>{dialogDescription}</DialogDescription>
-          </DialogHeader>
+        {isViewMode && vacation ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Vacation details</DialogTitle>
+              <DialogDescription>Scheduled time off overview</DialogDescription>
+            </DialogHeader>
 
-          {showReadonlyDetails && vacation ? (
-            <dl className="grid max-h-[70vh] gap-4 overflow-y-auto py-2 sm:grid-cols-2">
-              <DetailField
-                label="Instructor"
-                value={
-                  selectedInstructor
-                    ? `${selectedInstructor.firstName} ${selectedInstructor.lastName}`
-                    : "—"
-                }
-              />
-              <DetailField
-                label="Start date"
-                value={formatDate(vacation.startDate)}
-              />
-              <DetailField
-                label="End date"
-                value={formatDate(vacation.endDate)}
-              />
-              <DetailField
-                label="Time"
-                value={
-                  isVacationAllDay(vacation)
-                    ? "All day"
-                    : formatTimeRange(vacation.startTime, vacation.endTime)
-                }
-              />
-              <DetailField
-                label="Notes"
-                value={vacation.notes.trim() || "—"}
-              />
-            </dl>
-          ) : null}
+            <VacationDetailsPanel
+              vacation={vacation}
+              instructor={viewInstructor}
+            />
 
-          {showForm ? (
+            <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row sm:justify-between">
+              {canEdit ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={handleDelete}
+                >
+                  <Trash2Icon />
+                  Delete
+                </Button>
+              ) : (
+                <span />
+              )}
+              {canEdit && onEnterEdit ? (
+                <Button type="button" onClick={onEnterEdit}>
+                  <PencilIcon />
+                  Edit vacation
+                </Button>
+              ) : null}
+            </DialogFooter>
+          </>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <DialogHeader>
+              <DialogTitle>
+                {isEditMode ? "Edit vacation" : "Add vacation"}
+              </DialogTitle>
+              <DialogDescription>
+                {isEditMode
+                  ? "Update the vacation details below."
+                  : "Block time off on the calendar for an instructor."}
+              </DialogDescription>
+            </DialogHeader>
+
             <div className="grid max-h-[70vh] gap-4 overflow-y-auto py-2">
               <div className="grid gap-2">
                 <Label>Instructor</Label>
@@ -310,36 +286,15 @@ export function VacationDialog({
                 )}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="vacation-start-date">Start date</Label>
-                  <Input
-                    id="vacation-start-date"
-                    type="date"
-                    value={form.startDate}
-                    onChange={(event) =>
-                      handleStartDateChange(event.target.value)
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="grid gap-2">
-                  <Label htmlFor="vacation-end-date">End date</Label>
-                  <Input
-                    id="vacation-end-date"
-                    type="date"
-                    value={form.endDate}
-                    min={form.startDate}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        endDate: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                </div>
+              <div className="grid gap-2">
+                <Label htmlFor="vacation-date-range">Date range</Label>
+                <DateRangePicker
+                  id="vacation-date-range"
+                  startDate={form.startDate}
+                  endDate={form.endDate}
+                  onChange={handleDateRangeChange}
+                  placeholder="Select vacation dates"
+                />
               </div>
 
               <label className="flex items-center gap-2 text-sm">
@@ -404,51 +359,32 @@ export function VacationDialog({
                 />
               </div>
             </div>
-          ) : null}
 
-          <DialogFooter className="pt-2 sm:justify-between">
-            {showReadonlyDetails ? (
-              <>
+            <DialogFooter className="pt-2 sm:justify-between">
+              {isEditMode && canEdit ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={handleDelete}
+                >
+                  Delete vacation
+                </Button>
+              ) : (
                 <span />
-                {canEdit ? (
-                  <Button type="button" onClick={() => setIsEditing(true)}>
-                    Edit
+              )}
+              <div className="flex gap-2">
+                {isEditMode && onCancelEdit ? (
+                  <Button type="button" variant="outline" onClick={onCancelEdit}>
+                    Cancel
                   </Button>
                 ) : null}
-              </>
-            ) : (
-              <>
-                {mode === "view" && isEditing && canEdit ? (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onClick={handleDelete}
-                  >
-                    Delete vacation
-                  </Button>
-                ) : (
-                  <span />
-                )}
-                <div className="flex gap-2">
-                  {mode === "view" && isEditing ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleCancelEdit}
-                    >
-                      Cancel
-                    </Button>
-                  ) : null}
-                  <Button type="submit">
-                    {mode === "view" && isEditing
-                      ? "Save changes"
-                      : "Add vacation"}
-                  </Button>
-                </div>
-              </>
-            )}
-          </DialogFooter>
-        </form>
+                <Button type="submit">
+                  {isEditMode ? "Save changes" : "Add vacation"}
+                </Button>
+              </div>
+            </DialogFooter>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   )

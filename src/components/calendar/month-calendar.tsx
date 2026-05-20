@@ -1,4 +1,7 @@
+import { Fragment } from "react"
+
 import { BookingChip } from "@/components/calendar/booking-chip"
+import { VacationBarChip } from "@/components/calendar/vacation-bar"
 import {
   getMonthCalendarDays,
   isSameDay,
@@ -6,7 +9,8 @@ import {
   toDateKey,
 } from "@/lib/calendar"
 import type { ResolvedBooking } from "@/lib/calendar-bookings"
-import { getClassesForDate, getVacationsForDate } from "@/lib/calendar-bookings"
+import { getClassesForDate } from "@/lib/calendar-bookings"
+import { layoutVacationSpans } from "@/lib/calendar-vacations"
 import { cn } from "@/lib/utils"
 
 type MonthCalendarProps = {
@@ -14,7 +18,6 @@ type MonthCalendarProps = {
   bookings: ResolvedBooking[]
   onSelectDay?: (date: Date) => void
   onBookingClick?: (bookingId: string) => void
-  onSelectStudent?: (studentId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
 }
 
@@ -25,11 +28,13 @@ export function MonthCalendar({
   bookings,
   onSelectDay,
   onBookingClick,
-  onSelectStudent,
   onBookingDuplicate,
 }: MonthCalendarProps) {
   const today = new Date()
   const days = getMonthCalendarDays(monthDate)
+  const weeks = Array.from({ length: 6 }, (_, index) =>
+    days.slice(index * 7, index * 7 + 7)
+  )
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-background">
@@ -44,82 +49,115 @@ export function MonthCalendar({
         ))}
       </div>
 
-      <div className="grid grid-cols-7">
-        {days.map((day, index) => {
-          const dateKey = toDateKey(day)
-          const dayVacations = getVacationsForDate(bookings, dateKey)
-          const dayClasses = getClassesForDate(bookings, dateKey)
-          const dayEntries = [...dayVacations, ...dayClasses]
-          const inCurrentMonth = isSameMonth(day, monthDate)
-          const isToday = isSameDay(day, today)
-          const visibleEntries = dayEntries.slice(0, 3)
-          const hiddenCount = dayEntries.length - visibleEntries.length
-          const isLastColumn = index % 7 === 6
+      {weeks.map((weekDays, weekIndex) => {
+        const weekDateKeys = weekDays.map((day) => toDateKey(day))
+        const vacationSpans = layoutVacationSpans(bookings, weekDateKeys)
+        const maxRow =
+          vacationSpans.length > 0
+            ? Math.max(...vacationSpans.map((span) => span.row))
+            : -1
+        const vacationRowCount = maxRow + 1
 
-          return (
-            <div
-              key={dateKey}
-              className={cn(
-                "flex min-h-28 flex-col border-b border-r border-border p-2",
-                isLastColumn && "border-r-0",
-                !inCurrentMonth && "bg-muted/20 text-muted-foreground"
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => onSelectDay?.(day)}
-                className="inline-flex w-fit rounded-full transition-colors hover:bg-muted/40"
-              >
-                <span
-                  className={cn(
-                    "inline-flex size-7 items-center justify-center text-sm font-medium",
-                    isToday && "rounded-full bg-primary text-primary-foreground"
-                  )}
+        return (
+          <Fragment key={weekIndex}>
+            {vacationSpans.length > 0 ? (
+              <div className="grid grid-cols-7 border-b border-border px-1.5 pt-1.5">
+                <div
+                  className="col-span-7 grid gap-1"
+                  style={{
+                    gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                    gridTemplateRows: `repeat(${vacationRowCount}, auto)`,
+                  }}
                 >
-                  {day.getDate()}
-                </span>
-              </button>
-
-              <div className="mt-2 flex flex-1 flex-col gap-1">
-                {visibleEntries.map((booking) => (
-                  <BookingChip
-                    key={booking.id}
-                    studentName={
-                      booking.kind === "vacation"
-                        ? `Vacation · ${booking.instructorName}`
-                        : booking.studentName
-                    }
-                    classType={booking.classType}
-                    vehicleType={booking.vehicleType}
-                    startTime={booking.startTime}
-                    endTime={booking.endTime}
-                    backgroundColor={booking.backgroundColor}
-                    accentColor={booking.accentColor}
-                    status={booking.status}
-                    isVacation={booking.kind === "vacation"}
-                    onClick={() => onBookingClick?.(booking.id)}
-                    onStudentClick={
-                      booking.studentId
-                        ? () => onSelectStudent?.(booking.studentId!)
-                        : undefined
-                    }
-                    onDuplicate={
-                      booking.kind === "vacation" || !onBookingDuplicate
-                        ? undefined
-                        : () => onBookingDuplicate(booking.id)
-                    }
-                  />
-                ))}
-                {hiddenCount > 0 ? (
-                  <p className="px-1 text-[11px] text-muted-foreground">
-                    +{hiddenCount} more
-                  </p>
-                ) : null}
+                  {vacationSpans.map(({ vacation, startColumn, endColumn, row }) => (
+                    <VacationBarChip
+                      key={`${vacation.id}-${weekIndex}`}
+                      vacation={vacation}
+                      style={{
+                        gridColumn: `${startColumn + 1} / ${endColumn + 2}`,
+                        gridRow: row + 1,
+                      }}
+                      onClick={
+                        onBookingClick
+                          ? () => onBookingClick(vacation.id)
+                          : undefined
+                      }
+                    />
+                  ))}
+                </div>
               </div>
+            ) : null}
+
+            <div className="grid grid-cols-7">
+              {weekDays.map((day, dayIndex) => {
+                const dateKey = toDateKey(day)
+                const dayClasses = getClassesForDate(bookings, dateKey)
+                const inCurrentMonth = isSameMonth(day, monthDate)
+                const isToday = isSameDay(day, today)
+                const visibleEntries = dayClasses.slice(0, 3)
+                const hiddenCount = dayClasses.length - visibleEntries.length
+                const isLastColumn = dayIndex === 7 - 1
+                const isLastWeek = weekIndex === weeks.length - 1
+
+                return (
+                  <div
+                    key={dateKey}
+                    className={cn(
+                      "flex min-h-28 flex-col border-b border-r border-border p-2",
+                      isLastColumn && "border-r-0",
+                      isLastWeek && "border-b-0",
+                      !inCurrentMonth && "bg-muted/20 text-muted-foreground"
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectDay?.(day)}
+                      className="inline-flex w-fit rounded-full transition-colors hover:bg-muted/40"
+                    >
+                      <span
+                        className={cn(
+                          "inline-flex size-7 items-center justify-center text-sm font-medium",
+                          isToday &&
+                            "rounded-full bg-primary text-primary-foreground"
+                        )}
+                      >
+                        {day.getDate()}
+                      </span>
+                    </button>
+
+                    <div className="mt-2 flex flex-1 flex-col gap-1">
+                      {visibleEntries.map((booking) => (
+                        <BookingChip
+                          key={booking.id}
+                          studentName={booking.studentName}
+                          classType={booking.classType}
+                          vehicleType={booking.vehicleType}
+                          startTime={booking.startTime}
+                          endTime={booking.endTime}
+                          backgroundColor={booking.backgroundColor}
+                          accentColor={booking.accentColor}
+                          status={booking.status}
+                          onClick={() => onBookingClick?.(booking.id)}
+                          onDuplicate={
+                            onBookingDuplicate
+                              ? () => onBookingDuplicate(booking.id)
+                              : undefined
+                          }
+                        />
+                      ))}
+                      {hiddenCount > 0 ? (
+                        <p className="px-1 text-[11px] text-muted-foreground">
+                          +{hiddenCount} more
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
-          )
-        })}
-      </div>
+          </Fragment>
+        )
+      })}
     </div>
   )
 }

@@ -24,7 +24,6 @@ type CalendarTimeGridProps = {
   bookings: ResolvedBooking[]
   onSlotClick?: (dateKey: string, startTime: string) => void
   onBookingClick?: (bookingId: string) => void
-  onSelectStudent?: (studentId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
 }
 
@@ -33,7 +32,6 @@ export function CalendarTimeGrid({
   bookings,
   onSlotClick,
   onBookingClick,
-  onSelectStudent,
   onBookingDuplicate,
 }: CalendarTimeGridProps) {
   const hours = getCalendarHours()
@@ -87,7 +85,6 @@ export function CalendarTimeGrid({
               key={dateKey}
               bookings={getClassesForDate(bookings, dateKey)}
               onBookingClick={onBookingClick}
-              onSelectStudent={onSelectStudent}
               onBookingDuplicate={onBookingDuplicate}
             />
           ))}

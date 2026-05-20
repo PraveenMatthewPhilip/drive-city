@@ -20,40 +20,7 @@ type BookingChipProps = {
   status: ClassStatus
   isVacation?: boolean
   onClick?: () => void
-  onStudentClick?: () => void
   onDuplicate?: () => void
-}
-
-function StudentNameLabel({
-  studentName,
-  onStudentClick,
-  className,
-}: {
-  studentName: string
-  onStudentClick?: () => void
-  className?: string
-}) {
-  if (!onStudentClick) {
-    return <span className={className}>{studentName}</span>
-  }
-
-  return (
-    <button
-      type="button"
-      data-calendar-student-link
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => {
-        event.stopPropagation()
-        onStudentClick()
-      }}
-      className={cn(
-        className,
-        "relative z-20 shrink-0 cursor-pointer text-left hover:underline focus-visible:underline focus-visible:outline-none"
-      )}
-    >
-      {studentName}
-    </button>
-  )
 }
 
 export function BookingChip({
@@ -67,7 +34,6 @@ export function BookingChip({
   status,
   isVacation = false,
   onClick,
-  onStudentClick,
   onDuplicate,
 }: BookingChipProps) {
   const [isHovered, setIsHovered] = useState(false)
@@ -89,7 +55,6 @@ export function BookingChip({
     onClick?.()
   }
 
-  const studentClickHandler = isVacation ? undefined : onStudentClick
   const chipSurfaceClassName = cn(
     "flex w-full items-center gap-1 rounded-md border px-1.5 py-1 text-left text-[11px] leading-tight",
     hoverTransitionClassName,
@@ -122,9 +87,7 @@ export function BookingChip({
               {formatCalendarTime(startTime, endTime)}
             </span>
             <span className="mx-1 text-foreground/50">·</span>
-            {!studentClickHandler ? (
-              <span>{studentName}</span>
-            ) : null}
+            <span>{studentName}</span>
           </span>
           {!isVacation ? (
             <BookingTypeIcons
@@ -135,13 +98,6 @@ export function BookingChip({
             />
           ) : null}
         </button>
-        {studentClickHandler ? (
-          <StudentNameLabel
-            studentName={studentName}
-            onStudentClick={studentClickHandler}
-            className="min-w-0 truncate"
-          />
-        ) : null}
       </div>
 
       <div
@@ -151,11 +107,7 @@ export function BookingChip({
       >
         <div className="min-w-0">
           <div className="flex items-center gap-1">
-            <StudentNameLabel
-              studentName={studentName}
-              onStudentClick={studentClickHandler}
-              className="font-semibold whitespace-normal"
-            />
+            <span className="font-semibold whitespace-normal">{studentName}</span>
             {!isVacation ? (
               <BookingTypeIcons
                 classType={classType}

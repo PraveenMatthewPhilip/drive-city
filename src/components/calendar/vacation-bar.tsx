@@ -1,7 +1,8 @@
+import { type CSSProperties } from "react"
+
 import { formatCalendarTime, getTimeGridTemplateColumns } from "@/lib/calendar"
 import type { ResolvedBooking } from "@/lib/calendar-bookings"
-import { getVacationsForDate } from "@/lib/calendar-bookings"
-import { isAllDayVacation } from "@/lib/calendar-vacations"
+import { isAllDayVacation, layoutVacationSpans } from "@/lib/calendar-vacations"
 import { cn } from "@/lib/utils"
 
 type VacationBarProps = {
@@ -13,14 +14,22 @@ type VacationBarProps = {
 type VacationBarChipProps = {
   vacation: ResolvedBooking
   onClick?: () => void
+  className?: string
+  style?: CSSProperties
 }
 
-function VacationBarChip({ vacation, onClick }: VacationBarChipProps) {
+export function VacationBarChip({
+  vacation,
+  onClick,
+  className,
+  style,
+}: VacationBarChipProps) {
   const chipStyle = {
     backgroundColor: vacation.backgroundColor,
     borderColor: vacation.accentColor,
     backgroundImage:
       "repeating-linear-gradient(-45deg, transparent, transparent 6px, color-mix(in srgb, var(--foreground) 6%, transparent) 6px, color-mix(in srgb, var(--foreground) 6%, transparent) 7px)",
+    ...style,
   }
 
   const label = isAllDayVacation(vacation.startTime, vacation.endTime)
@@ -33,7 +42,8 @@ function VacationBarChip({ vacation, onClick }: VacationBarChipProps) {
       onClick={onClick}
       className={cn(
         "flex w-full items-center rounded-md border px-2 py-1 text-left text-[11px] leading-tight",
-        onClick && "cursor-pointer hover:shadow-md"
+        onClick && "cursor-pointer hover:shadow-md",
+        className
       )}
       style={chipStyle}
       title={`Vacation · ${vacation.instructorName}`}
@@ -50,15 +60,14 @@ export function VacationBar({
   bookings,
   onVacationClick,
 }: VacationBarProps) {
-  const vacationsByDate = dateKeys.map((dateKey) =>
-    getVacationsForDate(bookings, dateKey)
-  )
-  const hasVacations = vacationsByDate.some((items) => items.length > 0)
+  const spans = layoutVacationSpans(bookings, dateKeys)
 
-  if (!hasVacations) {
+  if (spans.length === 0) {
     return null
   }
 
+  const maxRow = Math.max(...spans.map((span) => span.row))
+  const rowCount = maxRow + 1
   const gridTemplateColumns = getTimeGridTemplateColumns(dateKeys.length)
 
   return (
@@ -69,31 +78,28 @@ export function VacationBar({
       <div className="flex items-start justify-end border-r border-border px-2 py-2 text-[10px] font-medium text-muted-foreground">
         Off
       </div>
-      {dateKeys.map((dateKey, dayIndex) => {
-        const vacations = vacationsByDate[dayIndex]
-
-        return (
-          <div
-            key={dateKey}
-            className={cn(
-              "flex flex-col gap-1 border-r border-border p-1.5",
-              dayIndex === dateKeys.length - 1 && "border-r-0"
-            )}
-          >
-            {vacations.map((vacation) => (
-              <VacationBarChip
-                key={vacation.id}
-                vacation={vacation}
-                onClick={
-                  onVacationClick
-                    ? () => onVacationClick(vacation.id)
-                    : undefined
-                }
-              />
-            ))}
-          </div>
-        )
-      })}
+      <div
+        className="grid gap-1 border-r border-border p-1.5"
+        style={{
+          gridColumn: `2 / span ${dateKeys.length}`,
+          gridTemplateColumns: `repeat(${dateKeys.length}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rowCount}, auto)`,
+        }}
+      >
+        {spans.map(({ vacation, startColumn, endColumn, row }) => (
+          <VacationBarChip
+            key={vacation.id}
+            vacation={vacation}
+            style={{
+              gridColumn: `${startColumn + 1} / ${endColumn + 2}`,
+              gridRow: row + 1,
+            }}
+            onClick={
+              onVacationClick ? () => onVacationClick(vacation.id) : undefined
+            }
+          />
+        ))}
+      </div>
     </div>
   )
 }

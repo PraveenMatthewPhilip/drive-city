@@ -1,10 +1,8 @@
 import { getInitials } from "@/lib/avatars"
 import {
-  addDays,
   formatHourValue,
   instructorBackgroundColor,
   instructorBorderColor,
-  toDateKey,
   CALENDAR_END_HOUR,
   CALENDAR_START_HOUR,
 } from "@/lib/calendar"
@@ -34,17 +32,11 @@ export function filterVacations(
   return vacations.filter((vacation) => vacation.instructorId === instructorId)
 }
 
-function getVacationDateKeys(vacation: InstructorVacation) {
-  const dates: string[] = []
-  let current = new Date(`${vacation.startDate}T00:00:00`)
-  const end = new Date(`${vacation.endDate}T00:00:00`)
-
-  while (current <= end) {
-    dates.push(toDateKey(current))
-    current = addDays(current, 1)
-  }
-
-  return dates
+export type VacationSpanLayout = {
+  vacation: ResolvedBooking
+  startColumn: number
+  endColumn: number
+  row: number
 }
 
 export function resolveVacations(
@@ -62,24 +54,121 @@ export function resolveVacations(
 
     const instructorName = `${instructor.firstName} ${instructor.lastName}`
 
-    return getVacationDateKeys(vacation).map((dateKey) => ({
-      id: `${vacation.id}:${dateKey}`,
-      vacationId: vacation.id,
-      kind: "vacation" as const,
-      studentName: "Vacation",
-      instructorId: instructor.id,
-      instructorName,
-      instructorInitials: getInitials(instructor.firstName, instructor.lastName),
-      classType: "driving-hour" as const,
-      vehicleType: "manual" as const,
-      startTime: vacation.startTime,
-      endTime: vacation.endTime,
-      date: dateKey,
-      status: "scheduled" as const,
-      backgroundColor: instructorBackgroundColor(instructor.defaultColor),
-      accentColor: instructorBorderColor(instructor.defaultColor),
-    }))
+    return [
+      {
+        id: vacation.id,
+        vacationId: vacation.id,
+        kind: "vacation" as const,
+        startDate: vacation.startDate,
+        endDate: vacation.endDate,
+        studentName: "Vacation",
+        instructorId: instructor.id,
+        instructorName,
+        instructorInitials: getInitials(instructor.firstName, instructor.lastName),
+        classType: "driving-hour" as const,
+        vehicleType: "manual" as const,
+        startTime: vacation.startTime,
+        endTime: vacation.endTime,
+        date: vacation.startDate,
+        status: "scheduled" as const,
+        backgroundColor: instructorBackgroundColor(instructor.defaultColor),
+        accentColor: instructorBorderColor(instructor.defaultColor),
+      },
+    ]
   })
+}
+
+export function getVacationsInRange(
+  bookings: ResolvedBooking[],
+  dateKeys: string[]
+): ResolvedBooking[] {
+  if (dateKeys.length === 0) {
+    return []
+  }
+
+  const rangeStart = dateKeys[0]
+  const rangeEnd = dateKeys[dateKeys.length - 1]
+
+  return bookings
+    .filter(
+      (booking) =>
+        booking.kind === "vacation" &&
+        booking.startDate &&
+        booking.endDate &&
+        booking.startDate <= rangeEnd &&
+        booking.endDate >= rangeStart
+    )
+    .sort((a, b) => a.instructorName.localeCompare(b.instructorName))
+}
+
+function getVacationSpanLayout(
+  vacation: ResolvedBooking,
+  dateKeys: string[]
+): Omit<VacationSpanLayout, "row"> | null {
+  if (!vacation.startDate || !vacation.endDate) {
+    return null
+  }
+
+  const visibleStart =
+    vacation.startDate < dateKeys[0] ? dateKeys[0] : vacation.startDate
+  const visibleEnd =
+    vacation.endDate > dateKeys[dateKeys.length - 1]
+      ? dateKeys[dateKeys.length - 1]
+      : vacation.endDate
+
+  if (visibleStart > visibleEnd) {
+    return null
+  }
+
+  const startColumn = dateKeys.indexOf(visibleStart)
+  const endColumn = dateKeys.indexOf(visibleEnd)
+
+  if (startColumn === -1 || endColumn === -1) {
+    return null
+  }
+
+  return { vacation, startColumn, endColumn }
+}
+
+export function layoutVacationSpans(
+  bookings: ResolvedBooking[],
+  dateKeys: string[]
+): VacationSpanLayout[] {
+  const vacations = getVacationsInRange(bookings, dateKeys)
+  const spans = vacations
+    .map((vacation) => getVacationSpanLayout(vacation, dateKeys))
+    .filter((span): span is Omit<VacationSpanLayout, "row"> => span !== null)
+
+  const rows: Array<Omit<VacationSpanLayout, "row">>[] = []
+
+  for (const span of spans) {
+    let placed = false
+
+    for (const row of rows) {
+      const overlaps = row.some(
+        (existing) =>
+          span.startColumn <= existing.endColumn &&
+          span.endColumn >= existing.startColumn
+      )
+
+      if (!overlaps) {
+        row.push(span)
+        placed = true
+        break
+      }
+    }
+
+    if (!placed) {
+      rows.push([span])
+    }
+  }
+
+  return rows.flatMap((row, rowIndex) =>
+    row.map((span) => ({
+      ...span,
+      row: rowIndex,
+    }))
+  )
 }
 
 export function getVacationCalendarEntryId(vacationId: string, dateKey: string) {

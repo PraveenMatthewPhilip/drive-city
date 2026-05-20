@@ -6,6 +6,14 @@ export function formatDate(dateString: string) {
   }).format(new Date(dateString))
 }
 
+export function formatDateRange(startDate: string, endDate: string) {
+  if (startDate === endDate) {
+    return formatDate(startDate)
+  }
+
+  return `${formatDate(startDate)} – ${formatDate(endDate)}`
+}
+
 export function formatRegistrationType(type: "new" | "conversion") {
   return type === "new" ? "New" : "Conversion"
 }
