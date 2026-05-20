@@ -1,0 +1,29 @@
+import type { BookedClass, ClassStatus } from "@/types/classes"
+
+export type DuplicateBookingForm = {
+  studentId: string
+  instructorId: string
+  date: string
+  startTime: string
+  endTime: string
+  vehicleType: BookedClass["vehicleType"]
+  classType: BookedClass["classType"]
+  notes: string
+  status: ClassStatus
+}
+
+export function createDuplicateBookingForm(
+  booking: BookedClass
+): DuplicateBookingForm {
+  return {
+    studentId: booking.studentId,
+    instructorId: booking.instructorId,
+    date: "",
+    startTime: "",
+    endTime: "",
+    vehicleType: booking.vehicleType,
+    classType: booking.classType,
+    notes: booking.notes,
+    status: "scheduled",
+  }
+}

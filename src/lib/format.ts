@@ -1,0 +1,41 @@
+export function formatDate(dateString: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(dateString))
+}
+
+export function formatRegistrationType(type: "new" | "conversion") {
+  return type === "new" ? "New" : "Conversion"
+}
+
+export function formatStatus(status: "active" | "inactive" | "pending") {
+  return status.charAt(0).toUpperCase() + status.slice(1)
+}
+
+export function formatClassStatus(
+  status: "scheduled" | "completed" | "cancelled"
+) {
+  return status.charAt(0).toUpperCase() + status.slice(1)
+}
+
+export function formatVehicleType(type: "manual" | "automatic") {
+  return type === "manual" ? "Manual" : "Automatic"
+}
+
+export function formatLessonClassType(type: "driving-hour" | "exam") {
+  return type === "driving-hour" ? "Driving hour" : "Exam"
+}
+
+export function formatTimeRange(startTime: string, endTime: string) {
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(":").map(Number)
+    return new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(new Date(2000, 0, 1, hours, minutes))
+  }
+
+  return `${formatTime(startTime)} – ${formatTime(endTime)}`
+}

@@ -1,0 +1,32 @@
+export type ClassStatus = "scheduled" | "completed" | "cancelled"
+
+export type ClassStatusFilter = "all" | "scheduled" | "completed"
+
+export type VehicleType = "manual" | "automatic"
+
+export type LessonClassType = "driving-hour" | "exam"
+
+export type BookedClass = {
+  id: string
+  studentId: string
+  instructorId: string
+  date: string
+  startTime: string
+  endTime: string
+  status: ClassStatus
+  vehicleType: VehicleType
+  classType: LessonClassType
+  notes: string
+}
+
+export type NewBooking = Omit<BookedClass, "id" | "status">
+
+export type InstructorVacation = {
+  id: string
+  instructorId: string
+  startDate: string
+  endDate: string
+  startTime: string
+  endTime: string
+  notes: string
+}

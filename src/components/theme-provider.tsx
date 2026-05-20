@@ -39,6 +39,10 @@ function getSystemTheme(): ResolvedTheme {
   return "light"
 }
 
+export function resolveTheme(theme: Theme): ResolvedTheme {
+  return theme === "system" ? getSystemTheme() : theme
+}
+
 function disableTransitionsTemporarily() {
   const style = document.createElement("style")
   style.appendChild(
@@ -93,14 +97,6 @@ export function ThemeProvider({
     return defaultTheme
   })
 
-  const setTheme = React.useCallback(
-    (nextTheme: Theme) => {
-      localStorage.setItem(storageKey, nextTheme)
-      setThemeState(nextTheme)
-    },
-    [storageKey]
-  )
-
   const applyTheme = React.useCallback(
     (nextTheme: Theme) => {
       const root = document.documentElement
@@ -120,7 +116,16 @@ export function ThemeProvider({
     [disableTransitionOnChange]
   )
 
-  React.useEffect(() => {
+  const setTheme = React.useCallback(
+    (nextTheme: Theme) => {
+      applyTheme(nextTheme)
+      localStorage.setItem(storageKey, nextTheme)
+      setThemeState(nextTheme)
+    },
+    [storageKey, applyTheme]
+  )
+
+  React.useLayoutEffect(() => {
     applyTheme(theme)
 
     if (theme !== "system") {
@@ -167,6 +172,7 @@ export function ThemeProvider({
                 ? "light"
                 : "dark"
 
+        applyTheme(nextTheme)
         localStorage.setItem(storageKey, nextTheme)
         return nextTheme
       })
@@ -177,7 +183,7 @@ export function ThemeProvider({
     return () => {
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [storageKey])
+  }, [storageKey, applyTheme])
 
   React.useEffect(() => {
     const handleStorageChange = (event: StorageEvent) => {

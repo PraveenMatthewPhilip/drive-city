@@ -1,0 +1,34 @@
+export type PersonStatus = "active" | "inactive" | "pending"
+
+export type AccountType = "instructor" | "admin"
+
+export type RegistrationType = "new" | "conversion"
+
+export type Student = {
+  id: string
+  firstName: string
+  lastName: string
+  status: PersonStatus
+  registeredDate: string
+  registrationType: RegistrationType
+  defaultInstructorId: string | null
+}
+
+export type Instructor = {
+  id: string
+  firstName: string
+  lastName: string
+  status: PersonStatus
+  defaultColor: string
+  loginId: string
+  password: string
+}
+
+export type Admin = {
+  id: string
+  firstName: string
+  lastName: string
+  status: PersonStatus
+  loginId: string
+  password: string
+}

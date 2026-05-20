@@ -1,20 +1,321 @@
-import { Button } from "@/components/ui/button"
+import { useMemo, useState } from "react"
+
+import { AccountsView } from "@/components/accounts/accounts-view"
+import { LoginPage } from "@/components/auth/login-page"
+import { AppLayout, type NavItem } from "@/components/app-layout"
+import { CalendarView } from "@/components/calendar/calendar-view"
+import { InstructorDetailView } from "@/components/instructors/instructor-detail-view"
+import { MyProfileView } from "@/components/profile/my-profile-view"
+import { StudentDetailView } from "@/components/students/student-detail-view"
+import { StudentsView } from "@/components/students/students-view"
+import {
+  sampleAdmins,
+  sampleBookedClasses,
+  sampleInstructorVacations,
+  sampleInstructors,
+  sampleStudents,
+} from "@/data/sample-data"
+import {
+  clearAuthSession,
+  getSessionInstructorId,
+  isAdminSession,
+  loadAuthSession,
+  type AuthSession,
+} from "@/lib/auth"
+import type { BookedClass, InstructorVacation } from "@/types/classes"
+import type { Admin, Instructor, Student } from "@/types/people"
+
+type UserPanel = "profile" | "accounts" | null
+
+function DriveCityApp({
+  session,
+  onSignOut,
+}: {
+  session: AuthSession
+  onSignOut: () => void
+}) {
+  const [activeItem, setActiveItem] = useState<NavItem>("calendar")
+  const [userPanel, setUserPanel] = useState<UserPanel>(null)
+  const [students, setStudents] = useState<Student[]>(sampleStudents)
+  const [instructors, setInstructors] =
+    useState<Instructor[]>(sampleInstructors)
+  const [admins, setAdmins] = useState<Admin[]>(sampleAdmins)
+  const [bookedClasses, setBookedClasses] =
+    useState<BookedClass[]>(sampleBookedClasses)
+  const [instructorVacations, setInstructorVacations] = useState<
+    InstructorVacation[]
+  >(sampleInstructorVacations)
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
+    null
+  )
+  const [selectedInstructorId, setSelectedInstructorId] = useState<
+    string | null
+  >(null)
+
+  const handleNavigate = (item: NavItem) => {
+    setActiveItem(item)
+    setUserPanel(null)
+    setSelectedStudentId(null)
+    setSelectedInstructorId(null)
+  }
+
+  const handleSelectStudent = (studentId: string) => {
+    setActiveItem("students")
+    setUserPanel(null)
+    setSelectedStudentId(studentId)
+    setSelectedInstructorId(null)
+  }
+
+  const openProfile = () => {
+    setUserPanel("profile")
+    setSelectedStudentId(null)
+    setSelectedInstructorId(null)
+  }
+
+  const openAccounts = () => {
+    setUserPanel("accounts")
+    setSelectedStudentId(null)
+    setSelectedInstructorId(null)
+  }
+
+  const closeUserPanel = () => {
+    setUserPanel(null)
+    setSelectedInstructorId(null)
+  }
+
+  const handleSignOut = () => {
+    clearAuthSession()
+    onSignOut()
+  }
+
+  const isAdmin = isAdminSession(session)
+
+  const sessionInstructorId = useMemo(
+    () => getSessionInstructorId(session, instructors),
+    [session, instructors]
+  )
+
+  const visibleBookedClasses = useMemo(
+    () =>
+      sessionInstructorId
+        ? bookedClasses.filter(
+            (bookedClass) => bookedClass.instructorId === sessionInstructorId
+          )
+        : bookedClasses,
+    [bookedClasses, sessionInstructorId]
+  )
+
+  const visibleInstructorVacations = useMemo(
+    () =>
+      sessionInstructorId
+        ? instructorVacations.filter(
+            (vacation) => vacation.instructorId === sessionInstructorId
+          )
+        : instructorVacations,
+    [instructorVacations, sessionInstructorId]
+  )
+
+  const calendarInstructors = useMemo(
+    () =>
+      sessionInstructorId
+        ? instructors.filter(
+            (instructor) => instructor.id === sessionInstructorId
+          )
+        : instructors,
+    [instructors, sessionInstructorId]
+  )
+
+  return (
+    <AppLayout
+      activeItem={activeItem}
+      onNavigate={handleNavigate}
+      onMyProfile={openProfile}
+      onAccounts={isAdmin ? openAccounts : undefined}
+      onSignOut={handleSignOut}
+    >
+      {() => {
+        if (userPanel === "profile") {
+          return <MyProfileView session={session} onBack={closeUserPanel} />
+        }
+
+        if (userPanel === "accounts" && isAdmin) {
+          const selectedInstructor = instructors.find(
+            (instructor) => instructor.id === selectedInstructorId
+          )
+
+          if (selectedInstructor) {
+            return (
+              <InstructorDetailView
+                instructor={selectedInstructor}
+                onBack={() => setSelectedInstructorId(null)}
+                onUpdateInstructor={(instructor) =>
+                  setInstructors((current) =>
+                    current.map((item) =>
+                      item.id === instructor.id ? instructor : item
+                    )
+                  )
+                }
+              />
+            )
+          }
+
+          return (
+            <AccountsView
+              instructors={instructors}
+              admins={admins}
+              onAddInstructor={
+                isAdmin
+                  ? (instructor) =>
+                      setInstructors((current) => [...current, instructor])
+                  : undefined
+              }
+              onAddAdmin={
+                isAdmin
+                  ? (admin) => setAdmins((current) => [...current, admin])
+                  : undefined
+              }
+              onUpdateInstructor={(instructor) =>
+                setInstructors((current) =>
+                  current.map((item) =>
+                    item.id === instructor.id ? instructor : item
+                  )
+                )
+              }
+              onSelectInstructor={setSelectedInstructorId}
+              onBack={closeUserPanel}
+            />
+          )
+        }
+
+        switch (activeItem) {
+          case "students": {
+            const selectedStudent = students.find(
+              (student) => student.id === selectedStudentId
+            )
+
+            if (selectedStudent) {
+              const studentBookings = visibleBookedClasses.filter(
+                (bookedClass) => bookedClass.studentId === selectedStudent.id
+              )
+
+              return (
+                <StudentDetailView
+                  student={selectedStudent}
+                  bookedClasses={studentBookings}
+                  instructors={instructors}
+                  onBack={() => setSelectedStudentId(null)}
+                  onUpdateStudent={(student) =>
+                    setStudents((current) =>
+                      current.map((item) =>
+                        item.id === student.id ? student : item
+                      )
+                    )
+                  }
+                />
+              )
+            }
+
+            return (
+              <StudentsView
+                students={students}
+                instructors={instructors}
+                onAddStudent={
+                  isAdmin
+                    ? (student) =>
+                        setStudents((current) => [...current, student])
+                    : undefined
+                }
+                onUpdateStudent={(student) =>
+                  setStudents((current) =>
+                    current.map((item) =>
+                      item.id === student.id ? student : item
+                    )
+                  )
+                }
+                onSelectStudent={setSelectedStudentId}
+              />
+            )
+          }
+          default:
+            return (
+              <CalendarView
+                bookedClasses={visibleBookedClasses}
+                instructorVacations={visibleInstructorVacations}
+                students={students}
+                instructors={calendarInstructors}
+                scopedInstructorId={sessionInstructorId}
+                onAddBooking={
+                  isAdmin
+                    ? (booking) =>
+                        setBookedClasses((current) => [
+                          ...current,
+                          { ...booking, id: crypto.randomUUID() },
+                        ])
+                    : undefined
+                }
+                onAddVacation={
+                  isAdmin
+                    ? (vacation) =>
+                        setInstructorVacations((current) => [
+                          ...current,
+                          { ...vacation, id: crypto.randomUUID() },
+                        ])
+                    : undefined
+                }
+                onUpdateBooking={(booking) =>
+                  setBookedClasses((current) =>
+                    current.map((item) =>
+                      item.id === booking.id ? booking : item
+                    )
+                  )
+                }
+                onUpdateVacation={
+                  isAdmin
+                    ? (vacation) =>
+                        setInstructorVacations((current) =>
+                          current.map((item) =>
+                            item.id === vacation.id ? vacation : item
+                          )
+                        )
+                    : undefined
+                }
+                onDeleteBooking={(bookingId) =>
+                  setBookedClasses((current) =>
+                    current.filter((item) => item.id !== bookingId)
+                  )
+                }
+                onDeleteVacation={
+                  isAdmin
+                    ? (vacationId) =>
+                        setInstructorVacations((current) =>
+                          current.filter((item) => item.id !== vacationId)
+                        )
+                    : undefined
+                }
+                onSelectStudent={handleSelectStudent}
+              />
+            )
+        }
+      }}
+    </AppLayout>
+  )
+}
 
 export function App() {
+  const [session, setSession] = useState<AuthSession | null>(loadAuthSession)
+
+  if (!session) {
+    return (
+      <LoginPage
+        instructors={sampleInstructors}
+        admins={sampleAdmins}
+        onLogin={setSession}
+      />
+    )
+  }
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <DriveCityApp session={session} onSignOut={() => setSession(null)} />
   )
 }
 
