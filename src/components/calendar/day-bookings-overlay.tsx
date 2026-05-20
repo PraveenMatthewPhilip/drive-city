@@ -10,6 +10,7 @@ type DayBookingsOverlayProps = {
   wrapContent?: boolean
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
+  view?: 'day' | 'week' | 'month'
 }
 
 export function DayBookingsOverlay({
@@ -17,6 +18,7 @@ export function DayBookingsOverlay({
   wrapContent = false,
   onBookingClick,
   onBookingDuplicate,
+  view = 'day',
 }: DayBookingsOverlayProps) {
   const layouts = useMemo(() => layoutDayBookings(bookings), [bookings])
   const gridHeight = getCalendarGridHeight()
@@ -33,14 +35,15 @@ export function DayBookingsOverlay({
           return null
         }
 
+        // Use wrapContent when height is too small (less than 60px) to fit expanded view
+        const shouldWrap = wrapContent || layout.height < 60
+
         return (
           <BookingCard
             key={booking.id}
             studentName={booking.studentName}
             instructorId={booking.instructorId}
             instructorName={booking.instructorName}
-            instructorInitials={booking.instructorInitials}
-            instructorPhotoUrl={booking.instructorPhotoUrl}
             classType={booking.classType}
             vehicleType={booking.vehicleType}
             startTime={booking.startTime}
@@ -50,13 +53,14 @@ export function DayBookingsOverlay({
             accentColor={booking.accentColor}
             style={layout}
             compact={layout.columns > 1}
-            wrapContent={wrapContent && layout.columns > 1}
+            wrapContent={shouldWrap}
             onClick={() => onBookingClick?.(booking.id)}
             onDuplicate={
               onBookingDuplicate
                 ? () => onBookingDuplicate(booking.id)
                 : undefined
             }
+            view={view}
           />
         )
       })}

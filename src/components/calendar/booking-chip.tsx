@@ -1,6 +1,5 @@
 import { useState, type MouseEvent } from "react"
 
-import { InstructorAvatar } from "@/components/calendar/booking-avatar-group"
 import { BookingContextMenu } from "@/components/calendar/booking-context-menu"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import { cn } from "@/lib/utils"
@@ -17,8 +16,6 @@ type BookingChipProps = {
   studentName: string
   instructorId: string
   instructorName: string
-  instructorInitials: string
-  instructorPhotoUrl?: string
   classType: LessonClassType
   vehicleType: VehicleType
   startTime: string
@@ -35,8 +32,6 @@ export function BookingChip({
   studentName,
   instructorId,
   instructorName,
-  instructorInitials,
-  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
@@ -94,24 +89,35 @@ export function BookingChip({
         <button
           type="button"
           onClick={handleBookingClick}
-          className="flex min-w-0 flex-1 items-center gap-1 truncate text-left hover:shadow-md"
+          className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left hover:shadow-md"
         >
-          <span className="min-w-0 truncate">
-            <span className="font-medium">{studentName}</span>
-            <span className="mx-1 text-foreground/50">·</span>
-            <span className="text-foreground/75">
+          {/* First line: Time */}
+          {!isVacation ? (
+            <span className="text-foreground/80">
               {formatCalendarTime(startTime, endTime)}
             </span>
-          </span>
-          {!isVacation ? (
-            <BookingTypeIcons
-              classType={classType}
-              vehicleType={vehicleType}
-              compact
-              className="shrink-0"
-              uniqueKey={`${instructorId}-${studentName}`}
-            />
-          ) : null}
+          ) : (
+            <span className="text-foreground/80">{instructorName}</span>
+          )}
+
+          {/* Second line: Student name and class icons */}
+          <div className="flex w-full min-w-0 items-center gap-1">
+            <span className="font-medium truncate">{studentName}</span>
+            {!isVacation ? (
+              <BookingTypeIcons
+                classType={classType}
+                vehicleType={vehicleType}
+                compact
+                className="shrink-0"
+                uniqueKey={`${instructorId}-${studentName}`}
+              />
+            ) : null}
+          </div>
+
+          {/* Third line: Instructor name */}
+          {!isVacation && (
+            <span className="text-foreground/70 truncate">{instructorName}</span>
+          )}
         </button>
       </div>
 
@@ -120,8 +126,18 @@ export function BookingChip({
         className={expandedSurfaceClassName}
         style={chipStyle}
       >
-        <div className="min-w-0">
-          <div className="flex items-center gap-1">
+        <div className="min-w-0 flex flex-col items-start gap-0.5">
+          {/* First line: Time */}
+          {!isVacation ? (
+            <span className="text-foreground/80">
+              {formatCalendarTime(startTime, endTime)}
+            </span>
+          ) : (
+            <span className="text-foreground/80">{instructorName}</span>
+          )}
+
+          {/* Second line: Student name and class icons */}
+          <div className="flex w-full min-w-0 items-center gap-1">
             <span className="font-semibold whitespace-normal">{studentName}</span>
             {!isVacation ? (
               <BookingTypeIcons
@@ -132,23 +148,11 @@ export function BookingChip({
               />
             ) : null}
           </div>
-          <div className="mt-1 flex items-center gap-1.5">
-            <InstructorAvatar
-              instructorId={instructorId}
-              instructorName={instructorName}
-              instructorInitials={instructorInitials}
-              photoUrl={instructorPhotoUrl}
-              compact
-              className="shrink-0"
-            />
-            <button
-              type="button"
-              onClick={handleBookingClick}
-              className="text-left text-foreground/75"
-            >
-              {formatCalendarTime(startTime, endTime)}
-            </button>
-          </div>
+
+          {/* Third line: Instructor name */}
+          {!isVacation && (
+            <span className="text-foreground/70 truncate">{instructorName}</span>
+          )}
         </div>
       </div>
     </div>

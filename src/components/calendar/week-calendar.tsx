@@ -9,6 +9,7 @@ type WeekCalendarProps = {
   onSlotClick?: (dateKey: string, startTime: string) => void
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
+  view?: 'day' | 'week' | 'month'
 }
 
 export function WeekCalendar({
@@ -17,6 +18,7 @@ export function WeekCalendar({
   onSlotClick,
   onBookingClick,
   onBookingDuplicate,
+  view = 'week',
 }: WeekCalendarProps) {
   const today = new Date()
   const weekDays = Array.from({ length: 7 }, (_, index) =>
@@ -73,6 +75,7 @@ export function WeekCalendar({
             onSlotClick={onSlotClick}
             onBookingClick={onBookingClick}
             onBookingDuplicate={onBookingDuplicate}
+            view={view}
           />
         </div>
       </div>

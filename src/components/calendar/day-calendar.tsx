@@ -40,6 +40,7 @@ export function DayCalendar({
       <CalendarTimeGrid
         dateKeys={[dateKey]}
         bookings={bookings}
+        wrapBookingContent
         onSlotClick={onSlotClick}
         onBookingClick={onBookingClick}
         onBookingDuplicate={onBookingDuplicate}

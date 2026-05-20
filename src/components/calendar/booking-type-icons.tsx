@@ -71,7 +71,7 @@ export function ColoredIconBadge({
     <span
       title={label}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-md shadow-sm ring-1 ring-border",
+        "inline-flex shrink-0 items-center justify-center rounded-full shadow-sm ring-1 ring-border",
         colorClassName,
         compact ? "size-4" : "size-5"
       )}

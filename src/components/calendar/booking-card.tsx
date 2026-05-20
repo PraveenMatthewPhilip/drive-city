@@ -1,7 +1,6 @@
 import { useState, type KeyboardEvent, type MouseEvent } from "react"
 
 import { BookingContextMenu } from "@/components/calendar/booking-context-menu"
-import { InstructorAvatar } from "@/components/calendar/booking-avatar-group"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import {
   CALENDAR_BOOKING_INSET,
@@ -20,21 +19,20 @@ type BookingCardProps = {
   studentName: string
   instructorId: string
   instructorName: string
-  instructorInitials: string
-  instructorPhotoUrl?: string
   classType: LessonClassType
   vehicleType: VehicleType
   startTime: string
   endTime: string
+  status: ClassStatus
   backgroundColor: string
   accentColor: string
-  status: ClassStatus
   style: BookingLayout
   compact?: boolean
   wrapContent?: boolean
-  isVacation?: boolean
   onClick?: () => void
   onDuplicate?: () => void
+  isVacation?: boolean
+  view?: 'day' | 'week' | 'month'
 }
 
 function getExpandedPosition(column: number, columns: number) {
@@ -83,82 +81,54 @@ function WrapHoverBookingContent({
   studentName,
   instructorId,
   instructorName,
-  instructorInitials,
-  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
   endTime,
   isVacation = false,
-}: Omit<BookingCardContentProps, "compact" | "expanded" | "wrapContent">) {
+}: Omit<BookingCardContentProps, "compact" | "expanded" | "wrapContent" | "instructorInitials" | "instructorPhotoUrl">) {
   return (
     <StackedBookingContent
       studentName={studentName}
       instructorId={instructorId}
       instructorName={instructorName}
-      instructorInitials={instructorInitials}
-      instructorPhotoUrl={instructorPhotoUrl}
       classType={classType}
       vehicleType={vehicleType}
       startTime={startTime}
       endTime={endTime}
       isVacation={isVacation}
       iconsCompact={false}
-      stackWords={false}
     />
-  )
-}
-
-function VerticalWordStack({
-  text,
-  className,
-}: {
-  text: string
-  className?: string
-}) {
-  const words = text.trim().split(/\s+/).filter(Boolean)
-
-  if (words.length === 0) {
-    return null
-  }
-
-  return (
-    <span className={cn("flex w-full min-w-0 flex-col", className)}>
-      {words.map((word, index) => (
-        <span key={`${word}-${index}`} className="block max-w-full break-words">
-          {word}
-        </span>
-      ))}
-    </span>
   )
 }
 
 type StackedBookingContentProps = Omit<
   BookingCardContentProps,
-  "compact" | "expanded" | "wrapContent"
+  "compact" | "expanded" | "wrapContent" | "instructorInitials" | "instructorPhotoUrl"
 > & {
   iconsCompact?: boolean
-  stackWords?: boolean
+  verticalName?: boolean
+  moreThanTwoItems?: boolean
 }
 
 function StackedBookingContent({
   studentName,
   instructorId,
   instructorName,
-  instructorInitials,
-  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
   endTime,
   isVacation = false,
   iconsCompact = true,
-  stackWords = false,
+  verticalName = false,
+  moreThanTwoItems = false,
 }: StackedBookingContentProps) {
   const nameTitle = isVacation
     ? `${studentName} · ${instructorName}`
     : studentName
   const timeText = formatCalendarTime(startTime, endTime)
+  const displayName = moreThanTwoItems ? studentName.split(/\s+/)[0] : studentName
 
   return (
     <div className="@container flex h-full min-h-0 w-full flex-col items-start gap-0.5">
@@ -185,49 +155,43 @@ function StackedBookingContent({
         </p>
       )}
 
-      {/* Second line: Student name */}
-      <h3
-        className={cn(
-          "min-w-0 text-left font-semibold leading-tight break-words",
-          CALENDAR_CARD_NAME_TEXT_CLASS
-        )}
-        title={nameTitle}
-      >
-        {stackWords ? (
-          <VerticalWordStack text={studentName} />
-        ) : (
-          studentName
-        )}
-      </h3>
-
-      {/* Third line: Instructor icon (left), Class icons (right) */}
-      {!isVacation ? (
-        <div className="flex w-full min-w-0 items-center gap-1.5">
-          <InstructorAvatar
-            instructorId={instructorId}
-            instructorName={instructorName}
-            instructorInitials={instructorInitials}
-            photoUrl={instructorPhotoUrl}
-            compact={iconsCompact}
-            className="ring-1 ring-background shrink-0"
-          />
+      {/* Second line: Student name and class icons */}
+      <div className={cn(
+        "flex w-full min-w-0 items-center gap-1.5",
+        moreThanTwoItems ? "flex-col items-center" : ""
+      )}>
+        <h3
+          className={cn(
+            "min-w-0 text-left font-semibold leading-tight",
+            verticalName ? "line-clamp-2" : "truncate",
+            CALENDAR_CARD_NAME_TEXT_CLASS
+          )}
+          title={nameTitle}
+        >
+          {displayName}
+        </h3>
+        {!isVacation ? (
           <BookingTypeIcons
             classType={classType}
             vehicleType={vehicleType}
             compact={iconsCompact}
-            className="shrink-0"
+            className={cn("shrink-0", moreThanTwoItems ? "flex flex-col gap-0.5" : "")}
             uniqueKey={`${instructorId}-${studentName}`}
           />
-        </div>
-      ) : (
-        <InstructorAvatar
-          instructorId={instructorId}
-          instructorName={instructorName}
-          instructorInitials={instructorInitials}
-          photoUrl={instructorPhotoUrl}
-          compact={iconsCompact}
-          className="ring-1 ring-background shrink-0"
-        />
+        ) : null}
+      </div>
+
+      {/* Third line: Instructor name */}
+      {!isVacation && (
+        <p
+          className={cn(
+            "min-w-0 truncate leading-none text-foreground/70",
+            CALENDAR_CARD_META_TEXT_CLASS
+          )}
+          title={instructorName}
+        >
+          {instructorName}
+        </p>
       )}
     </div>
   )
@@ -237,25 +201,26 @@ function BookingCardContent({
   studentName,
   instructorId,
   instructorName,
-  instructorInitials,
-  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
   endTime,
-  compact,
-  wrapContent,
-  expanded,
+  compact = false,
+  expanded = false,
+  wrapContent = false,
   isVacation = false,
-}: BookingCardContentProps) {
+  verticalName = false,
+  moreThanTwoItems = false,
+}: Omit<BookingCardContentProps, "instructorInitials" | "instructorPhotoUrl"> & {
+  verticalName?: boolean
+  moreThanTwoItems?: boolean
+}) {
   if (wrapContent && expanded) {
     return (
       <WrapHoverBookingContent
         studentName={studentName}
         instructorId={instructorId}
         instructorName={instructorName}
-        instructorInitials={instructorInitials}
-        instructorPhotoUrl={instructorPhotoUrl}
         classType={classType}
         vehicleType={vehicleType}
         startTime={startTime}
@@ -271,15 +236,14 @@ function BookingCardContent({
         studentName={studentName}
         instructorId={instructorId}
         instructorName={instructorName}
-        instructorInitials={instructorInitials}
-        instructorPhotoUrl={instructorPhotoUrl}
         classType={classType}
         vehicleType={vehicleType}
         startTime={startTime}
         endTime={endTime}
         isVacation={isVacation}
         iconsCompact={compact || wrapContent}
-        stackWords={wrapContent}
+        verticalName={verticalName}
+        moreThanTwoItems={moreThanTwoItems}
       />
     )
   }
@@ -289,15 +253,14 @@ function BookingCardContent({
       studentName={studentName}
       instructorId={instructorId}
       instructorName={instructorName}
-      instructorInitials={instructorInitials}
-      instructorPhotoUrl={instructorPhotoUrl}
       classType={classType}
       vehicleType={vehicleType}
       startTime={startTime}
       endTime={endTime}
       isVacation={isVacation}
       iconsCompact={compact}
-      stackWords={false}
+      verticalName={false}
+      moreThanTwoItems={false}
     />
   )
 }
@@ -306,21 +269,20 @@ export function BookingCard({
   studentName,
   instructorId,
   instructorName,
-  instructorInitials,
-  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
   endTime,
+  status,
   backgroundColor,
   accentColor,
-  status,
   style,
   compact = false,
   wrapContent = false,
-  isVacation = false,
   onClick,
   onDuplicate,
+  isVacation = false,
+  view = 'day',
 }: BookingCardProps) {
   const [isHovered, setIsHovered] = useState(false)
   const useWrapLayout = wrapContent && !isHovered
@@ -348,7 +310,7 @@ export function BookingCard({
 
   const articleClassName = (expanded: boolean) =>
     cn(
-      "@container box-border flex h-full w-full flex-col rounded-lg border shadow-sm",
+      "@container box-border flex h-full w-full flex-col rounded-lg border-0 shadow-sm",
       expanded
         ? "overflow-visible"
         : useWrapLayout
@@ -410,8 +372,6 @@ export function BookingCard({
           studentName={studentName}
           instructorId={instructorId}
           instructorName={instructorName}
-          instructorInitials={instructorInitials}
-          instructorPhotoUrl={instructorPhotoUrl}
           classType={classType}
           vehicleType={vehicleType}
           startTime={startTime}
@@ -420,6 +380,8 @@ export function BookingCard({
           wrapContent={wrapContent}
           expanded={false}
           isVacation={isVacation}
+          verticalName={view === 'week' && style.columns > 2}
+          moreThanTwoItems={view === 'week' && style.columns > 2}
         />
       </article>
 
@@ -460,16 +422,16 @@ export function BookingCard({
           studentName={studentName}
           instructorId={instructorId}
           instructorName={instructorName}
-          instructorInitials={instructorInitials}
-          instructorPhotoUrl={instructorPhotoUrl}
           classType={classType}
           vehicleType={vehicleType}
           startTime={startTime}
           endTime={endTime}
           compact={compact}
           wrapContent={wrapContent}
-          expanded
+          expanded={true}
           isVacation={isVacation}
+          verticalName={false}
+          moreThanTwoItems={false}
         />
       </article>
     </div>

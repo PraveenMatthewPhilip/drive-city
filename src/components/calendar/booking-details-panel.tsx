@@ -17,6 +17,7 @@ import {
   CalendarDaysIcon,
   ClockIcon,
   StickyNoteIcon,
+  UserIcon,
 } from "lucide-react"
 
 type BookingDetailsPanelProps = {
@@ -64,6 +65,7 @@ export function BookingDetailsPanel({
           <div className="h-8 w-px shrink-0 bg-foreground/10" />
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
+              <UserIcon className="size-4 text-foreground/70" />
               {student && onSelectStudent ? (
                 <button
                   type="button"

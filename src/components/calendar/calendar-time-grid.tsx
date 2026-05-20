@@ -26,6 +26,7 @@ type CalendarTimeGridProps = {
   onSlotClick?: (dateKey: string, startTime: string) => void
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
+  view?: 'day' | 'week' | 'month'
 }
 
 export function CalendarTimeGrid({
@@ -35,6 +36,7 @@ export function CalendarTimeGrid({
   onSlotClick,
   onBookingClick,
   onBookingDuplicate,
+  view = 'day',
 }: CalendarTimeGridProps) {
   const hours = getCalendarHours()
   const gridHeight = getCalendarGridHeight()
@@ -89,6 +91,7 @@ export function CalendarTimeGrid({
               wrapContent={wrapBookingContent}
               onBookingClick={onBookingClick}
               onBookingDuplicate={onBookingDuplicate}
+              view={view}
             />
           ))}
         </div>
