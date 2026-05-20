@@ -1,6 +1,10 @@
 import { type CSSProperties } from "react"
 
-import { formatCalendarTime, getTimeGridTemplateColumns } from "@/lib/calendar"
+import {
+  CALENDAR_CARD_NAME_TEXT_CLASS,
+  formatCalendarTime,
+  getTimeGridTemplateColumns,
+} from "@/lib/calendar"
 import type { ResolvedBooking } from "@/lib/calendar-bookings"
 import { isAllDayVacation, layoutVacationSpans } from "@/lib/calendar-vacations"
 import { cn } from "@/lib/utils"
@@ -41,7 +45,8 @@ export function VacationBarChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center rounded-md border px-2 py-1 text-left text-[11px] leading-tight",
+        "flex w-full items-center rounded-md border px-2 py-1 text-left leading-tight",
+        CALENDAR_CARD_NAME_TEXT_CLASS,
         onClick && "cursor-pointer hover:shadow-md",
         className
       )}

@@ -26,6 +26,8 @@ type PersonAutocompleteProps<T extends PersonLike> = {
   allOption?: { value: string; label: string }
   layout?: "stacked" | "inline"
   inputClassName?: string
+  inputWrapperClassName?: string
+  clearQueryOnOpen?: boolean
 }
 
 function getPersonLabel(person: PersonLike) {
@@ -52,6 +54,8 @@ export function PersonAutocomplete<T extends PersonLike>({
   allOption,
   layout = "stacked",
   inputClassName,
+  inputWrapperClassName,
+  clearQueryOnOpen = false,
 }: PersonAutocompleteProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -64,6 +68,10 @@ export function PersonAutocomplete<T extends PersonLike>({
     : sortedItems.find((item) => item.id === value)
 
   useEffect(() => {
+    if (open) {
+      return
+    }
+
     if (selectedItem) {
       setQuery(getPersonLabel(selectedItem))
       return
@@ -72,7 +80,7 @@ export function PersonAutocomplete<T extends PersonLike>({
     if (isAllSelected || value === clearValue) {
       setQuery("")
     }
-  }, [selectedItem, isAllSelected, value, clearValue])
+  }, [open, selectedItem, isAllSelected, value, clearValue])
 
   const filteredItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -127,7 +135,13 @@ export function PersonAutocomplete<T extends PersonLike>({
       <Label htmlFor={inputId} className={cn(isInline && "sr-only")}>
         {label}
       </Label>
-      <div className={cn("relative", isInline ? "w-full min-w-0" : "w-52")}>
+      <div
+        className={cn(
+          "relative w-full min-w-0",
+          inputWrapperClassName,
+          !inputWrapperClassName && !isInline && "w-52"
+        )}
+      >
         <Input
           id={inputId}
           value={query}
@@ -138,7 +152,12 @@ export function PersonAutocomplete<T extends PersonLike>({
               handleClear()
             }
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            if (clearQueryOnOpen) {
+              setQuery("")
+            }
+            setOpen(true)
+          }}
           placeholder={placeholder}
           autoComplete="off"
           required={required && !value}

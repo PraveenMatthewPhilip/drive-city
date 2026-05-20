@@ -1,7 +1,10 @@
 import type { Admin, Instructor } from "@/types/people"
 
-export const DRIVE_CITY_LOGO_URL =
-  "https://www.fahrschule-drivecity.de/wp-content/uploads/go-x/u/ed7ddb57-bd67-4ee8-b0ed-3e407a4a225f/image-911x326.png"
+export const DRIVE_CITY_DARK_LOGO_URL =
+  "/drive-city-logo-dark.png"
+
+export const DRIVE_CITY_LIGHT_LOGO_URL =
+  "/drive-city-logo-light.png"
 
 const AUTH_SESSION_KEY = "drivecity-auth-session"
 

@@ -3,7 +3,7 @@ import type { Admin, Instructor, Student } from "@/types/people"
 
 const bookingDefaults = {
   vehicleType: "manual" as const,
-  classType: "driving-hour" as const,
+  classType: "fahruebungsstunde" as const,
   notes: "",
 }
 
@@ -97,7 +97,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "completed",
     paid: true,
     vehicleType: "manual",
-    classType: "driving-hour",
+    classType: "fahruebungsstunde",
     notes: "",
   },
   {
@@ -110,7 +110,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "automatic",
-    classType: "driving-hour",
+    classType: "autobahnfahrt",
     notes: "First motorway lesson",
   },
   {
@@ -123,7 +123,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "manual",
-    classType: "exam",
+    classType: "uberlandfahrt",
     notes: "Mock test route",
   },
   {
@@ -136,7 +136,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "automatic",
-    classType: "driving-hour",
+    classType: "fahruebungsstunde",
     notes: "Parallel parking practice",
   },
   {
@@ -149,7 +149,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "manual",
-    classType: "driving-hour",
+    classType: "nachfahrt",
     notes: "",
   },
   {
@@ -162,7 +162,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "automatic",
-    classType: "driving-hour",
+    classType: "fahruebungsstunde",
     notes: "",
   },
   {
@@ -175,7 +175,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "manual",
-    classType: "driving-hour",
+    classType: "uberlandfahrt",
     notes: "",
   },
   {
@@ -188,7 +188,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "manual",
-    classType: "driving-hour",
+    classType: "nachfahrt",
     notes: "",
   },
   {
@@ -201,8 +201,8 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "scheduled",
     paid: false,
     vehicleType: "automatic",
-    classType: "exam",
-    notes: "Final exam prep",
+    classType: "autobahnfahrt",
+    notes: "Final route prep",
   },
   {
     id: "c5",
@@ -214,7 +214,7 @@ export const sampleBookedClasses: BookedClass[] = [
     status: "cancelled",
     paid: false,
     vehicleType: "manual",
-    classType: "driving-hour",
+    classType: "fahruebungsstunde",
     notes: "Cancelled by student",
   },
 ]

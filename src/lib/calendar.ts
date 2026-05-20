@@ -115,6 +115,8 @@ export const CALENDAR_HOUR_HEIGHT = 64
 export const CALENDAR_TIME_COLUMN_WIDTH = 64
 export const CALENDAR_BOOKING_INSET = 4
 export const CALENDAR_BOOKING_GAP = 2
+export const CALENDAR_CARD_NAME_TEXT_CLASS = "text-[11px]"
+export const CALENDAR_CARD_META_TEXT_CLASS = "text-[10px]"
 
 export function getCalendarHours() {
   return Array.from(

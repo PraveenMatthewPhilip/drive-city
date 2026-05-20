@@ -32,8 +32,23 @@ export function formatVehicleType(type: "manual" | "automatic") {
   return type === "manual" ? "Manual" : "Automatic"
 }
 
-export function formatLessonClassType(type: "driving-hour" | "exam") {
-  return type === "driving-hour" ? "Driving hour" : "Exam"
+export function formatLessonClassType(
+  type:
+    | "nachfahrt"
+    | "autobahnfahrt"
+    | "uberlandfahrt"
+    | "fahruebungsstunde"
+    | "pruefung"
+) {
+  const labels = {
+    nachfahrt: "Nachfahrt",
+    autobahnfahrt: "Autobahnfahrt",
+    uberlandfahrt: "Überlandfahrt",
+    fahruebungsstunde: "Fahrübungstunde",
+    pruefung: "Prüfung",
+  }
+
+  return labels[type]
 }
 
 export function formatTimeRange(startTime: string, endTime: string) {

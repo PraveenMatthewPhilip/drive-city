@@ -22,6 +22,7 @@ const slotCellClassName =
 type CalendarTimeGridProps = {
   dateKeys: string[]
   bookings: ResolvedBooking[]
+  wrapBookingContent?: boolean
   onSlotClick?: (dateKey: string, startTime: string) => void
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
@@ -30,6 +31,7 @@ type CalendarTimeGridProps = {
 export function CalendarTimeGrid({
   dateKeys,
   bookings,
+  wrapBookingContent = false,
   onSlotClick,
   onBookingClick,
   onBookingDuplicate,
@@ -84,6 +86,7 @@ export function CalendarTimeGrid({
             <DayBookingsOverlay
               key={dateKey}
               bookings={getClassesForDate(bookings, dateKey)}
+              wrapContent={wrapBookingContent}
               onBookingClick={onBookingClick}
               onBookingDuplicate={onBookingDuplicate}
             />

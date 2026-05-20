@@ -24,6 +24,8 @@ export function StudentAutocomplete({
       placeholder="Search students..."
       emptyMessage="No students found."
       required={required}
+      clearQueryOnOpen
+      inputWrapperClassName="w-full"
     />
   )
 }

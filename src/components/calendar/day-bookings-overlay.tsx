@@ -7,12 +7,14 @@ import type { ResolvedBooking } from "@/lib/calendar-bookings"
 
 type DayBookingsOverlayProps = {
   bookings: ResolvedBooking[]
+  wrapContent?: boolean
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
 }
 
 export function DayBookingsOverlay({
   bookings,
+  wrapContent = false,
   onBookingClick,
   onBookingDuplicate,
 }: DayBookingsOverlayProps) {
@@ -47,6 +49,7 @@ export function DayBookingsOverlay({
             accentColor={booking.accentColor}
             style={layout}
             compact={layout.columns > 1}
+            wrapContent={wrapContent && layout.columns > 1}
             onClick={() => onBookingClick?.(booking.id)}
             onDuplicate={
               onBookingDuplicate

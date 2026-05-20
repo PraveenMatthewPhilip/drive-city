@@ -1,9 +1,21 @@
-import { gearbox, type IconNode } from "@lucide/lab"
-import { GraduationCap, Icon, type LucideIcon } from "lucide-react"
+import type { ComponentProps } from "react"
+
+import { gearbox } from "@lucide/lab"
+import {
+  CarFrontIcon,
+  ClipboardCheckIcon,
+  Icon,
+  MapIcon,
+  MoonIcon,
+  RouteIcon,
+  type LucideIcon,
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { formatLessonClassType, formatVehicleType } from "@/lib/format"
 import type { LessonClassType, VehicleType } from "@/types/classes"
+
+type LabIconNode = ComponentProps<typeof Icon>["iconNode"]
 
 type BookingTypeIconsProps = {
   classType: LessonClassType
@@ -15,7 +27,7 @@ type BookingTypeIconsProps = {
 type ColoredIconBadgeProps = {
   label: string
   icon?: LucideIcon
-  iconNode?: IconNode
+  iconNode?: LabIconNode
   colorClassName: string
   compact?: boolean
 }
@@ -89,17 +101,23 @@ export function BookingTypeIcons({
 }: BookingTypeIconsProps) {
   const badges = []
 
-  if (classType === "exam") {
-    badges.push(
-      <ColoredIconBadge
-        key="exam"
-        label={formatLessonClassType(classType)}
-        icon={GraduationCap}
-        colorClassName="bg-amber-600 text-white"
-        compact={compact}
-      />
-    )
+  const classTypeIcons: Record<LessonClassType, LucideIcon> = {
+    nachfahrt: MoonIcon,
+    autobahnfahrt: RouteIcon,
+    uberlandfahrt: MapIcon,
+    fahruebungsstunde: CarFrontIcon,
+    pruefung: ClipboardCheckIcon,
   }
+
+  badges.push(
+    <ColoredIconBadge
+      key={classType}
+      label={formatLessonClassType(classType)}
+      icon={classTypeIcons[classType]}
+      colorClassName="bg-amber-600 text-white"
+      compact={compact}
+    />
+  )
 
   if (vehicleType === "manual") {
     badges.push(

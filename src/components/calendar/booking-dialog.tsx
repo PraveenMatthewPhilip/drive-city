@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { BookingDetailsPanel } from "@/components/calendar/booking-details-panel"
 import { StudentAutocomplete } from "@/components/students/student-autocomplete"
@@ -30,7 +30,8 @@ import type {
   VehicleType,
 } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
-import { PencilIcon, Trash2Icon } from "lucide-react"
+import { ActionIcon, classActionStyles } from "@/components/class-status-badge"
+import { CheckIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
 export type BookingDraft = {
   date: string
@@ -81,7 +82,7 @@ function createEmptyForm(
     startTime: initialDraft.startTime,
     endTime: initialDraft.endTime,
     vehicleType: "manual",
-    classType: "driving-hour",
+    classType: "fahruebungsstunde",
     notes: "",
     status: "scheduled",
     paid: false,
@@ -103,6 +104,41 @@ function formFromBooking(booking: BookedClass): BookingForm {
   }
 }
 
+function createInitialBookingForm({
+  mode,
+  booking,
+  duplicateFrom,
+  initialDraft,
+  lockedInstructorId,
+}: {
+  mode: "create" | "view" | "edit"
+  booking?: BookedClass | null
+  duplicateFrom?: BookedClass | null
+  initialDraft?: BookingDraft
+  lockedInstructorId?: string | null
+}) {
+  if ((mode === "view" || mode === "edit") && booking) {
+    return formFromBooking(booking)
+  }
+
+  if (duplicateFrom) {
+    const duplicateForm = createDuplicateBookingForm(duplicateFrom)
+
+    return lockedInstructorId
+      ? { ...duplicateForm, instructorId: lockedInstructorId, paid: false }
+      : { ...duplicateForm, paid: false }
+  }
+
+  return createEmptyForm(
+    initialDraft ?? {
+      date: "",
+      startTime: "09:00",
+      endTime: "10:30",
+    },
+    lockedInstructorId ?? ""
+  )
+}
+
 export function BookingDialog({
   open,
   onOpenChange,
@@ -122,13 +158,13 @@ export function BookingDialog({
   canEdit = true,
 }: BookingDialogProps) {
   const [form, setForm] = useState<BookingForm>(() =>
-    initialDraft
-      ? createEmptyForm(initialDraft)
-      : createEmptyForm({
-          date: "",
-          startTime: "09:00",
-          endTime: "10:30",
-        })
+    createInitialBookingForm({
+      mode,
+      booking,
+      duplicateFrom,
+      initialDraft,
+      lockedInstructorId,
+    })
   )
 
   const selectedInstructor = instructors.find(
@@ -142,31 +178,6 @@ export function BookingDialog({
     : undefined
   const isViewMode = mode === "view"
   const isEditMode = mode === "edit"
-
-  useEffect(() => {
-    if (!open) {
-      return
-    }
-
-    if ((mode === "view" || mode === "edit") && booking) {
-      setForm(formFromBooking(booking))
-      return
-    }
-
-    if (duplicateFrom) {
-      const duplicateForm = createDuplicateBookingForm(duplicateFrom)
-      setForm(
-        lockedInstructorId
-          ? { ...duplicateForm, instructorId: lockedInstructorId, paid: false }
-          : { ...duplicateForm, paid: false }
-      )
-      return
-    }
-
-    if (initialDraft) {
-      setForm(createEmptyForm(initialDraft, lockedInstructorId ?? ""))
-    }
-  }, [open, mode, booking, duplicateFrom, initialDraft, lockedInstructorId])
 
   const handleStudentChange = (studentId: string) => {
     const student = students.find((item) => item.id === studentId)
@@ -248,74 +259,88 @@ export function BookingDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-hidden sm:max-w-lg"
+        initialFocus={false}
+      >
         {isViewMode && booking ? (
-          <>
-            <DialogHeader>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+            <DialogHeader className="shrink-0">
               <DialogTitle>Class details</DialogTitle>
-              <DialogDescription>
-                Scheduled lesson overview
-              </DialogDescription>
+              <DialogDescription>Scheduled lesson overview</DialogDescription>
             </DialogHeader>
 
-            <BookingDetailsPanel
-              booking={booking}
-              student={viewStudent}
-              instructor={viewInstructor}
-              onSelectStudent={
-                onSelectStudent
-                  ? (studentId) => {
-                      onSelectStudent(studentId)
-                      onOpenChange(false)
-                    }
-                  : undefined
-              }
-            />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <BookingDetailsPanel
+                booking={booking}
+                student={viewStudent}
+                instructor={viewInstructor}
+                onSelectStudent={
+                  onSelectStudent
+                    ? (studentId) => {
+                        onSelectStudent(studentId)
+                        onOpenChange(false)
+                      }
+                    : undefined
+                }
+              />
+            </div>
 
-            <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row sm:justify-between">
-              {canEdit ? (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={handleDelete}
-                >
-                  <Trash2Icon />
-                  Delete
-                </Button>
-              ) : (
-                <span />
-              )}
-              {canEdit ? (
-                <div className="flex flex-wrap justify-end gap-2">
+            {canEdit ? (
+              <DialogFooter className="w-full shrink-0 flex-col gap-3 border-t border-border pt-4 sm:flex-col">
+                <div className="grid w-full grid-cols-3 gap-2">
                   <Button
                     type="button"
                     variant="outline"
+                    className={classActionStyles.completed}
                     onClick={handleMarkCompleted}
                     disabled={booking.status === "completed"}
                   >
+                    <ActionIcon icon={CheckIcon} />
                     Completed
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
+                    className={classActionStyles.paid}
                     onClick={handleMarkPaid}
                     disabled={booking.paid}
                   >
+                    <ActionIcon icon={EuroIcon} />
                     Paid
                   </Button>
                   {onEnterEdit ? (
-                    <Button type="button" onClick={onEnterEdit}>
-                      <PencilIcon />
-                      Edit class
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className={classActionStyles.edit}
+                      onClick={onEnterEdit}
+                    >
+                      <ActionIcon icon={PencilIcon} />
+                      Edit
                     </Button>
-                  ) : null}
+                  ) : (
+                    <span />
+                  )}
                 </div>
-              ) : null}
-            </DialogFooter>
-          </>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="w-full"
+                  onClick={handleDelete}
+                >
+                  <ActionIcon icon={Trash2Icon} />
+                  Delete
+                </Button>
+              </DialogFooter>
+            ) : null}
+          </div>
         ) : (
-          <form onSubmit={handleSubmit}>
-            <DialogHeader>
+          <form
+            onSubmit={handleSubmit}
+            className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
+          >
+            <DialogHeader className="shrink-0">
               <DialogTitle>
                 {isEditMode
                   ? "Edit class"
@@ -332,7 +357,7 @@ export function BookingDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid max-h-[70vh] gap-4 overflow-y-auto py-2">
+            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-2">
               <StudentAutocomplete
                 students={students}
                 value={form.studentId}
@@ -374,24 +399,6 @@ export function BookingDialog({
                     </SelectContent>
                   </Select>
                 )}
-              </div>
-
-              <div className="grid gap-2">
-                <Label>Color</Label>
-                <div className="flex h-9 items-center rounded-4xl border border-input bg-input/30 px-3">
-                  <span
-                    className="size-4 shrink-0 rounded-full ring-1 ring-border"
-                    style={{
-                      backgroundColor:
-                        selectedInstructor?.defaultColor ?? "#d4d4d8",
-                    }}
-                    aria-label={
-                      selectedInstructor
-                        ? `Instructor color ${selectedInstructor.defaultColor}`
-                        : "Instructor color"
-                    }
-                  />
-                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
@@ -478,8 +485,17 @@ export function BookingDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="driving-hour">Driving hour</SelectItem>
-                      <SelectItem value="exam">Exam</SelectItem>
+                      <SelectItem value="nachfahrt">Nachfahrt</SelectItem>
+                      <SelectItem value="autobahnfahrt">
+                        Autobahnfahrt
+                      </SelectItem>
+                      <SelectItem value="uberlandfahrt">
+                        Überlandfahrt
+                      </SelectItem>
+                      <SelectItem value="fahruebungsstunde">
+                        Fahrübungstunde
+                      </SelectItem>
+                      <SelectItem value="pruefung">Prüfung</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -541,23 +557,32 @@ export function BookingDialog({
                   rows={3}
                 />
               </div>
+
+              <div className="flex items-center gap-2">
+                <Label className="shrink-0">Color</Label>
+                <span
+                  className="size-6 shrink-0 rounded-full ring-2 ring-border ring-offset-2 ring-offset-background"
+                  style={{
+                    backgroundColor:
+                      selectedInstructor?.defaultColor ?? "#d4d4d8",
+                  }}
+                  aria-label={
+                    selectedInstructor
+                      ? `Instructor color ${selectedInstructor.defaultColor}`
+                      : "Instructor color"
+                  }
+                />
+              </div>
             </div>
 
-            <DialogFooter className="pt-2 sm:justify-between">
-              {isEditMode && canEdit ? (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={handleDelete}
-                >
-                  Delete class
-                </Button>
-              ) : (
-                <span />
-              )}
-              <div className="flex gap-2">
+            <DialogFooter className="w-full shrink-0 flex-col gap-3 border-t border-border pt-4 sm:flex-col">
+              <div className="flex w-full justify-end gap-2">
                 {isEditMode && onCancelEdit ? (
-                  <Button type="button" variant="outline" onClick={onCancelEdit}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={onCancelEdit}
+                  >
                     Cancel
                   </Button>
                 ) : null}
@@ -565,6 +590,17 @@ export function BookingDialog({
                   {isEditMode ? "Save changes" : "Create class"}
                 </Button>
               </div>
+              {isEditMode && canEdit ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="w-full"
+                  onClick={handleDelete}
+                >
+                  <ActionIcon icon={Trash2Icon} />
+                  Delete
+                </Button>
+              ) : null}
             </DialogFooter>
           </form>
         )}

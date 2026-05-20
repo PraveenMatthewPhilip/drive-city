@@ -4,7 +4,12 @@ export type ClassStatusFilter = "all" | "scheduled" | "completed"
 
 export type VehicleType = "manual" | "automatic"
 
-export type LessonClassType = "driving-hour" | "exam"
+export type LessonClassType =
+  | "nachfahrt"
+  | "autobahnfahrt"
+  | "uberlandfahrt"
+  | "fahruebungsstunde"
+  | "pruefung"
 
 export type BookedClass = {
   id: string

@@ -64,8 +64,11 @@ export function resolveVacations(
         studentName: "Vacation",
         instructorId: instructor.id,
         instructorName,
-        instructorInitials: getInitials(instructor.firstName, instructor.lastName),
-        classType: "driving-hour" as const,
+        instructorInitials: getInitials(
+          instructor.firstName,
+          instructor.lastName
+        ),
+        classType: "fahruebungsstunde" as const,
         vehicleType: "manual" as const,
         startTime: vacation.startTime,
         endTime: vacation.endTime,
@@ -171,7 +174,10 @@ export function layoutVacationSpans(
   )
 }
 
-export function getVacationCalendarEntryId(vacationId: string, dateKey: string) {
+export function getVacationCalendarEntryId(
+  vacationId: string,
+  dateKey: string
+) {
   return `${vacationId}:${dateKey}`
 }
 

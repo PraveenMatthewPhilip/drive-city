@@ -1,3 +1,4 @@
+import { DriveCityLogo } from "@/components/drive-city-logo"
 import { cn } from "@/lib/utils"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { UserMenu } from "@/components/user-menu"
@@ -26,8 +27,13 @@ export function AppNavbar({
 }: AppNavbarProps) {
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
-        <nav className="flex items-center gap-1">
+      <div className="mx-auto grid h-14 max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-6">
+        <DriveCityLogo
+          className="justify-self-start"
+          imageClassName="h-9 w-auto"
+        />
+
+        <nav className="flex items-center gap-1 justify-self-center">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -45,7 +51,7 @@ export function AppNavbar({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 justify-self-end">
           <ThemeSwitcher />
           <UserMenu
             onMyProfile={onMyProfile}

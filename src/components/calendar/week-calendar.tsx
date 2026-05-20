@@ -69,6 +69,7 @@ export function WeekCalendar({
           <CalendarTimeGrid
             dateKeys={dateKeys}
             bookings={bookings}
+            wrapBookingContent
             onSlotClick={onSlotClick}
             onBookingClick={onBookingClick}
             onBookingDuplicate={onBookingDuplicate}

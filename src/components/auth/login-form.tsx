@@ -22,15 +22,6 @@ export function LoginForm({ onSubmit, error, className }: LoginFormProps) {
 
   return (
     <div className={cn("flex flex-col gap-6", className)}>
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Login to your account
-        </h1>
-        <p className="text-sm text-balance text-muted-foreground">
-          Enter your login ID and password to continue.
-        </p>
-      </div>
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid gap-2">
           <Label htmlFor="login-id">Login ID</Label>

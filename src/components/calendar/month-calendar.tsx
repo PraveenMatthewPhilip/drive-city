@@ -130,6 +130,9 @@ export function MonthCalendar({
                         <BookingChip
                           key={booking.id}
                           studentName={booking.studentName}
+                          instructorId={booking.instructorId}
+                          instructorName={booking.instructorName}
+                          instructorInitials={booking.instructorInitials}
                           classType={booking.classType}
                           vehicleType={booking.vehicleType}
                           startTime={booking.startTime}

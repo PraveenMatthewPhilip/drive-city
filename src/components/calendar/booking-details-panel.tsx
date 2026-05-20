@@ -1,6 +1,5 @@
 import { InstructorAvatar } from "@/components/calendar/booking-avatar-group"
-import { ClassStatusBadge } from "@/components/class-status-badge"
-import { Badge } from "@/components/ui/badge"
+import { ClassStatusBadge, PaidBadge } from "@/components/class-status-badge"
 import {
   instructorBackgroundColor,
   instructorBorderColor,
@@ -41,7 +40,7 @@ export function BookingDetailsPanel({
   const notes = booking.notes.trim()
 
   return (
-    <div className="max-h-[70vh] space-y-4 overflow-y-auto py-1">
+    <div className="space-y-4 py-1">
       <div
         className="rounded-2xl border p-4 shadow-sm"
         style={{
@@ -65,9 +64,7 @@ export function BookingDetailsPanel({
               </h3>
             )}
             <ClassStatusBadge status={booking.status} />
-            {booking.paid ? (
-              <Badge variant="secondary">Paid</Badge>
-            ) : null}
+            {booking.paid ? <PaidBadge /> : null}
           </div>
           <p className="text-sm text-foreground/75">
             {formatDate(booking.date)}
