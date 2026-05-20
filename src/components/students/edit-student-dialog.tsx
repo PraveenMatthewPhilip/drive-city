@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -18,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { formatRegistrationType, formatStatus } from "@/lib/format"
 import type {
   Instructor,
   PersonStatus,
@@ -97,12 +97,9 @@ export function EditStudentDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Edit Student</DialogTitle>
-            <DialogDescription>
-              Update the student details below.
-            </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-2">
+          <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="edit-student-first-name">First name</Label>
               <Input
@@ -163,12 +160,14 @@ export function EditStudentDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue placeholder="Select status">
+                    {form.status && formatStatus(form.status)}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="passed">Passed</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="active">{formatStatus("active")}</SelectItem>
+                  <SelectItem value="passed">{formatStatus("passed")}</SelectItem>
+                  <SelectItem value="inactive">{formatStatus("inactive")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -185,11 +184,13 @@ export function EditStudentDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue placeholder="Select registration type">
+                    {form.registrationType && formatRegistrationType(form.registrationType)}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="new">New</SelectItem>
-                  <SelectItem value="conversion">Conversion</SelectItem>
+                  <SelectItem value="new">{formatRegistrationType("new")}</SelectItem>
+                  <SelectItem value="conversion">{formatRegistrationType("conversion")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -206,7 +207,15 @@ export function EditStudentDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select instructor" />
+                  <SelectValue placeholder="Select instructor">
+                    {form.defaultInstructorId
+                      ? instructors.find((i) => i.id === form.defaultInstructorId)
+                          ?.firstName +
+                        " " +
+                        instructors.find((i) => i.id === form.defaultInstructorId)
+                          ?.lastName
+                      : ""}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">None</SelectItem>

@@ -23,6 +23,7 @@ export type BookedClass = {
   vehicleType: VehicleType
   classType: LessonClassType
   notes: string
+  color: string
 }
 
 export type NewBooking = Omit<BookedClass, "id" | "status" | "paid">

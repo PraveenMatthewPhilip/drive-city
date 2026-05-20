@@ -44,12 +44,12 @@ export function InstructorDetailView({
           value={<StatusBadge status={instructor.status} />}
         />
         <DetailField
-          label="Default color"
+          label="Card color"
           value={
             <span
               className="inline-block size-4 shrink-0 rounded-full ring-1 ring-border"
               style={{ backgroundColor: instructor.defaultColor }}
-              aria-label={`Default color ${instructor.defaultColor}`}
+              aria-label={`Card color ${instructor.defaultColor}`}
             />
           }
         />

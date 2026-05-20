@@ -7,7 +7,7 @@ import {
   Icon,
   MapIcon,
   MoonIcon,
-  RouteIcon,
+  RoadIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -58,7 +58,7 @@ export function InstructorInitialsBadge({
   )
 }
 
-function ColoredIconBadge({
+export function ColoredIconBadge({
   label,
   icon: LucideIconComponent,
   iconNode,
@@ -105,7 +105,7 @@ export function BookingTypeIcons({
 
   const classTypeIcons: Record<LessonClassType, LucideIcon> = {
     nachfahrt: MoonIcon,
-    autobahnfahrt: RouteIcon,
+    autobahnfahrt: RoadIcon,
     uberlandfahrt: MapIcon,
     fahruebungsstunde: CarFrontIcon,
     pruefung: ClipboardCheckIcon,

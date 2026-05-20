@@ -1,11 +1,10 @@
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState } from "react"
 
 import { InstructorColorPicker } from "@/components/instructors/instructor-color-picker"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -24,7 +23,6 @@ import {
   type InstructorColorSource,
 } from "@/lib/instructor-colors"
 import type { Instructor, PersonStatus } from "@/types/people"
-import { Image as ImageIcon } from "lucide-react"
 
 type EditInstructorDialogProps = {
   instructor: Instructor
@@ -41,7 +39,6 @@ type InstructorForm = {
   colorSource: InstructorColorSource
   loginId: string
   password: string
-  photoUrl?: string
 }
 
 function formFromInstructor(instructor: Instructor): InstructorForm {
@@ -55,7 +52,6 @@ function formFromInstructor(instructor: Instructor): InstructorForm {
       : "custom",
     loginId: instructor.loginId,
     password: instructor.password,
-    photoUrl: instructor.photoUrl,
   }
 }
 
@@ -95,24 +91,8 @@ export function EditInstructorDialog({
       defaultColor: form.defaultColor,
       loginId: form.loginId.trim(),
       password: form.password,
-      ...(form.photoUrl && { photoUrl: form.photoUrl }),
     })
     onOpenChange(false)
-  }
-
-  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string
-        setForm((current) => ({
-          ...current,
-          photoUrl: dataUrl,
-        }))
-      }
-      reader.readAsDataURL(file)
-    }
   }
 
   return (
@@ -121,12 +101,9 @@ export function EditInstructorDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Edit Instructor</DialogTitle>
-            <DialogDescription>
-              Update the instructor details below.
-            </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-2">
+          <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="edit-instructor-first-name">First name</Label>
               <Input
@@ -188,51 +165,6 @@ export function EditInstructorDialog({
                 autoComplete="new-password"
                 required
               />
-            </div>
-
-            <div className="grid gap-2">
-              <Label>Profile Picture (optional)</Label>
-              <div className="flex items-center gap-3">
-                <input
-                  id="edit-instructor-photo"
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoChange}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    const input = (e.currentTarget.parentElement as HTMLElement)?.querySelector('#edit-instructor-photo') as HTMLInputElement | null
-                    input?.click()
-                  }}
-                  className="inline-flex items-center gap-2 rounded-4xl border px-3 py-1 text-sm"
-                >
-                  <ImageIcon className="size-4" />
-                  Upload
-                </button>
-                {form.photoUrl ? (
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={form.photoUrl}
-                      alt="Preview"
-                      className="h-12 w-12 rounded-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm((current) => ({
-                          ...current,
-                          photoUrl: undefined,
-                        }))
-                      }
-                      className="text-xs text-foreground/60 hover:text-foreground"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : null}
-              </div>
             </div>
 
             <div className="grid gap-2">

@@ -209,7 +209,7 @@ function StackedBookingContent({
             instructorInitials={instructorInitials}
             photoUrl={instructorPhotoUrl}
             compact={iconsCompact}
-            className="ring-2 ring-background shrink-0"
+            className="ring-1 ring-background shrink-0"
           />
           <BookingTypeIcons
             classType={classType}
@@ -226,7 +226,7 @@ function StackedBookingContent({
           instructorInitials={instructorInitials}
           photoUrl={instructorPhotoUrl}
           compact={iconsCompact}
-          className="ring-2 ring-background shrink-0"
+          className="ring-1 ring-background shrink-0"
         />
       )}
     </div>

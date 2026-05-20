@@ -94,14 +94,9 @@ export function StudentsView({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Students
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage student registrations and status.
-          </p>
-        </div>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          Students
+        </h1>
         {onAddStudent ? (
           <AddStudentDialog instructors={instructors} onAdd={onAddStudent} />
         ) : null}

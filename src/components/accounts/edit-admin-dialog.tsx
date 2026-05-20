@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -18,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { formatStatus } from "@/lib/format"
 import type { Admin, PersonStatus } from "@/types/people"
 
 type EditAdminDialogProps = {
@@ -88,12 +88,9 @@ export function EditAdminDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Edit Admin</DialogTitle>
-            <DialogDescription>
-              Update the admin details below.
-            </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-2">
+          <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="edit-admin-first-name">First name</Label>
               <Input
@@ -169,12 +166,14 @@ export function EditAdminDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue placeholder="Select status">
+                    {form.status && formatStatus(form.status)}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="passed">Passed</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="active">{formatStatus("active")}</SelectItem>
+                  <SelectItem value="passed">{formatStatus("passed")}</SelectItem>
+                  <SelectItem value="inactive">{formatStatus("inactive")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

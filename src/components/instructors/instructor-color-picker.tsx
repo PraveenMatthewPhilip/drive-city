@@ -19,7 +19,7 @@ export function InstructorColorPicker({
 }: InstructorColorPickerProps) {
   return (
     <div className="grid gap-2">
-      <Label>Default color</Label>
+      <Label>Card color</Label>
       <div className="flex flex-wrap gap-2">
         {POPULAR_INSTRUCTOR_COLORS.map((presetColor) => {
           const isSelected =

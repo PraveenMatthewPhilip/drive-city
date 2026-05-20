@@ -24,6 +24,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { addMinutesToTime } from "@/lib/calendar"
 import { createDuplicateBookingForm } from "@/lib/duplicate-booking"
+import { formatLessonClassType, formatVehicleType } from "@/lib/format"
 import type {
   BookedClass,
   ClassStatus,
@@ -70,11 +71,13 @@ type BookingForm = {
   notes: string
   status: ClassStatus
   paid: boolean
+  color: string
 }
 
 function createEmptyForm(
   initialDraft: BookingDraft,
-  instructorId = ""
+  instructorId = "",
+  defaultColor = "#d4d4d8"
 ): BookingForm {
   return {
     studentId: "",
@@ -87,6 +90,7 @@ function createEmptyForm(
     notes: "",
     status: "scheduled",
     paid: false,
+    color: defaultColor,
   }
 }
 
@@ -102,6 +106,7 @@ function formFromBooking(booking: BookedClass): BookingForm {
     notes: booking.notes,
     status: booking.status,
     paid: booking.paid,
+    color: booking.color,
   }
 }
 
@@ -111,12 +116,14 @@ function createInitialBookingForm({
   duplicateFrom,
   initialDraft,
   lockedInstructorId,
+  instructors,
 }: {
   mode: "create" | "view" | "edit"
   booking?: BookedClass | null
   duplicateFrom?: BookedClass | null
   initialDraft?: BookingDraft
   lockedInstructorId?: string | null
+  instructors: Instructor[]
 }) {
   if ((mode === "view" || mode === "edit") && booking) {
     return formFromBooking(booking)
@@ -130,13 +137,18 @@ function createInitialBookingForm({
       : { ...duplicateForm, paid: false }
   }
 
+  const instructorId = lockedInstructorId ?? ""
+  const instructor = instructors.find((i) => i.id === instructorId)
+  const defaultColor = instructor?.defaultColor ?? "#d4d4d8"
+
   return createEmptyForm(
     initialDraft ?? {
       date: "",
       startTime: "09:00",
       endTime: "10:30",
     },
-    lockedInstructorId ?? ""
+    instructorId,
+    defaultColor
   )
 }
 
@@ -165,6 +177,7 @@ export function BookingDialog({
       duplicateFrom,
       initialDraft,
       lockedInstructorId,
+      instructors,
     })
   )
 
@@ -189,6 +202,18 @@ export function BookingDialog({
       instructorId: lockedInstructorId
         ? lockedInstructorId
         : (student?.defaultInstructorId ?? current.instructorId),
+    }))
+  }
+
+  const handleInstructorChange = (instructorId: string | null) => {
+    if (!instructorId) return
+
+    const instructor = instructors.find((i) => i.id === instructorId)
+
+    setForm((current) => ({
+      ...current,
+      instructorId,
+      color: instructor?.defaultColor ?? current.color,
     }))
   }
 
@@ -218,6 +243,7 @@ export function BookingDialog({
       vehicleType: form.vehicleType,
       classType: form.classType,
       notes: form.notes.trim(),
+      color: form.color,
     }
 
     if (isEditMode && booking) {
@@ -388,15 +414,18 @@ export function BookingDialog({
                 ) : (
                   <Select
                     value={form.instructorId}
-                    onValueChange={(value) =>
-                      setForm((current) => ({
-                        ...current,
-                        instructorId: value ?? "",
-                      }))
-                    }
+                    onValueChange={handleInstructorChange}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select instructor" />
+                      <SelectValue placeholder="Select instructor">
+                        {form.instructorId
+                          ? instructors.find((i) => i.id === form.instructorId)
+                              ?.firstName +
+                            " " +
+                            instructors.find((i) => i.id === form.instructorId)
+                              ?.lastName
+                          : ""}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {instructors.map((instructor) => (
@@ -469,11 +498,13 @@ export function BookingDialog({
                     }
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue />
+                      <SelectValue placeholder="Select vehicle type">
+                        {form.vehicleType && formatVehicleType(form.vehicleType)}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="manual">Manual</SelectItem>
-                      <SelectItem value="automatic">Automatic</SelectItem>
+                      <SelectItem value="manual">{formatVehicleType("manual")}</SelectItem>
+                      <SelectItem value="automatic">{formatVehicleType("automatic")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -490,20 +521,22 @@ export function BookingDialog({
                     }
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue />
+                      <SelectValue placeholder="Select class type">
+                        {form.classType && formatLessonClassType(form.classType)}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="nachfahrt">Nachfahrt</SelectItem>
+                      <SelectItem value="nachfahrt">{formatLessonClassType("nachfahrt")}</SelectItem>
                       <SelectItem value="autobahnfahrt">
-                        Autobahnfahrt
+                        {formatLessonClassType("autobahnfahrt")}
                       </SelectItem>
                       <SelectItem value="uberlandfahrt">
-                        Überlandfahrt
+                        {formatLessonClassType("uberlandfahrt")}
                       </SelectItem>
                       <SelectItem value="fahruebungsstunde">
-                        Fahrübungstunde
+                        {formatLessonClassType("fahruebungsstunde")}
                       </SelectItem>
-                      <SelectItem value="pruefung">Prüfung</SelectItem>
+                      <SelectItem value="pruefung">{formatLessonClassType("pruefung")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -570,17 +603,17 @@ export function BookingDialog({
 
               <div className="flex items-center gap-2">
                 <Label className="shrink-0">Color</Label>
-                <span
-                  className="size-6 shrink-0 rounded-full ring-2 ring-border ring-offset-2 ring-offset-background"
-                  style={{
-                    backgroundColor:
-                      selectedInstructor?.defaultColor ?? "#d4d4d8",
-                  }}
-                  aria-label={
-                    selectedInstructor
-                      ? `Instructor color ${selectedInstructor.defaultColor}`
-                      : "Instructor color"
+                <input
+                  type="color"
+                  value={form.color}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      color: event.target.value,
+                    }))
                   }
+                  className="size-6 shrink-0 rounded-full ring-2 ring-border ring-offset-2 ring-offset-background cursor-pointer"
+                  aria-label="Select booking color"
                 />
               </div>
             </div>

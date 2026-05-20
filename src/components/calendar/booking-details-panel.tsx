@@ -1,4 +1,5 @@
 import { InstructorAvatar } from "@/components/calendar/booking-avatar-group"
+import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import { ClassStatusBadge, PaidBadge } from "@/components/class-status-badge"
 import {
   instructorBackgroundColor,
@@ -13,7 +14,6 @@ import {
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import {
-  BookOpenIcon,
   CalendarDaysIcon,
   ClockIcon,
   StickyNoteIcon,
@@ -62,7 +62,7 @@ export function BookingDetailsPanel({
             className="!size-10"
           />
           <div className="h-8 w-px shrink-0 bg-foreground/10" />
-          <div className="min-w-0 flex-1 space-y-3">
+          <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               {student && onSelectStudent ? (
                 <button
@@ -80,21 +80,26 @@ export function BookingDetailsPanel({
               <ClassStatusBadge status={booking.status} />
               {booking.paid ? <PaidBadge /> : null}
             </div>
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/75">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDaysIcon className="size-4 text-foreground/70" />
-                  {formatDate(booking.date)}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ClockIcon className="size-4 text-foreground/70" />
-                  {formatTimeRange(booking.startTime, booking.endTime)}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <BookOpenIcon className="size-4 text-foreground/70" />
-                  {formatLessonClassType(booking.classType)}
-                </span>
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <BookingTypeIcons
+                classType={booking.classType}
+                vehicleType={booking.vehicleType}
+                className="shrink-0"
+                uniqueKey={`${booking.instructorId}-${booking.studentId}`}
+              />
+              <span className="text-sm text-foreground/75">
+                {formatLessonClassType(booking.classType)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/75">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDaysIcon className="size-4 text-foreground/70" />
+                {formatDate(booking.date)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ClockIcon className="size-4 text-foreground/70" />
+                {formatTimeRange(booking.startTime, booking.endTime)}
+              </span>
             </div>
           </div>
         </div>

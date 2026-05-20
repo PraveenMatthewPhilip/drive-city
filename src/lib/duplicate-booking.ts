@@ -10,6 +10,7 @@ export type DuplicateBookingForm = {
   classType: BookedClass["classType"]
   notes: string
   status: ClassStatus
+  color: string
 }
 
 export function createDuplicateBookingForm(
@@ -25,5 +26,6 @@ export function createDuplicateBookingForm(
     classType: booking.classType,
     notes: booking.notes,
     status: "scheduled",
+    color: booking.color,
   }
 }

@@ -1,11 +1,10 @@
-import { useState, useRef } from "react"
+import { useState } from "react"
 
 import { InstructorColorPicker } from "@/components/instructors/instructor-color-picker"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -20,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { formatStatus } from "@/lib/format"
 import {
   POPULAR_INSTRUCTOR_COLORS,
   type InstructorColorSource,
@@ -30,7 +30,7 @@ import type {
   Instructor,
   PersonStatus,
 } from "@/types/people"
-import { PlusIcon, Image as ImageIcon } from "lucide-react"
+import { PlusIcon } from "lucide-react"
 
 type AddAccountDialogProps = {
   onAddInstructor: (instructor: Instructor) => void
@@ -122,13 +122,10 @@ export function AddAccountDialog({
       <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>New account</DialogTitle>
-            <DialogDescription>
-              Create an instructor or admin account.
-            </DialogDescription>
+            <DialogTitle>New Account</DialogTitle>
           </DialogHeader>
 
-          <div className="grid gap-4 py-2">
+          <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label>Account type</Label>
               <Select
@@ -141,7 +138,9 @@ export function AddAccountDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue placeholder="Select account type">
+                    {form.accountType === "instructor" ? "Instructor" : form.accountType === "admin" ? "Admin" : ""}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="instructor">Instructor</SelectItem>
@@ -213,66 +212,6 @@ export function AddAccountDialog({
               />
             </div>
 
-            {form.accountType === "instructor" ? (
-              <div className="grid gap-2">
-                <Label>Profile Picture (optional)</Label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="account-photo"
-                    type="file"
-                    accept="image/*"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0]
-                      if (file) {
-                        const reader = new FileReader()
-                        reader.onload = (e) => {
-                          const dataUrl = e.target?.result as string
-                          setForm((current) => ({
-                            ...current,
-                            photoUrl: dataUrl,
-                          }))
-                        }
-                        reader.readAsDataURL(file)
-                      }
-                    }}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      const input = (e.currentTarget.parentElement as HTMLElement)?.querySelector('#account-photo') as HTMLInputElement | null
-                      input?.click()
-                    }}
-                    className="inline-flex items-center gap-2 rounded-4xl border px-3 py-1 text-sm font-semibold"
-                  >
-                    <ImageIcon className="size-4" />
-                    Upload
-                  </button>
-                  {form.photoUrl ? (
-                    <div className="flex items-center gap-2">
-                      <img
-                        src={form.photoUrl}
-                        alt="Preview"
-                        className="h-12 w-12 rounded-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setForm((current) => ({
-                            ...current,
-                            photoUrl: undefined,
-                          }))
-                        }
-                        className="text-xs text-foreground/60 hover:text-foreground"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-
             <div className="grid gap-2">
               <Label>Status</Label>
               <Select
@@ -285,12 +224,14 @@ export function AddAccountDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue placeholder="Select status">
+                    {form.status && formatStatus(form.status)}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="passed">Passed</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="active">{formatStatus("active")}</SelectItem>
+                  <SelectItem value="passed">{formatStatus("passed")}</SelectItem>
+                  <SelectItem value="inactive">{formatStatus("inactive")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
