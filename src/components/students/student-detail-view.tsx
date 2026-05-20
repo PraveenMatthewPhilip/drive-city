@@ -2,7 +2,9 @@ import { useMemo, useState } from "react"
 
 import {
   ClassFilterTabs,
+  ClassTypeFilterTabs,
   getClassFilterLabel,
+  getClassTypeLabel,
 } from "@/components/class-filter-tabs"
 import { ClassStatusBadge } from "@/components/class-status-badge"
 import { DetailField, DetailSection } from "@/components/detail-section"
@@ -27,9 +29,17 @@ import {
   formatVehicleType,
 } from "@/lib/format"
 import { printBookedClasses } from "@/lib/print-booked-classes"
-import type { BookedClass, ClassStatusFilter } from "@/types/classes"
+import type { BookedClass, ClassStatusFilter, LessonClassType } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import { PrinterIcon } from "lucide-react"
+
+function calculateClassHours(startTime: string, endTime: string): number {
+  const [startHours, startMinutes] = startTime.split(':').map(Number)
+  const [endHours, endMinutes] = endTime.split(':').map(Number)
+  const startTotalMinutes = startHours * 60 + startMinutes
+  const endTotalMinutes = endHours * 60 + endMinutes
+  return (endTotalMinutes - startTotalMinutes) / 60
+}
 
 type StudentDetailViewProps = {
   student: Student
@@ -41,15 +51,24 @@ type StudentDetailViewProps = {
 
 function filterBookedClasses(
   bookedClasses: BookedClass[],
-  statusFilter: ClassStatusFilter
+  statusFilter: ClassStatusFilter,
+  classTypeFilter: LessonClassType | "all"
 ) {
-  if (statusFilter === "all") {
-    return bookedClasses
+  let filtered = bookedClasses
+
+  if (statusFilter !== "all") {
+    filtered = filtered.filter(
+      (bookedClass) => bookedClass.status === statusFilter
+    )
   }
 
-  return bookedClasses.filter(
-    (bookedClass) => bookedClass.status === statusFilter
-  )
+  if (classTypeFilter !== "all") {
+    filtered = filtered.filter(
+      (bookedClass) => bookedClass.classType === classTypeFilter
+    )
+  }
+
+  return filtered
 }
 
 export function StudentDetailView({
@@ -61,13 +80,40 @@ export function StudentDetailView({
 }: StudentDetailViewProps) {
   const [statusFilter, setStatusFilter] =
     useState<ClassStatusFilter>("scheduled")
+  const [classTypeFilter, setClassTypeFilter] = useState<LessonClassType | "all">("all")
   const [editOpen, setEditOpen] = useState(false)
   const [contentOpen, setContentOpen] = useState(true)
 
   const filteredClasses = useMemo(
-    () => filterBookedClasses(bookedClasses, statusFilter),
+    () => filterBookedClasses(bookedClasses, statusFilter, "all"),
     [bookedClasses, statusFilter]
   )
+
+  const statusCounts = useMemo(() => {
+    return {
+      all: bookedClasses.length,
+      completed: bookedClasses.filter((c) => c.status === "completed").length,
+      scheduled: bookedClasses.filter((c) => c.status === "scheduled").length,
+    }
+  }, [bookedClasses])
+
+  const hoursProgress = useMemo(() => {
+    let filteredClasses = bookedClasses
+
+    if (classTypeFilter !== "all") {
+      filteredClasses = filteredClasses.filter(
+        (c) => c.classType === classTypeFilter
+      )
+    }
+
+    const completedHours = filteredClasses
+      .filter((c) => c.status === "completed")
+      .reduce((sum, c) => sum + calculateClassHours(c.startTime, c.endTime), 0)
+    const plannedHours = filteredClasses
+      .filter((c) => c.status === "scheduled")
+      .reduce((sum, c) => sum + calculateClassHours(c.startTime, c.endTime), 0)
+    return { completed: completedHours, planned: plannedHours }
+  }, [bookedClasses, classTypeFilter])
 
   const instructorName = (instructorId: string | null) => {
     if (!instructorId) {
@@ -83,7 +129,7 @@ export function StudentDetailView({
   const handlePrint = () => {
     printBookedClasses({
       studentName: `${student.firstName} ${student.lastName}`,
-      filterLabel: getClassFilterLabel(statusFilter),
+      filterLabel: `${getClassFilterLabel(statusFilter)} · ${getClassTypeLabel(classTypeFilter)}`,
       classes: filteredClasses,
       getInstructorName: (instructorId) => instructorName(instructorId),
     })
@@ -130,9 +176,50 @@ export function StudentDetailView({
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-heading text-lg font-medium">Hours progress</h2>
+          <ClassTypeFilterTabs value={classTypeFilter} onChange={setClassTypeFilter} />
+        </div>
+        <div className="rounded-2xl border border-border bg-muted/20 p-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Completed</p>
+              <p className="text-2xl font-semibold">
+                {hoursProgress.completed.toFixed(1)}h
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Planned</p>
+              <p className="text-2xl font-semibold">
+                {hoursProgress.planned.toFixed(1)}h
+              </p>
+            </div>
+          </div>
+          {hoursProgress.completed + hoursProgress.planned > 0 && (
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Total progress</span>
+                <span className="font-medium">
+                  {((hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100).toFixed(0)}%
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-border">
+                <div
+                  className="h-full bg-primary transition-all"
+                  style={{
+                    width: `${(hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-lg font-medium">Booked classes</h2>
           <div className="flex items-center gap-2">
-            <ClassFilterTabs value={statusFilter} onChange={setStatusFilter} />
+            <ClassFilterTabs value={statusFilter} onChange={setStatusFilter} counts={statusCounts} />
             <Button
               variant="outline"
               size="icon-sm"
