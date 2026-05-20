@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import {
   Select,
   SelectContent,
@@ -287,51 +288,58 @@ export function BookingDialog({
             </div>
 
             {canEdit ? (
-              <DialogFooter className="w-full shrink-0 flex-col gap-3 border-t border-border pt-4 sm:flex-col">
-                <div className="grid w-full grid-cols-3 gap-2">
+              <DialogFooter className="w-full shrink-0 items-center justify-between border-t border-border pt-4">
+                <div className="flex items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
+                    size="icon-sm"
                     className={classActionStyles.completed}
                     onClick={handleMarkCompleted}
                     disabled={booking.status === "completed"}
+                    aria-label="Mark as completed"
+                    title="Mark as completed"
                   >
                     <ActionIcon icon={CheckIcon} />
-                    Completed
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
+                    size="icon-sm"
                     className={classActionStyles.paid}
                     onClick={handleMarkPaid}
                     disabled={booking.paid}
+                    aria-label="Mark as paid"
+                    title="Mark as paid"
                   >
                     <ActionIcon icon={EuroIcon} />
-                    Paid
                   </Button>
+                </div>
+                <div className="flex items-center gap-2">
                   {onEnterEdit ? (
                     <Button
                       type="button"
                       variant="outline"
+                      size="icon-sm"
                       className={classActionStyles.edit}
                       onClick={onEnterEdit}
+                      aria-label="Edit"
+                      title="Edit"
                     >
                       <ActionIcon icon={PencilIcon} />
-                      Edit
                     </Button>
-                  ) : (
-                    <span />
-                  )}
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon-sm"
+                    onClick={handleDelete}
+                    aria-label="Delete"
+                    title="Delete"
+                  >
+                    <ActionIcon icon={Trash2Icon} />
+                  </Button>
                 </div>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  className="w-full"
-                  onClick={handleDelete}
-                >
-                  <ActionIcon icon={Trash2Icon} />
-                  Delete
-                </Button>
               </DialogFooter>
             ) : null}
           </div>
@@ -502,7 +510,7 @@ export function BookingDialog({
               </div>
 
               {isEditMode ? (
-                <>
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div className="grid gap-2">
                     <Label>Status</Label>
                     <Select
@@ -525,21 +533,23 @@ export function BookingDialog({
                     </Select>
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={form.paid}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          paid: event.target.checked,
-                        }))
-                      }
-                      className="size-4 rounded border-input"
-                    />
-                    Paid
-                  </label>
-                </>
+                  <div className="grid gap-2">
+                    <Label htmlFor="paid-switch">Paid</Label>
+                    <div className="flex items-center">
+                      <Switch
+                        id="paid-switch"
+                        checked={form.paid}
+                        onCheckedChange={(checked) =>
+                          setForm((current) => ({
+                            ...current,
+                            paid: checked,
+                          }))
+                        }
+                        aria-label="Toggle paid status"
+                      />
+                    </div>
+                  </div>
+                </div>
               ) : null}
 
               <div className="grid gap-2">
@@ -575,8 +585,20 @@ export function BookingDialog({
               </div>
             </div>
 
-            <DialogFooter className="w-full shrink-0 flex-col gap-3 border-t border-border pt-4 sm:flex-col">
-              <div className="flex w-full justify-end gap-2">
+            <DialogFooter className="w-full shrink-0 flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:justify-between">
+              <div className="flex gap-2">
+                {isEditMode && canEdit ? (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={handleDelete}
+                  >
+                    <ActionIcon icon={Trash2Icon} />
+                    Delete
+                  </Button>
+                ) : null}
+              </div>
+              <div className="flex gap-2">
                 {isEditMode && onCancelEdit ? (
                   <Button
                     type="button"
@@ -590,17 +612,6 @@ export function BookingDialog({
                   {isEditMode ? "Save changes" : "Create class"}
                 </Button>
               </div>
-              {isEditMode && canEdit ? (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  className="w-full"
-                  onClick={handleDelete}
-                >
-                  <ActionIcon icon={Trash2Icon} />
-                  Delete
-                </Button>
-              ) : null}
             </DialogFooter>
           </form>
         )}

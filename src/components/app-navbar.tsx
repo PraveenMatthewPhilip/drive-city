@@ -2,6 +2,7 @@ import { DriveCityLogo } from "@/components/drive-city-logo"
 import { cn } from "@/lib/utils"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { UserMenu } from "@/components/user-menu"
+import type { AuthSession } from "@/lib/auth"
 
 export type NavItem = "calendar" | "students"
 
@@ -12,6 +13,7 @@ const navItems: { id: NavItem; label: string }[] = [
 
 type AppNavbarProps = {
   activeItem: NavItem
+  session: AuthSession
   onNavigate: (item: NavItem) => void
   onMyProfile: () => void
   onAccounts?: () => void
@@ -20,6 +22,7 @@ type AppNavbarProps = {
 
 export function AppNavbar({
   activeItem,
+  session,
   onNavigate,
   onMyProfile,
   onAccounts,
@@ -54,6 +57,7 @@ export function AppNavbar({
         <div className="flex items-center gap-2 justify-self-end">
           <ThemeSwitcher />
           <UserMenu
+            session={session}
             onMyProfile={onMyProfile}
             onAccounts={onAccounts}
             onSignOut={onSignOut}

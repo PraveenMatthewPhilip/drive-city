@@ -13,14 +13,12 @@ export function DetailField({ label, value }: DetailFieldProps) {
 }
 
 type DetailSectionProps = {
-  title: string
   children: React.ReactNode
 }
 
-export function DetailSection({ title, children }: DetailSectionProps) {
+export function DetailSection({ children }: DetailSectionProps) {
   return (
     <section className="space-y-4">
-      <h2 className="font-heading text-lg font-medium">{title}</h2>
       <dl className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2 lg:grid-cols-3">
         {children}
       </dl>

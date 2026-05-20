@@ -12,7 +12,12 @@ import {
 } from "@/lib/format"
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
-import { StickyNoteIcon } from "lucide-react"
+import {
+  BookOpenIcon,
+  CalendarDaysIcon,
+  ClockIcon,
+  StickyNoteIcon,
+} from "lucide-react"
 
 type BookingDetailsPanelProps = {
   booking: BookedClass
@@ -48,46 +53,50 @@ export function BookingDetailsPanel({
           borderColor: instructorBorderColor(accentColor),
         }}
       >
-        <div className="min-w-0 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {student && onSelectStudent ? (
-              <button
-                type="button"
-                onClick={() => onSelectStudent(booking.studentId)}
-                className="font-heading text-lg font-semibold tracking-tight hover:underline focus-visible:underline focus-visible:outline-none"
-              >
-                {studentName}
-              </button>
-            ) : (
-              <h3 className="font-heading text-lg font-semibold tracking-tight">
-                {studentName}
-              </h3>
-            )}
-            <ClassStatusBadge status={booking.status} />
-            {booking.paid ? <PaidBadge /> : null}
+        <div className="flex items-center gap-4">
+          <InstructorAvatar
+            instructorId={booking.instructorId}
+            instructorName={instructorName}
+            instructorInitials={instructorInitials}
+            photoUrl={instructor?.photoUrl}
+            className="!size-10"
+          />
+          <div className="h-8 w-px shrink-0 bg-foreground/10" />
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {student && onSelectStudent ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectStudent(booking.studentId)}
+                  className="font-heading text-lg font-semibold tracking-tight hover:underline focus-visible:underline focus-visible:outline-none"
+                >
+                  {studentName}
+                </button>
+              ) : (
+                <h3 className="font-heading text-lg font-semibold tracking-tight">
+                  {studentName}
+                </h3>
+              )}
+              <ClassStatusBadge status={booking.status} />
+              {booking.paid ? <PaidBadge /> : null}
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/75">
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDaysIcon className="size-4 text-foreground/70" />
+                  {formatDate(booking.date)}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ClockIcon className="size-4 text-foreground/70" />
+                  {formatTimeRange(booking.startTime, booking.endTime)}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <BookOpenIcon className="size-4 text-foreground/70" />
+                  {formatLessonClassType(booking.classType)}
+                </span>
+              </div>
+            </div>
           </div>
-          <p className="text-sm text-foreground/75">
-            {formatDate(booking.date)}
-            <span className="mx-1.5 text-foreground/35">·</span>
-            {formatTimeRange(booking.startTime, booking.endTime)}
-            <span className="mx-1.5 text-foreground/35">·</span>
-            {formatLessonClassType(booking.classType)}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/20 p-3">
-        <InstructorAvatar
-          instructorId={booking.instructorId}
-          instructorName={instructorName}
-          instructorInitials={instructorInitials}
-          className="!size-10"
-        />
-        <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            Instructor
-          </p>
-          <p className="truncate font-medium">{instructorName}</p>
         </div>
       </div>
 

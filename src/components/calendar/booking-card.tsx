@@ -21,6 +21,7 @@ type BookingCardProps = {
   instructorId: string
   instructorName: string
   instructorInitials: string
+  instructorPhotoUrl?: string
   classType: LessonClassType
   vehicleType: VehicleType
   startTime: string
@@ -55,6 +56,7 @@ type BookingCardContentProps = {
   instructorId: string
   instructorName: string
   instructorInitials: string
+  instructorPhotoUrl?: string
   classType: LessonClassType
   vehicleType: VehicleType
   startTime: string
@@ -63,35 +65,6 @@ type BookingCardContentProps = {
   wrapContent: boolean
   expanded: boolean
   isVacation?: boolean
-}
-
-function StudentNameHeading({
-  studentName,
-  instructorName,
-  isVacation,
-  expanded,
-}: {
-  studentName: string
-  instructorName: string
-  isVacation: boolean
-  expanded: boolean
-}) {
-  const title = isVacation ? `${studentName} · ${instructorName}` : studentName
-
-  return (
-    <h3
-      className={cn(
-        "text-left font-semibold leading-tight",
-        CALENDAR_CARD_NAME_TEXT_CLASS,
-        expanded
-          ? "min-w-0 flex-1 whitespace-normal"
-          : "w-full break-words whitespace-normal"
-      )}
-      title={title}
-    >
-      {studentName}
-    </h3>
-  )
 }
 
 const WRAP_HOVER_MIN_WIDTH = 180
@@ -111,6 +84,7 @@ function WrapHoverBookingContent({
   instructorId,
   instructorName,
   instructorInitials,
+  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
@@ -123,12 +97,14 @@ function WrapHoverBookingContent({
       instructorId={instructorId}
       instructorName={instructorName}
       instructorInitials={instructorInitials}
+      instructorPhotoUrl={instructorPhotoUrl}
       classType={classType}
       vehicleType={vehicleType}
       startTime={startTime}
       endTime={endTime}
       isVacation={isVacation}
       iconsCompact={false}
+      stackWords={false}
     />
   )
 }
@@ -170,6 +146,7 @@ function StackedBookingContent({
   instructorId,
   instructorName,
   instructorInitials,
+  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
@@ -181,53 +158,77 @@ function StackedBookingContent({
   const nameTitle = isVacation
     ? `${studentName} · ${instructorName}`
     : studentName
-  const metaText = isVacation
-    ? instructorName
-    : formatCalendarTime(startTime, endTime)
+  const timeText = formatCalendarTime(startTime, endTime)
 
   return (
     <div className="@container flex h-full min-h-0 w-full flex-col items-start gap-0.5">
-      <div className="flex w-full min-w-0 flex-col items-start gap-0.5 @min-[4.5rem]:flex-row @min-[4.5rem]:items-center @min-[4.5rem]:gap-1">
-        <h3
+      {/* First line: Time */}
+      {!isVacation ? (
+        <p
           className={cn(
-            "min-w-0 flex-1 text-left font-semibold leading-tight break-words",
-            CALENDAR_CARD_NAME_TEXT_CLASS
+            "min-w-0 truncate leading-none text-foreground/80",
+            CALENDAR_CARD_META_TEXT_CLASS
           )}
-          title={nameTitle}
+          title={timeText}
         >
-          {stackWords ? (
-            <VerticalWordStack text={studentName} />
-          ) : (
-            studentName
+          {timeText}
+        </p>
+      ) : (
+        <p
+          className={cn(
+            "min-w-0 truncate leading-none text-foreground/80",
+            CALENDAR_CARD_META_TEXT_CLASS
           )}
-        </h3>
-        {!isVacation ? (
+          title={instructorName}
+        >
+          {instructorName}
+        </p>
+      )}
+
+      {/* Second line: Student name */}
+      <h3
+        className={cn(
+          "min-w-0 text-left font-semibold leading-tight break-words",
+          CALENDAR_CARD_NAME_TEXT_CLASS
+        )}
+        title={nameTitle}
+      >
+        {stackWords ? (
+          <VerticalWordStack text={studentName} />
+        ) : (
+          studentName
+        )}
+      </h3>
+
+      {/* Third line: Instructor icon (left), Class icons (right) */}
+      {!isVacation ? (
+        <div className="flex w-full min-w-0 items-center gap-1.5">
+          <InstructorAvatar
+            instructorId={instructorId}
+            instructorName={instructorName}
+            instructorInitials={instructorInitials}
+            photoUrl={instructorPhotoUrl}
+            compact={iconsCompact}
+            className="ring-2 ring-background shrink-0"
+          />
           <BookingTypeIcons
             classType={classType}
             vehicleType={vehicleType}
             compact={iconsCompact}
             className="shrink-0"
+            uniqueKey={`${instructorId}-${studentName}`}
           />
-        ) : null}
-      </div>
-      <div className="flex w-full min-w-0 items-center gap-1.5">
+        </div>
+      ) : (
         <InstructorAvatar
           instructorId={instructorId}
           instructorName={instructorName}
           instructorInitials={instructorInitials}
+          photoUrl={instructorPhotoUrl}
           compact={iconsCompact}
-          className="shrink-0"
+          className="ring-2 ring-background shrink-0"
         />
-        <p
-          className={cn(
-            "min-w-0 flex-1 truncate leading-tight text-foreground/80",
-            CALENDAR_CARD_META_TEXT_CLASS
-          )}
-          title={metaText}
-        >
-          {metaText}
-        </p>
-      </div>
+      )}
     </div>
   )
 }
@@ -237,6 +238,7 @@ function BookingCardContent({
   instructorId,
   instructorName,
   instructorInitials,
+  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
@@ -253,6 +255,7 @@ function BookingCardContent({
         instructorId={instructorId}
         instructorName={instructorName}
         instructorInitials={instructorInitials}
+        instructorPhotoUrl={instructorPhotoUrl}
         classType={classType}
         vehicleType={vehicleType}
         startTime={startTime}
@@ -269,6 +272,7 @@ function BookingCardContent({
         instructorId={instructorId}
         instructorName={instructorName}
         instructorInitials={instructorInitials}
+        instructorPhotoUrl={instructorPhotoUrl}
         classType={classType}
         vehicleType={vehicleType}
         startTime={startTime}
@@ -281,48 +285,20 @@ function BookingCardContent({
   }
 
   return (
-    <div className="@container flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1 space-y-0.5">
-        <div className="flex w-full min-w-0 flex-col items-start gap-0.5 @min-[4.5rem]:flex-row @min-[4.5rem]:items-center @min-[4.5rem]:gap-1">
-          <StudentNameHeading
-            studentName={studentName}
-            instructorName={instructorName}
-            isVacation={isVacation}
-            expanded={expanded}
-          />
-          {!isVacation ? (
-            <BookingTypeIcons
-              classType={classType}
-              vehicleType={vehicleType}
-              className="shrink-0"
-            />
-          ) : null}
-        </div>
-        <div className="flex w-full min-w-0 items-center gap-1.5">
-          <InstructorAvatar
-            instructorId={instructorId}
-            instructorName={instructorName}
-            instructorInitials={instructorInitials}
-            className="shrink-0"
-          />
-          <p
-            className={cn(
-              CALENDAR_CARD_META_TEXT_CLASS,
-              "min-w-0 flex-1 truncate text-foreground/80"
-            )}
-            title={
-              isVacation
-                ? `${instructorName} · ${formatCalendarTime(startTime, endTime)}`
-                : formatCalendarTime(startTime, endTime)
-            }
-          >
-            {isVacation
-              ? `${instructorName} · ${formatCalendarTime(startTime, endTime)}`
-              : formatCalendarTime(startTime, endTime)}
-          </p>
-        </div>
-      </div>
-    </div>
+    <StackedBookingContent
+      studentName={studentName}
+      instructorId={instructorId}
+      instructorName={instructorName}
+      instructorInitials={instructorInitials}
+      instructorPhotoUrl={instructorPhotoUrl}
+      classType={classType}
+      vehicleType={vehicleType}
+      startTime={startTime}
+      endTime={endTime}
+      isVacation={isVacation}
+      iconsCompact={compact}
+      stackWords={false}
+    />
   )
 }
 
@@ -331,6 +307,7 @@ export function BookingCard({
   instructorId,
   instructorName,
   instructorInitials,
+  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
@@ -372,21 +349,17 @@ export function BookingCard({
   const articleClassName = (expanded: boolean) =>
     cn(
       "@container box-border flex h-full w-full flex-col rounded-lg border shadow-sm",
-      expanded && wrapContent
+      expanded
         ? "overflow-visible"
         : useWrapLayout
           ? "overflow-x-hidden overflow-y-auto"
           : "overflow-hidden",
       hoverTransitionClassName,
-      expanded
-        ? wrapContent
+      useWrapLayout
+        ? "gap-0.5 p-1"
+        : compact
           ? "gap-1 p-2"
-          : "gap-2 p-3"
-        : useWrapLayout
-          ? "gap-0.5 p-1"
-          : compact
-            ? "gap-1 p-2"
-            : "gap-2 p-3",
+          : "gap-2 p-3",
       expanded
         ? isHovered
           ? "pointer-events-auto absolute top-0 z-20 scale-100 opacity-100 shadow-lg"
@@ -438,6 +411,7 @@ export function BookingCard({
           instructorId={instructorId}
           instructorName={instructorName}
           instructorInitials={instructorInitials}
+          instructorPhotoUrl={instructorPhotoUrl}
           classType={classType}
           vehicleType={vehicleType}
           startTime={startTime}
@@ -478,7 +452,7 @@ export function BookingCard({
             : "100%",
           minWidth: isHovered && wrapContent ? wrapHoverExpandedStyle.minWidth : undefined,
           minHeight: "100%",
-          height: isHovered ? "auto" : "100%",
+          height: "100%",
           ...cardStyle,
         }}
       >
@@ -487,11 +461,12 @@ export function BookingCard({
           instructorId={instructorId}
           instructorName={instructorName}
           instructorInitials={instructorInitials}
+          instructorPhotoUrl={instructorPhotoUrl}
           classType={classType}
           vehicleType={vehicleType}
           startTime={startTime}
           endTime={endTime}
-          compact={false}
+          compact={compact}
           wrapContent={wrapContent}
           expanded
           isVacation={isVacation}

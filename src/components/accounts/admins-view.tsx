@@ -1,3 +1,7 @@
+import { useState } from "react"
+
+import { EditAdminDialog } from "@/components/accounts/edit-admin-dialog"
+import { RowActionsMenu } from "@/components/row-actions-menu"
 import { StatusBadge } from "@/components/status-badge"
 import {
   Table,
@@ -11,9 +15,12 @@ import type { Admin } from "@/types/people"
 
 type AdminsViewProps = {
   admins: Admin[]
+  onUpdateAdmin: (admin: Admin) => void
 }
 
-export function AdminsView({ admins }: AdminsViewProps) {
+export function AdminsView({ admins, onUpdateAdmin }: AdminsViewProps) {
+  const [editingAdmin, setEditingAdmin] = useState<Admin | null>(null)
+
   return (
     <div className="rounded-2xl border border-border">
       <Table>
@@ -23,13 +30,16 @@ export function AdminsView({ admins }: AdminsViewProps) {
             <TableHead>Last name</TableHead>
             <TableHead>Login ID</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead className="w-12">
+              <span className="sr-only">Actions</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {admins.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={4}
+                colSpan={5}
                 className="h-24 text-center text-muted-foreground"
               >
                 No admin accounts yet. Create one to get started.
@@ -46,11 +56,34 @@ export function AdminsView({ admins }: AdminsViewProps) {
                 <TableCell>
                   <StatusBadge status={admin.status} />
                 </TableCell>
+                <TableCell
+                  className="w-12"
+                  onClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => event.stopPropagation()}
+                >
+                  <RowActionsMenu
+                    label={`${admin.firstName} ${admin.lastName}`}
+                    onEdit={() => setEditingAdmin(admin)}
+                  />
+                </TableCell>
               </TableRow>
             ))
           )}
         </TableBody>
       </Table>
+
+      {editingAdmin ? (
+        <EditAdminDialog
+          admin={editingAdmin}
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setEditingAdmin(null)
+            }
+          }}
+          onSave={onUpdateAdmin}
+        />
+      ) : null}
     </div>
   )
 }

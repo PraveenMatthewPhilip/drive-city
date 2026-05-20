@@ -14,6 +14,7 @@ export type AuthSession = {
   lastName: string
   accountType: "instructor" | "admin"
   instructorId?: string
+  photoUrl?: string
 }
 
 export function isAdminSession(session: AuthSession): boolean {
@@ -61,6 +62,7 @@ export function authenticate(
       lastName: instructor.lastName,
       accountType: "instructor",
       instructorId: instructor.id,
+      photoUrl: instructor.photoUrl,
     }
   }
 

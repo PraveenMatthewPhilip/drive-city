@@ -18,6 +18,7 @@ type BookingChipProps = {
   instructorId: string
   instructorName: string
   instructorInitials: string
+  instructorPhotoUrl?: string
   classType: LessonClassType
   vehicleType: VehicleType
   startTime: string
@@ -35,6 +36,7 @@ export function BookingChip({
   instructorId,
   instructorName,
   instructorInitials,
+  instructorPhotoUrl,
   classType,
   vehicleType,
   startTime,
@@ -107,6 +109,7 @@ export function BookingChip({
               vehicleType={vehicleType}
               compact
               className="shrink-0"
+              uniqueKey={`${instructorId}-${studentName}`}
             />
           ) : null}
         </button>
@@ -125,6 +128,7 @@ export function BookingChip({
                 classType={classType}
                 vehicleType={vehicleType}
                 className="shrink-0"
+                uniqueKey={`${instructorId}-${studentName}`}
               />
             ) : null}
           </div>
@@ -133,6 +137,7 @@ export function BookingChip({
               instructorId={instructorId}
               instructorName={instructorName}
               instructorInitials={instructorInitials}
+              photoUrl={instructorPhotoUrl}
               compact
               className="shrink-0"
             />

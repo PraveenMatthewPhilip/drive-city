@@ -133,6 +133,7 @@ export function MonthCalendar({
                           instructorId={booking.instructorId}
                           instructorName={booking.instructorName}
                           instructorInitials={booking.instructorInitials}
+                          instructorPhotoUrl={booking.instructorPhotoUrl}
                           classType={booking.classType}
                           vehicleType={booking.vehicleType}
                           startTime={booking.startTime}

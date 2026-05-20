@@ -62,6 +62,7 @@ export function StudentDetailView({
   const [statusFilter, setStatusFilter] =
     useState<ClassStatusFilter>("scheduled")
   const [editOpen, setEditOpen] = useState(false)
+  const [contentOpen, setContentOpen] = useState(true)
 
   const filteredClasses = useMemo(
     () => filterBookedClasses(bookedClasses, statusFilter),
@@ -93,8 +94,10 @@ export function StudentDetailView({
       <div className="flex items-start justify-between gap-4">
         <DetailPageHeader
           title={`${student.firstName} ${student.lastName}`}
-          description="Student profile and booked classes."
           onBack={onBack}
+          collapsible
+          defaultOpen
+          onToggle={setContentOpen}
         />
         <RowActionsMenu
           label={`${student.firstName} ${student.lastName}`}
@@ -102,26 +105,28 @@ export function StudentDetailView({
         />
       </div>
 
-      <DetailSection title="Student details">
-        <DetailField label="First name" value={student.firstName} />
-        <DetailField label="Last name" value={student.lastName} />
-        <DetailField
-          label="Status"
-          value={<StatusBadge status={student.status} />}
-        />
-        <DetailField
-          label="Registered date"
-          value={formatDate(student.registeredDate)}
-        />
-        <DetailField
-          label="Registration type"
-          value={formatRegistrationType(student.registrationType)}
-        />
-        <DetailField
-          label="Default instructor"
-          value={instructorName(student.defaultInstructorId)}
-        />
-      </DetailSection>
+      {contentOpen && (
+        <DetailSection>
+          <DetailField label="First name" value={student.firstName} />
+          <DetailField label="Last name" value={student.lastName} />
+          <DetailField
+            label="Status"
+            value={<StatusBadge status={student.status} />}
+          />
+          <DetailField
+            label="Registered date"
+            value={formatDate(student.registeredDate)}
+          />
+          <DetailField
+            label="Registration type"
+            value={formatRegistrationType(student.registrationType)}
+          />
+          <DetailField
+            label="Instructor"
+            value={instructorName(student.defaultInstructorId)}
+          />
+        </DetailSection>
+      )}
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

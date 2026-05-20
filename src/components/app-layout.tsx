@@ -1,7 +1,9 @@
 import { AppNavbar, type NavItem } from "@/components/app-navbar"
+import type { AuthSession } from "@/lib/auth"
 
 type AppLayoutProps = {
   activeItem: NavItem
+  session: AuthSession
   onNavigate: (item: NavItem) => void
   onMyProfile: () => void
   onAccounts?: () => void
@@ -11,6 +13,7 @@ type AppLayoutProps = {
 
 export function AppLayout({
   activeItem,
+  session,
   onNavigate,
   onMyProfile,
   onAccounts,
@@ -21,6 +24,7 @@ export function AppLayout({
     <div className="flex min-h-svh flex-col bg-background">
       <AppNavbar
         activeItem={activeItem}
+        session={session}
         onNavigate={onNavigate}
         onMyProfile={onMyProfile}
         onAccounts={onAccounts}

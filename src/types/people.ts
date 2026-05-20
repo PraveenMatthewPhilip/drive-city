@@ -1,4 +1,4 @@
-export type PersonStatus = "active" | "inactive" | "pending"
+export type PersonStatus = "active" | "passed" | "inactive"
 
 export type AccountType = "instructor" | "admin"
 
@@ -22,6 +22,7 @@ export type Instructor = {
   defaultColor: string
   loginId: string
   password: string
+  photoUrl?: string
 }
 
 export type Admin = {

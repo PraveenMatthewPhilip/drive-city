@@ -4,10 +4,10 @@ import type { PersonStatus } from "@/types/people"
 
 const statusVariants: Record<
   PersonStatus,
-  "default" | "secondary" | "outline"
+  "default" | "success" | "outline"
 > = {
   active: "default",
-  pending: "secondary",
+  passed: "success",
   inactive: "outline",
 }
 

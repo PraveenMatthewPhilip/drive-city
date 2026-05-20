@@ -138,7 +138,7 @@ export function AddStudentDialog({ instructors, onAdd }: AddStudentDialogProps) 
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="passed">Passed</SelectItem>
                   <SelectItem value="inactive">Inactive</SelectItem>
                 </SelectContent>
               </Select>
@@ -166,7 +166,7 @@ export function AddStudentDialog({ instructors, onAdd }: AddStudentDialogProps) 
             </div>
 
             <div className="grid gap-2">
-              <Label>Default instructor</Label>
+              <Label>Instructor</Label>
               <Select
                 value={form.defaultInstructorId}
                 onValueChange={(value) =>

@@ -20,6 +20,7 @@ import {
   getSessionInstructorId,
   isAdminSession,
   loadAuthSession,
+  saveAuthSession,
   type AuthSession,
 } from "@/lib/auth"
 import type { BookedClass, InstructorVacation } from "@/types/classes"
@@ -30,9 +31,11 @@ type UserPanel = "profile" | "accounts" | null
 function DriveCityApp({
   session,
   onSignOut,
+  onUpdateSession,
 }: {
   session: AuthSession
   onSignOut: () => void
+  onUpdateSession: (session: AuthSession) => void
 }) {
   const [activeItem, setActiveItem] = useState<NavItem>("calendar")
   const [userPanel, setUserPanel] = useState<UserPanel>(null)
@@ -88,6 +91,23 @@ function DriveCityApp({
     onSignOut()
   }
 
+  const handleUpdatePhoto = (photoUrl: string) => {
+    const updatedSession = { ...session, photoUrl: photoUrl || undefined }
+    onUpdateSession(updatedSession)
+    saveAuthSession(updatedSession)
+
+    // Also update instructor data if user is an instructor
+    if (session.instructorId) {
+      setInstructors((current) =>
+        current.map((instructor) =>
+          instructor.id === session.instructorId
+            ? { ...instructor, photoUrl: photoUrl || undefined }
+            : instructor
+        )
+      )
+    }
+  }
+
   const isAdmin = isAdminSession(session)
 
   const sessionInstructorId = useMemo(
@@ -128,6 +148,7 @@ function DriveCityApp({
   return (
     <AppLayout
       activeItem={activeItem}
+      session={session}
       onNavigate={handleNavigate}
       onMyProfile={openProfile}
       onAccounts={isAdmin ? openAccounts : undefined}
@@ -135,7 +156,7 @@ function DriveCityApp({
     >
       {() => {
         if (userPanel === "profile") {
-          return <MyProfileView session={session} onBack={closeUserPanel} />
+          return <MyProfileView session={session} onBack={closeUserPanel} onUpdatePhoto={handleUpdatePhoto} />
         }
 
         if (userPanel === "accounts" && isAdmin) {
@@ -178,6 +199,13 @@ function DriveCityApp({
                 setInstructors((current) =>
                   current.map((item) =>
                     item.id === instructor.id ? instructor : item
+                  )
+                )
+              }
+              onUpdateAdmin={(admin) =>
+                setAdmins((current) =>
+                  current.map((item) =>
+                    item.id === admin.id ? admin : item
                   )
                 )
               }
@@ -315,7 +343,7 @@ export function App() {
   }
 
   return (
-    <DriveCityApp session={session} onSignOut={() => setSession(null)} />
+    <DriveCityApp session={session} onSignOut={() => setSession(null)} onUpdateSession={setSession} />
   )
 }
 

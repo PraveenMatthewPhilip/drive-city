@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useRef } from "react"
 
 import { InstructorColorPicker } from "@/components/instructors/instructor-color-picker"
 import { Button } from "@/components/ui/button"
@@ -25,7 +25,7 @@ import {
   type InstructorColorSource,
 } from "@/lib/instructor-colors"
 import type { Instructor, PersonStatus } from "@/types/people"
-import { PlusIcon } from "lucide-react"
+import { PlusIcon, Image as ImageIcon } from "lucide-react"
 
 type AddInstructorDialogProps = {
   onAdd: (instructor: Instructor) => void
@@ -39,6 +39,7 @@ type InstructorForm = {
   colorSource: InstructorColorSource
   loginId: string
   password: string
+  photoUrl?: string
 }
 
 const emptyForm: InstructorForm = {
@@ -77,10 +78,26 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
       defaultColor: form.defaultColor,
       loginId: form.loginId.trim(),
       password: form.password,
+      ...(form.photoUrl && { photoUrl: form.photoUrl }),
     })
 
     resetForm()
     setOpen(false)
+  }
+
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string
+        setForm((current) => ({
+          ...current,
+          photoUrl: dataUrl,
+        }))
+      }
+      reader.readAsDataURL(file)
+    }
   }
 
   return (
@@ -171,6 +188,52 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
             </div>
 
             <div className="grid gap-2">
+              <Label>Profile Picture (optional)</Label>
+              <div className="flex items-center gap-3">
+                <input
+                  id="instructor-photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  ref={useRef<HTMLInputElement | null>(null)}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const input = (e.currentTarget.parentElement as HTMLElement)?.querySelector('#instructor-photo') as HTMLInputElement | null
+                    input?.click()
+                  }}
+                  className="inline-flex items-center gap-2 rounded-4xl border px-3 py-1 text-sm"
+                >
+                  <ImageIcon className="size-4" />
+                  Upload
+                </button>
+                {form.photoUrl ? (
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={form.photoUrl}
+                      alt="Preview"
+                      className="h-12 w-12 rounded-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((current) => ({
+                          ...current,
+                          photoUrl: undefined,
+                        }))
+                      }
+                      className="text-xs text-foreground/60 hover:text-foreground"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="grid gap-2">
               <Label>Status</Label>
               <Select
                 value={form.status}
@@ -186,7 +249,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="passed">Passed</SelectItem>
                   <SelectItem value="inactive">Inactive</SelectItem>
                 </SelectContent>
               </Select>

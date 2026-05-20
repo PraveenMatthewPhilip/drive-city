@@ -18,7 +18,7 @@ export function formatRegistrationType(type: "new" | "conversion") {
   return type === "new" ? "New" : "Conversion"
 }
 
-export function formatStatus(status: "active" | "inactive" | "pending") {
+export function formatStatus(status: "active" | "inactive" | "passed") {
   return status.charAt(0).toUpperCase() + status.slice(1)
 }
 

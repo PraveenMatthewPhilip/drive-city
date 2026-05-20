@@ -16,6 +16,7 @@ type AccountsViewProps = {
   onAddInstructor?: (instructor: Instructor) => void
   onAddAdmin?: (admin: Admin) => void
   onUpdateInstructor: (instructor: Instructor) => void
+  onUpdateAdmin: (admin: Admin) => void
   onSelectInstructor: (instructorId: string) => void
   onBack: () => void
 }
@@ -26,6 +27,7 @@ export function AccountsView({
   onAddInstructor,
   onAddAdmin,
   onUpdateInstructor,
+  onUpdateAdmin,
   onSelectInstructor,
   onBack,
 }: AccountsViewProps) {
@@ -59,7 +61,7 @@ export function AccountsView({
           onSelectInstructor={onSelectInstructor}
         />
       ) : (
-        <AdminsView admins={admins} />
+        <AdminsView admins={admins} onUpdateAdmin={onUpdateAdmin} />
       )}
     </div>
   )

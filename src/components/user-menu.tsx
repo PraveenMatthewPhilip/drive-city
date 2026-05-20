@@ -1,3 +1,4 @@
+import type { AuthSession } from "@/lib/auth"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,16 +8,16 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
-const avatarUrl =
-  "https://api.dicebear.com/9.x/avataaars/svg?seed=drivecity&backgroundColor=b6e3f4"
-
 type UserMenuProps = {
+  session: AuthSession
   onMyProfile: () => void
   onAccounts?: () => void
   onSignOut: () => void
 }
 
-export function UserMenu({ onMyProfile, onAccounts, onSignOut }: UserMenuProps) {
+export function UserMenu({ session, onMyProfile, onAccounts, onSignOut }: UserMenuProps) {
+  const initials = `${session.firstName.charAt(0)}${session.lastName.charAt(0)}`.toUpperCase()
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -24,8 +25,10 @@ export function UserMenu({ onMyProfile, onAccounts, onSignOut }: UserMenuProps) 
         aria-label="Open user menu"
       >
         <Avatar size="default">
-          <AvatarImage src={avatarUrl} alt="User avatar" />
-          <AvatarFallback>DC</AvatarFallback>
+          {session.photoUrl ? (
+            <AvatarImage src={session.photoUrl} alt="User avatar" />
+          ) : null}
+          <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="min-w-40">

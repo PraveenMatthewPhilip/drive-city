@@ -1,15 +1,11 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
-import { getAvatarUrl } from "@/lib/avatars"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 
 type InstructorAvatarProps = {
   instructorId: string
   instructorName: string
   instructorInitials: string
+  photoUrl?: string
   compact?: boolean
   className?: string
 }
@@ -18,6 +14,7 @@ export function InstructorAvatar({
   instructorId,
   instructorName,
   instructorInitials,
+  photoUrl,
   compact = false,
   className,
 }: InstructorAvatarProps) {
@@ -28,11 +25,16 @@ export function InstructorAvatar({
       aria-label={instructorName}
       className={cn(compact ? "!size-4" : "!size-5", className)}
     >
-      <AvatarImage
-        src={getAvatarUrl(`instructor-${instructorId}`)}
-        alt={instructorName}
-      />
-      <AvatarFallback className={compact ? "text-[8px]" : "text-[9px]"}>
+      {photoUrl ? (
+        <AvatarImage src={photoUrl} alt={instructorName} />
+      ) : null}
+      <AvatarFallback
+        className={cn(
+          compact
+            ? "text-[8px] font-semibold p-[2px]"
+            : "text-[9px] font-semibold p-[3px]",
+        )}
+      >
         {instructorInitials}
       </AvatarFallback>
     </Avatar>

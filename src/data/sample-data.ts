@@ -21,7 +21,7 @@ export const sampleStudents: Student[] = [
     id: "2",
     firstName: "Liam",
     lastName: "Chen",
-    status: "pending",
+    status: "passed",
     registeredDate: "2026-02-03",
     registrationType: "conversion",
     defaultInstructorId: "2",

@@ -35,7 +35,7 @@ export function WeekCalendar({
                 "64px repeat(7, minmax(0, 1fr))",
             }}
           >
-            <div className="border-r border-border" />
+            <div className="sticky left-0 z-10 border-r border-border bg-background" />
             {weekDays.map((day, index) => {
               const isToday = isSameDay(day, today)
 

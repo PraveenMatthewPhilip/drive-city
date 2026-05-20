@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { useState, useMemo } from "react"
 
 import { RowActionsMenu } from "@/components/row-actions-menu"
 import { AddStudentDialog } from "@/components/students/add-student-dialog"
 import { EditStudentDialog } from "@/components/students/edit-student-dialog"
 import { StatusBadge } from "@/components/status-badge"
+import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -13,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate, formatRegistrationType } from "@/lib/format"
+import { ArrowUpDownIcon, SearchIcon } from "lucide-react"
 import type { Instructor, Student } from "@/types/people"
 
 type StudentsViewProps = {
@@ -23,6 +25,10 @@ type StudentsViewProps = {
   onSelectStudent: (studentId: string) => void
 }
 
+type SortField = "firstName" | "lastName" | "status" | "registeredDate" | "registrationType"
+
+type SortDirection = "asc" | "desc"
+
 export function StudentsView({
   students,
   instructors,
@@ -31,6 +37,59 @@ export function StudentsView({
   onSelectStudent,
 }: StudentsViewProps) {
   const [editingStudent, setEditingStudent] = useState<Student | null>(null)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [sortField, setSortField] = useState<SortField>("firstName")
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
+
+  const filteredAndSortedStudents = useMemo(() => {
+    let filtered = students
+
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase()
+      filtered = filtered.filter(
+        (student) =>
+          student.firstName.toLowerCase().includes(query) ||
+          student.lastName.toLowerCase().includes(query)
+      )
+    }
+
+    const sorted = [...filtered].sort((a, b) => {
+      let comparison = 0
+
+      switch (sortField) {
+        case "firstName":
+          comparison = a.firstName.localeCompare(b.firstName)
+          break
+        case "lastName":
+          comparison = a.lastName.localeCompare(b.lastName)
+          break
+        case "status":
+          comparison = a.status.localeCompare(b.status)
+          break
+        case "registeredDate":
+          comparison = new Date(a.registeredDate).getTime() - new Date(b.registeredDate).getTime()
+          break
+        case "registrationType":
+          comparison = a.registrationType.localeCompare(b.registrationType)
+          break
+        default:
+          comparison = 0
+      }
+
+      return sortDirection === "asc" ? comparison : -comparison
+    })
+
+    return sorted
+  }, [students, searchQuery, sortField, sortDirection])
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc")
+    } else {
+      setSortField(field)
+      setSortDirection("asc")
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -48,32 +107,101 @@ export function StudentsView({
         ) : null}
       </div>
 
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1 min-w-[200px]">
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+      </div>
+
       <div className="rounded-2xl border border-border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>First name</TableHead>
-              <TableHead>Last name</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Registered date</TableHead>
-              <TableHead>Registration type</TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  onClick={() => handleSort("firstName")}
+                  className="flex items-center gap-1 hover:text-foreground/80"
+                >
+                  First name
+                  {sortField === "firstName" && (
+                    <ArrowUpDownIcon className="size-3" />
+                  )}
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  onClick={() => handleSort("lastName")}
+                  className="flex items-center gap-1 hover:text-foreground/80"
+                >
+                  Last name
+                  {sortField === "lastName" && (
+                    <ArrowUpDownIcon className="size-3" />
+                  )}
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  onClick={() => handleSort("status")}
+                  className="flex items-center gap-1 hover:text-foreground/80"
+                >
+                  Status
+                  {sortField === "status" && (
+                    <ArrowUpDownIcon className="size-3" />
+                  )}
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  onClick={() => handleSort("registeredDate")}
+                  className="flex items-center gap-1 hover:text-foreground/80"
+                >
+                  Registered date
+                  {sortField === "registeredDate" && (
+                    <ArrowUpDownIcon className="size-3" />
+                  )}
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  onClick={() => handleSort("registrationType")}
+                  className="flex items-center gap-1 hover:text-foreground/80"
+                >
+                  Registration type
+                  {sortField === "registrationType" && (
+                    <ArrowUpDownIcon className="size-3" />
+                  )}
+                </button>
+              </TableHead>
               <TableHead className="w-12">
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {students.length === 0 ? (
+            {filteredAndSortedStudents.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={6}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  No students yet. Add your first student to get started.
+                  {searchQuery
+                    ? "No students match your search."
+                    : "No students yet. Add your first student to get started."}
                 </TableCell>
               </TableRow>
             ) : (
-              students.map((student) => (
+              filteredAndSortedStudents.map((student) => (
                 <TableRow
                   key={student.id}
                   className="cursor-pointer"

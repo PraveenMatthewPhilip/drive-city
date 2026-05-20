@@ -17,6 +17,7 @@ export type ResolvedBooking = {
   instructorId: string
   instructorName: string
   instructorInitials: string
+  instructorPhotoUrl?: string
   classType: BookedClass["classType"]
   vehicleType: BookedClass["vehicleType"]
   startTime: string
@@ -103,6 +104,7 @@ export function resolveBookings(
           instructor.firstName,
           instructor.lastName
         ),
+        instructorPhotoUrl: instructor.photoUrl,
         classType: booking.classType,
         vehicleType: booking.vehicleType,
         startTime: booking.startTime,

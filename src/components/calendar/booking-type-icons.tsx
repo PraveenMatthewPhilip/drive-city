@@ -22,6 +22,7 @@ type BookingTypeIconsProps = {
   vehicleType: VehicleType
   compact?: boolean
   className?: string
+  uniqueKey?: string
 }
 
 type ColoredIconBadgeProps = {
@@ -98,6 +99,7 @@ export function BookingTypeIcons({
   vehicleType,
   compact = false,
   className,
+  uniqueKey,
 }: BookingTypeIconsProps) {
   const badges = []
 
@@ -111,7 +113,7 @@ export function BookingTypeIcons({
 
   badges.push(
     <ColoredIconBadge
-      key={classType}
+      key={`${uniqueKey || 'default'}-${classType}`}
       label={formatLessonClassType(classType)}
       icon={classTypeIcons[classType]}
       colorClassName="bg-amber-600 text-white"
@@ -122,7 +124,7 @@ export function BookingTypeIcons({
   if (vehicleType === "manual") {
     badges.push(
       <ColoredIconBadge
-        key="manual"
+        key={`${uniqueKey || 'default'}-manual`}
         label={formatVehicleType(vehicleType)}
         iconNode={gearbox}
         colorClassName="bg-violet-600 text-white"
