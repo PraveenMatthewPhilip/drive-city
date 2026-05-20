@@ -144,7 +144,7 @@ export function BookingChip({
             <button
               type="button"
               onClick={handleBookingClick}
-              className="text-left text-foreground/75 hover:underline"
+              className="text-left text-foreground/75"
             >
               {formatCalendarTime(startTime, endTime)}
             </button>
