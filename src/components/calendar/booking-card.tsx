@@ -4,7 +4,6 @@ import { BookingContextMenu } from "@/components/calendar/booking-context-menu"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import {
   CALENDAR_BOOKING_INSET,
-  CALENDAR_CARD_META_TEXT_CLASS,
   CALENDAR_CARD_NAME_TEXT_CLASS,
   formatCalendarTime,
 } from "@/lib/calendar"
@@ -140,7 +139,7 @@ function StackedBookingContent({
         <p
           className={cn(
             "min-w-0 truncate leading-none text-foreground/80",
-            CALENDAR_CARD_META_TEXT_CLASS
+            CALENDAR_CARD_NAME_TEXT_CLASS
           )}
           title={timeText}
         >
@@ -150,7 +149,7 @@ function StackedBookingContent({
         <p
           className={cn(
             "min-w-0 truncate leading-none text-foreground/80",
-            CALENDAR_CARD_META_TEXT_CLASS
+            CALENDAR_CARD_NAME_TEXT_CLASS
           )}
           title={instructorName}
         >
@@ -189,7 +188,7 @@ function StackedBookingContent({
         <p
           className={cn(
             "min-w-0 truncate leading-none text-foreground/70",
-            CALENDAR_CARD_META_TEXT_CLASS
+            CALENDAR_CARD_NAME_TEXT_CLASS
           )}
           title={instructorName}
         >
@@ -339,7 +338,7 @@ export function BookingCard({
           : "gap-2 p-3",
       expanded
         ? isHovered
-          ? "pointer-events-auto absolute top-0 z-20 scale-100 opacity-100 shadow-lg"
+          ? "pointer-events-auto absolute top-0 z-50 scale-100 opacity-100 shadow-lg"
           : "pointer-events-none absolute top-0 z-0 scale-[0.98] opacity-0 shadow-sm"
         : isHovered
           ? "pointer-events-none opacity-0"
