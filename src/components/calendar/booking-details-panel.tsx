@@ -1,11 +1,9 @@
-import { InstructorAvatar } from "@/components/calendar/booking-avatar-group"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import { ClassStatusBadge, PaidBadge } from "@/components/class-status-badge"
 import {
   instructorBackgroundColor,
   instructorBorderColor,
 } from "@/lib/calendar"
-import { getInitials } from "@/lib/avatars"
 import {
   formatDate,
   formatLessonClassType,
@@ -14,6 +12,7 @@ import {
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import {
+  AsteriskIcon,
   CalendarDaysIcon,
   ClockIcon,
   StickyNoteIcon,
@@ -40,9 +39,6 @@ export function BookingDetailsPanel({
   const instructorName = instructor
     ? `${instructor.firstName} ${instructor.lastName}`
     : "Unknown instructor"
-  const instructorInitials = instructor
-    ? getInitials(instructor.firstName, instructor.lastName)
-    : "?"
   const notes = booking.notes.trim()
 
   return (
@@ -55,14 +51,6 @@ export function BookingDetailsPanel({
         }}
       >
         <div className="flex items-center gap-4">
-          <InstructorAvatar
-            instructorId={booking.instructorId}
-            instructorName={instructorName}
-            instructorInitials={instructorInitials}
-            photoUrl={instructor?.photoUrl}
-            className="!size-10"
-          />
-          <div className="h-8 w-px shrink-0 bg-foreground/10" />
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <UserIcon className="size-4 text-foreground/70" />
@@ -102,6 +90,10 @@ export function BookingDetailsPanel({
                 <ClockIcon className="size-4 text-foreground/70" />
                 {formatTimeRange(booking.startTime, booking.endTime)}
               </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <AsteriskIcon className="size-4 text-foreground/70" />
+              <span className="text-sm text-foreground/75">{instructorName}</span>
             </div>
           </div>
         </div>

@@ -48,6 +48,7 @@ type BookingDialogProps = {
   canEdit?: boolean
   students: Student[]
   instructors: Instructor[]
+  examLocations?: { id: string; name: string; address: string }[]
   lockedInstructorId?: string | null
   booking?: BookedClass | null
   duplicateFrom?: BookedClass | null
@@ -68,6 +69,7 @@ type BookingForm = {
   endTime: string
   vehicleType: VehicleType
   classType: LessonClassType
+  examLocationId?: string
   notes: string
   status: ClassStatus
   paid: boolean
@@ -158,6 +160,7 @@ export function BookingDialog({
   mode,
   students,
   instructors,
+  examLocations = [],
   lockedInstructorId = null,
   booking,
   duplicateFrom,
@@ -242,6 +245,7 @@ export function BookingDialog({
       paid: form.paid,
       vehicleType: form.vehicleType,
       classType: form.classType,
+      examLocationId: form.examLocationId,
       notes: form.notes.trim(),
       color: form.color,
     }
@@ -294,7 +298,7 @@ export function BookingDialog({
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
             <DialogHeader className="shrink-0">
               <DialogTitle>Class details</DialogTitle>
-              <DialogDescription>Scheduled lesson overview</DialogDescription>
+              <DialogDescription />
             </DialogHeader>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
@@ -316,54 +320,50 @@ export function BookingDialog({
             {canEdit ? (
               <DialogFooter className="w-full shrink-0 items-center justify-between border-t border-border pt-4">
                 <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon-sm"
-                    className={classActionStyles.completed}
-                    onClick={handleMarkCompleted}
-                    disabled={booking.status === "completed"}
-                    aria-label="Mark as completed"
-                    title="Mark as completed"
-                  >
-                    <ActionIcon icon={CheckIcon} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon-sm"
-                    className={classActionStyles.paid}
-                    onClick={handleMarkPaid}
-                    disabled={booking.paid}
-                    aria-label="Mark as paid"
-                    title="Mark as paid"
-                  >
-                    <ActionIcon icon={EuroIcon} />
-                  </Button>
-                </div>
-                <div className="flex items-center gap-2">
                   {onEnterEdit ? (
                     <Button
                       type="button"
                       variant="outline"
-                      size="icon-sm"
+                      size="sm"
                       className={classActionStyles.edit}
                       onClick={onEnterEdit}
-                      aria-label="Edit"
-                      title="Edit"
                     >
                       <ActionIcon icon={PencilIcon} />
+                      Edit
                     </Button>
                   ) : null}
                   <Button
                     type="button"
                     variant="destructive"
-                    size="icon-sm"
+                    size="sm"
                     onClick={handleDelete}
-                    aria-label="Delete"
-                    title="Delete"
                   >
                     <ActionIcon icon={Trash2Icon} />
+                    Delete
+                  </Button>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className={classActionStyles.completed}
+                    onClick={handleMarkCompleted}
+                    disabled={booking.status === "completed"}
+                  >
+                    <ActionIcon icon={CheckIcon} />
+                    Completed
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className={classActionStyles.paid}
+                    onClick={handleMarkPaid}
+                    disabled={booking.paid}
+                  >
+                    <ActionIcon icon={EuroIcon} />
+                    Paid
                   </Button>
                 </div>
               </DialogFooter>
@@ -541,6 +541,37 @@ export function BookingDialog({
                   </Select>
                 </div>
               </div>
+
+              {form.classType === "pruefung" && (
+                <div className="grid gap-2">
+                  <Label>Exam location</Label>
+                  <Select
+                    value={form.examLocationId || ""}
+                    onValueChange={(value) =>
+                      setForm((current) => ({
+                        ...current,
+                        examLocationId: value || undefined,
+                      }))
+                    }
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select exam location">
+                        {form.examLocationId
+                          ? examLocations.find((loc) => loc.id === form.examLocationId)
+                              ?.name
+                          : ""}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {examLocations.map((location) => (
+                        <SelectItem key={location.id} value={location.id}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               {isEditMode ? (
                 <div className="grid gap-4 sm:grid-cols-2">

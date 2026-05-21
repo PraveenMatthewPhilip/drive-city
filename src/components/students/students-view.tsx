@@ -38,8 +38,8 @@ export function StudentsView({
 }: StudentsViewProps) {
   const [editingStudent, setEditingStudent] = useState<Student | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
-  const [sortField, setSortField] = useState<SortField>("firstName")
-  const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
+  const [sortField, setSortField] = useState<SortField>("registeredDate")
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
 
   const filteredAndSortedStudents = useMemo(() => {
     let filtered = students

@@ -6,6 +6,7 @@ import { AppLayout, type NavItem } from "@/components/app-layout"
 import { CalendarView } from "@/components/calendar/calendar-view"
 import { InstructorDetailView } from "@/components/instructors/instructor-detail-view"
 import { MyProfileView } from "@/components/profile/my-profile-view"
+import { SettingsView } from "@/components/settings/settings-view"
 import { StudentDetailView } from "@/components/students/student-detail-view"
 import { StudentsView } from "@/components/students/students-view"
 import {
@@ -26,7 +27,7 @@ import {
 import type { BookedClass, InstructorVacation } from "@/types/classes"
 import type { Admin, Instructor, Student } from "@/types/people"
 
-type UserPanel = "profile" | "accounts" | null
+type UserPanel = "profile" | "accounts" | "settings" | null
 
 function DriveCityApp({
   session,
@@ -48,6 +49,9 @@ function DriveCityApp({
   const [instructorVacations, setInstructorVacations] = useState<
     InstructorVacation[]
   >(sampleInstructorVacations)
+  const [examLocations, setExamLocations] = useState<
+    { id: string; name: string; address: string }[]
+  >([])
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
   )
@@ -77,6 +81,12 @@ function DriveCityApp({
 
   const openAccounts = () => {
     setUserPanel("accounts")
+    setSelectedStudentId(null)
+    setSelectedInstructorId(null)
+  }
+
+  const openSettings = () => {
+    setUserPanel("settings")
     setSelectedStudentId(null)
     setSelectedInstructorId(null)
   }
@@ -152,11 +162,23 @@ function DriveCityApp({
       onNavigate={handleNavigate}
       onMyProfile={openProfile}
       onAccounts={isAdmin ? openAccounts : undefined}
+      onSettings={isAdmin ? openSettings : undefined}
       onSignOut={handleSignOut}
+      hideNavItems={!!sessionInstructorId}
     >
       {() => {
         if (userPanel === "profile") {
           return <MyProfileView session={session} onBack={closeUserPanel} onUpdatePhoto={handleUpdatePhoto} />
+        }
+
+        if (userPanel === "settings" && isAdmin) {
+          return (
+            <SettingsView
+              onBack={closeUserPanel}
+              examLocations={examLocations}
+              onExamLocationsChange={setExamLocations}
+            />
+          )
         }
 
         if (userPanel === "accounts" && isAdmin) {
@@ -271,6 +293,7 @@ function DriveCityApp({
                 instructorVacations={visibleInstructorVacations}
                 students={students}
                 instructors={calendarInstructors}
+                examLocations={examLocations}
                 scopedInstructorId={sessionInstructorId}
                 onAddBooking={
                   isAdmin

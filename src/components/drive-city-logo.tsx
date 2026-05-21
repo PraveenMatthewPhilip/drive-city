@@ -7,14 +7,19 @@ import { cn } from "@/lib/utils"
 type DriveCityLogoProps = {
   className?: string
   imageClassName?: string
+  onClick?: () => void
 }
 
 export function DriveCityLogo({
   className,
   imageClassName,
+  onClick,
 }: DriveCityLogoProps) {
   return (
-    <div className={cn("shrink-0", className)}>
+    <div
+      className={cn("shrink-0 cursor-pointer", className)}
+      onClick={onClick}
+    >
       <img
         src={DRIVE_CITY_LIGHT_LOGO_URL}
         alt="Drive City"

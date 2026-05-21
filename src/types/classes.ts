@@ -22,6 +22,7 @@ export type BookedClass = {
   paid: boolean
   vehicleType: VehicleType
   classType: LessonClassType
+  examLocationId?: string
   notes: string
   color: string
 }

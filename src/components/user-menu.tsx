@@ -12,10 +12,11 @@ type UserMenuProps = {
   session: AuthSession
   onMyProfile: () => void
   onAccounts?: () => void
+  onSettings?: () => void
   onSignOut: () => void
 }
 
-export function UserMenu({ session, onMyProfile, onAccounts, onSignOut }: UserMenuProps) {
+export function UserMenu({ session, onMyProfile, onAccounts, onSettings, onSignOut }: UserMenuProps) {
   const initials = `${session.firstName.charAt(0)}${session.lastName.charAt(0)}`.toUpperCase()
 
   return (
@@ -33,6 +34,9 @@ export function UserMenu({ session, onMyProfile, onAccounts, onSignOut }: UserMe
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="min-w-40">
         <DropdownMenuItem onClick={onMyProfile}>My Profile</DropdownMenuItem>
+        {onSettings ? (
+          <DropdownMenuItem onClick={onSettings}>Settings</DropdownMenuItem>
+        ) : null}
         {onAccounts ? (
           <DropdownMenuItem onClick={onAccounts}>Accounts</DropdownMenuItem>
         ) : null}

@@ -41,13 +41,14 @@ import {
 import type { BookedClass, InstructorVacation } from "@/types/classes"
 import type { CalendarViewMode } from "@/types/calendar"
 import type { Instructor, Student } from "@/types/people"
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TreePalmIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, FilterIcon, PlusIcon, TreePalmIcon } from "lucide-react"
 
 type CalendarViewProps = {
   bookedClasses: BookedClass[]
   instructorVacations?: InstructorVacation[]
   students: Student[]
   instructors: Instructor[]
+  examLocations?: { id: string; name: string; address: string }[]
   scopedInstructorId?: string | null
   onAddBooking?: (booking: Omit<BookedClass, "id">) => void
   onAddVacation?: (vacation: Omit<InstructorVacation, "id">) => void
@@ -99,6 +100,7 @@ export function CalendarView({
   instructorVacations = [],
   students,
   instructors,
+  examLocations = [],
   scopedInstructorId = null,
   onAddBooking,
   onAddVacation,
@@ -113,7 +115,9 @@ export function CalendarView({
   const canManageVacations = Boolean(onAddVacation)
   const canEditVacation = Boolean(onUpdateVacation)
 
-  const [viewMode, setViewMode] = useState<CalendarViewMode>("week")
+  const [viewMode, setViewMode] = useState<CalendarViewMode>(
+    scopedInstructorId ? "day" : "week"
+  )
   const [focusedDate, setFocusedDate] = useState(() => startOfDay(new Date()))
   const [bookingDialog, setBookingDialog] = useState<BookingDialogState>({
     type: "closed",
@@ -123,6 +127,7 @@ export function CalendarView({
   })
   const [calendarFilters, setCalendarFilters] =
     useState<CalendarBookingFilters>(defaultCalendarFilters)
+  const [showFilters, setShowFilters] = useState(false)
 
   const weekStart = useMemo(
     () => startOfWeek(focusedDate),
@@ -360,7 +365,16 @@ export function CalendarView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={() => setShowFilters(!showFilters)}
+              aria-label="Toggle filters"
+              className={showFilters ? "bg-muted" : ""}
+            >
+              <FilterIcon />
+            </Button>
             {canAddClass ? (
               <Button
                 onClick={() =>
@@ -407,13 +421,15 @@ export function CalendarView({
           </div>
         </div>
 
-        <CalendarFiltersBar
-          instructors={instructors}
-          students={students}
-          value={calendarFilters}
-          onChange={setCalendarFilters}
-          showInstructorFilter={!scopedInstructorId}
-        />
+        {showFilters && (
+          <CalendarFiltersBar
+            instructors={instructors}
+            students={students}
+            value={calendarFilters}
+            onChange={setCalendarFilters}
+            showInstructorFilter={!scopedInstructorId}
+          />
+        )}
 
         {viewMode === "day" ? (
           <DayCalendar
@@ -472,6 +488,7 @@ export function CalendarView({
         canEdit={canEditBooking}
         students={students}
         instructors={instructors}
+        examLocations={examLocations}
         lockedInstructorId={scopedInstructorId}
         booking={activeDialogBooking}
         duplicateFrom={

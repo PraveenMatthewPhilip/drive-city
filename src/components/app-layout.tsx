@@ -7,7 +7,9 @@ type AppLayoutProps = {
   onNavigate: (item: NavItem) => void
   onMyProfile: () => void
   onAccounts?: () => void
+  onSettings?: () => void
   onSignOut: () => void
+  hideNavItems?: boolean
   children: (activeItem: NavItem) => React.ReactNode
 }
 
@@ -17,7 +19,9 @@ export function AppLayout({
   onNavigate,
   onMyProfile,
   onAccounts,
+  onSettings,
   onSignOut,
+  hideNavItems = false,
   children,
 }: AppLayoutProps) {
   return (
@@ -28,7 +32,9 @@ export function AppLayout({
         onNavigate={onNavigate}
         onMyProfile={onMyProfile}
         onAccounts={onAccounts}
+        onSettings={onSettings}
         onSignOut={onSignOut}
+        hideNavItems={hideNavItems}
       />
       <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
         {children(activeItem)}
