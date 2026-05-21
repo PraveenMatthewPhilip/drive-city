@@ -6,6 +6,15 @@ import { EditStudentDialog } from "@/components/students/edit-student-dialog"
 import { StatusBadge } from "@/components/status-badge"
 import { Input } from "@/components/ui/input"
 import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
   Table,
   TableBody,
   TableCell,
@@ -14,7 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate, formatLicenseType, formatRegistrationType } from "@/lib/format"
-import { ArrowUpDownIcon, SearchIcon } from "lucide-react"
+import { ArrowUpDownIcon, SearchIcon, Settings2Icon } from "lucide-react"
 import type { Instructor, Student } from "@/types/people"
 
 type StudentsViewProps = {
@@ -29,6 +38,15 @@ type SortField = "firstName" | "lastName" | "status" | "registeredDate" | "regis
 
 type SortDirection = "asc" | "desc"
 
+type ColumnVisibility = {
+  firstName: boolean
+  lastName: boolean
+  status: boolean
+  registeredDate: boolean
+  registrationType: boolean
+  licenseType: boolean
+}
+
 export function StudentsView({
   students,
   instructors,
@@ -40,6 +58,14 @@ export function StudentsView({
   const [searchQuery, setSearchQuery] = useState("")
   const [sortField, setSortField] = useState<SortField>("registeredDate")
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibility>({
+    firstName: true,
+    lastName: true,
+    status: true,
+    registeredDate: true,
+    registrationType: true,
+    licenseType: true,
+  })
 
   const filteredAndSortedStudents = useMemo(() => {
     let filtered = students
@@ -115,84 +141,162 @@ export function StudentsView({
             className="pl-9"
           />
         </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger className="ml-auto hidden h-8 lg:flex inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <Settings2Icon className="mr-2 size-4" />
+            View
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-[150px]">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem
+              checked={columnVisibility.firstName}
+              onCheckedChange={(checked) =>
+                setColumnVisibility((prev) => ({ ...prev, firstName: checked as boolean }))
+              }
+              className="capitalize"
+            >
+              First name
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={columnVisibility.lastName}
+              onCheckedChange={(checked) =>
+                setColumnVisibility((prev) => ({ ...prev, lastName: checked as boolean }))
+              }
+              className="capitalize"
+            >
+              Last name
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={columnVisibility.status}
+              onCheckedChange={(checked) =>
+                setColumnVisibility((prev) => ({ ...prev, status: checked as boolean }))
+              }
+              className="capitalize"
+            >
+              Status
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={columnVisibility.registeredDate}
+              onCheckedChange={(checked) =>
+                setColumnVisibility((prev) => ({ ...prev, registeredDate: checked as boolean }))
+              }
+              className="capitalize"
+            >
+              Registered date
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={columnVisibility.registrationType}
+              onCheckedChange={(checked) =>
+                setColumnVisibility((prev) => ({ ...prev, registrationType: checked as boolean }))
+              }
+              className="capitalize"
+            >
+              Registration type
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={columnVisibility.licenseType}
+              onCheckedChange={(checked) =>
+                setColumnVisibility((prev) => ({ ...prev, licenseType: checked as boolean }))
+              }
+              className="capitalize"
+            >
+              License type
+            </DropdownMenuCheckboxItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className="rounded-2xl border border-border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>
-                <button
-                  type="button"
-                  onClick={() => handleSort("firstName")}
-                  className="flex items-center gap-1 hover:text-foreground/80"
-                >
-                  First name
-                  {sortField === "firstName" && (
-                    <ArrowUpDownIcon className="size-3" />
-                  )}
-                </button>
-              </TableHead>
-              <TableHead>
-                <button
-                  type="button"
-                  onClick={() => handleSort("lastName")}
-                  className="flex items-center gap-1 hover:text-foreground/80"
-                >
-                  Last name
-                  {sortField === "lastName" && (
-                    <ArrowUpDownIcon className="size-3" />
-                  )}
-                </button>
-              </TableHead>
-              <TableHead>
-                <button
-                  type="button"
-                  onClick={() => handleSort("status")}
-                  className="flex items-center gap-1 hover:text-foreground/80"
-                >
-                  Status
-                  {sortField === "status" && (
-                    <ArrowUpDownIcon className="size-3" />
-                  )}
-                </button>
-              </TableHead>
-              <TableHead>
-                <button
-                  type="button"
-                  onClick={() => handleSort("registeredDate")}
-                  className="flex items-center gap-1 hover:text-foreground/80"
-                >
-                  Registered date
-                  {sortField === "registeredDate" && (
-                    <ArrowUpDownIcon className="size-3" />
-                  )}
-                </button>
-              </TableHead>
-              <TableHead>
-                <button
-                  type="button"
-                  onClick={() => handleSort("registrationType")}
-                  className="flex items-center gap-1 hover:text-foreground/80"
-                >
-                  Registration type
-                  {sortField === "registrationType" && (
-                    <ArrowUpDownIcon className="size-3" />
-                  )}
-                </button>
-              </TableHead>
-              <TableHead>
-                <button
-                  type="button"
-                  onClick={() => handleSort("licenseType")}
-                  className="flex items-center gap-1 hover:text-foreground/80"
-                >
-                  License type
-                  {sortField === "licenseType" && (
-                    <ArrowUpDownIcon className="size-3" />
-                  )}
-                </button>
-              </TableHead>
+              {columnVisibility.firstName && (
+                <TableHead>
+                  <button
+                    type="button"
+                    onClick={() => handleSort("firstName")}
+                    className="flex items-center gap-1 hover:text-foreground/80"
+                  >
+                    First name
+                    {sortField === "firstName" && (
+                      <ArrowUpDownIcon className="size-3" />
+                    )}
+                  </button>
+                </TableHead>
+              )}
+              {columnVisibility.lastName && (
+                <TableHead>
+                  <button
+                    type="button"
+                    onClick={() => handleSort("lastName")}
+                    className="flex items-center gap-1 hover:text-foreground/80"
+                  >
+                    Last name
+                    {sortField === "lastName" && (
+                      <ArrowUpDownIcon className="size-3" />
+                    )}
+                  </button>
+                </TableHead>
+              )}
+              {columnVisibility.status && (
+                <TableHead>
+                  <button
+                    type="button"
+                    onClick={() => handleSort("status")}
+                    className="flex items-center gap-1 hover:text-foreground/80"
+                  >
+                    Status
+                    {sortField === "status" && (
+                      <ArrowUpDownIcon className="size-3" />
+                    )}
+                  </button>
+                </TableHead>
+              )}
+              {columnVisibility.registeredDate && (
+                <TableHead>
+                  <button
+                    type="button"
+                    onClick={() => handleSort("registeredDate")}
+                    className="flex items-center gap-1 hover:text-foreground/80"
+                  >
+                    Registered date
+                    {sortField === "registeredDate" && (
+                      <ArrowUpDownIcon className="size-3" />
+                    )}
+                  </button>
+                </TableHead>
+              )}
+              {columnVisibility.registrationType && (
+                <TableHead>
+                  <button
+                    type="button"
+                    onClick={() => handleSort("registrationType")}
+                    className="flex items-center gap-1 hover:text-foreground/80"
+                  >
+                    Registration type
+                    {sortField === "registrationType" && (
+                      <ArrowUpDownIcon className="size-3" />
+                    )}
+                  </button>
+                </TableHead>
+              )}
+              {columnVisibility.licenseType && (
+                <TableHead>
+                  <button
+                    type="button"
+                    onClick={() => handleSort("licenseType")}
+                    className="flex items-center gap-1 hover:text-foreground/80"
+                  >
+                    License type
+                    {sortField === "licenseType" && (
+                      <ArrowUpDownIcon className="size-3" />
+                    )}
+                  </button>
+                </TableHead>
+              )}
               <TableHead className="w-12">
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -224,20 +328,32 @@ export function StudentsView({
                     }
                   }}
                 >
-                  <TableCell className="font-medium">
-                    {student.firstName}
-                  </TableCell>
-                  <TableCell>{student.lastName}</TableCell>
-                  <TableCell>
-                    <StatusBadge status={student.status} />
-                  </TableCell>
-                  <TableCell>{formatDate(student.registeredDate)}</TableCell>
-                  <TableCell>
-                    {formatRegistrationType(student.registrationType)}
-                  </TableCell>
-                  <TableCell>
-                    {formatLicenseType(student.licenseType)}
-                  </TableCell>
+                  {columnVisibility.firstName && (
+                    <TableCell className="font-medium">
+                      {student.firstName}
+                    </TableCell>
+                  )}
+                  {columnVisibility.lastName && (
+                    <TableCell>{student.lastName}</TableCell>
+                  )}
+                  {columnVisibility.status && (
+                    <TableCell>
+                      <StatusBadge status={student.status} />
+                    </TableCell>
+                  )}
+                  {columnVisibility.registeredDate && (
+                    <TableCell>{formatDate(student.registeredDate)}</TableCell>
+                  )}
+                  {columnVisibility.registrationType && (
+                    <TableCell>
+                      {formatRegistrationType(student.registrationType)}
+                    </TableCell>
+                  )}
+                  {columnVisibility.licenseType && (
+                    <TableCell>
+                      {formatLicenseType(student.licenseType)}
+                    </TableCell>
+                  )}
                   <TableCell
                     className="w-12"
                     onClick={(event) => event.stopPropagation()}
