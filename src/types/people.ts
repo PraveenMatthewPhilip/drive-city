@@ -4,6 +4,8 @@ export type AccountType = "instructor" | "admin"
 
 export type RegistrationType = "new" | "conversion"
 
+export type LicenseType = "class-b" | "class-b197"
+
 export type Student = {
   id: string
   firstName: string
@@ -11,6 +13,7 @@ export type Student = {
   status: PersonStatus
   registeredDate: string
   registrationType: RegistrationType
+  licenseType: LicenseType
   defaultInstructorId: string | null
 }
 

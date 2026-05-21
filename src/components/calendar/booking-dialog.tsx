@@ -87,7 +87,7 @@ function createEmptyForm(
     date: initialDraft.date,
     startTime: initialDraft.startTime,
     endTime: initialDraft.endTime,
-    vehicleType: "manual",
+    vehicleType: "automatic",
     classType: "fahruebungsstunde",
     notes: "",
     status: "scheduled",

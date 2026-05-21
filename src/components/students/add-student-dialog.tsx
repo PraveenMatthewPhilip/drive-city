@@ -21,6 +21,7 @@ import {
 import { formatRegistrationType, formatStatus } from "@/lib/format"
 import type {
   Instructor,
+  LicenseType,
   PersonStatus,
   RegistrationType,
   Student,
@@ -37,6 +38,7 @@ const emptyForm = {
   lastName: "",
   status: "active" as PersonStatus,
   registrationType: "new" as RegistrationType,
+  licenseType: "class-b" as LicenseType,
   defaultInstructorId: "",
 }
 
@@ -60,6 +62,7 @@ export function AddStudentDialog({ instructors, onAdd }: AddStudentDialogProps) 
       status: form.status,
       registeredDate: new Date().toISOString().slice(0, 10),
       registrationType: form.registrationType,
+      licenseType: form.licenseType,
       defaultInstructorId: form.defaultInstructorId || null,
     })
 
@@ -79,7 +82,7 @@ export function AddStudentDialog({ instructors, onAdd }: AddStudentDialogProps) 
     >
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        Add Student
+        Add student
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit}>
@@ -161,6 +164,30 @@ export function AddStudentDialog({ instructors, onAdd }: AddStudentDialogProps) 
                 <SelectContent>
                   <SelectItem value="new">{formatRegistrationType("new")}</SelectItem>
                   <SelectItem value="conversion">{formatRegistrationType("conversion")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid gap-2">
+              <Label>License type</Label>
+              <Select
+                value={form.licenseType}
+                onValueChange={(value) =>
+                  setForm((current) => ({
+                    ...current,
+                    licenseType: value as LicenseType,
+                  }))
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select license type">
+                    {form.licenseType === "class-b" && "Class B"}
+                    {form.licenseType === "class-b197" && "Class B197"}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="class-b">Class B</SelectItem>
+                  <SelectItem value="class-b197">Class B197</SelectItem>
                 </SelectContent>
               </Select>
             </div>

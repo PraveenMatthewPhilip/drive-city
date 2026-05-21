@@ -18,6 +18,10 @@ export function formatRegistrationType(type: "new" | "conversion") {
   return type === "new" ? "New" : "Conversion"
 }
 
+export function formatLicenseType(type: "class-b" | "class-b197") {
+  return type === "class-b" ? "Class B" : "Class B197"
+}
+
 export function formatStatus(status: "active" | "inactive" | "passed") {
   return status.charAt(0).toUpperCase() + status.slice(1)
 }

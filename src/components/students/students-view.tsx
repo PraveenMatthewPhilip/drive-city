@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatRegistrationType } from "@/lib/format"
+import { formatDate, formatLicenseType, formatRegistrationType } from "@/lib/format"
 import { ArrowUpDownIcon, SearchIcon } from "lucide-react"
 import type { Instructor, Student } from "@/types/people"
 
@@ -25,7 +25,7 @@ type StudentsViewProps = {
   onSelectStudent: (studentId: string) => void
 }
 
-type SortField = "firstName" | "lastName" | "status" | "registeredDate" | "registrationType"
+type SortField = "firstName" | "lastName" | "status" | "registeredDate" | "registrationType" | "licenseType"
 
 type SortDirection = "asc" | "desc"
 
@@ -71,6 +71,9 @@ export function StudentsView({
           break
         case "registrationType":
           comparison = a.registrationType.localeCompare(b.registrationType)
+          break
+        case "licenseType":
+          comparison = a.licenseType.localeCompare(b.licenseType)
           break
         default:
           comparison = 0
@@ -178,6 +181,18 @@ export function StudentsView({
                   )}
                 </button>
               </TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  onClick={() => handleSort("licenseType")}
+                  className="flex items-center gap-1 hover:text-foreground/80"
+                >
+                  License type
+                  {sortField === "licenseType" && (
+                    <ArrowUpDownIcon className="size-3" />
+                  )}
+                </button>
+              </TableHead>
               <TableHead className="w-12">
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -187,7 +202,7 @@ export function StudentsView({
             {filteredAndSortedStudents.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {searchQuery
@@ -219,6 +234,9 @@ export function StudentsView({
                   <TableCell>{formatDate(student.registeredDate)}</TableCell>
                   <TableCell>
                     {formatRegistrationType(student.registrationType)}
+                  </TableCell>
+                  <TableCell>
+                    {formatLicenseType(student.licenseType)}
                   </TableCell>
                   <TableCell
                     className="w-12"

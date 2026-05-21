@@ -242,11 +242,7 @@ export function VacationDialog({
               <DialogTitle>
                 {isEditMode ? "Edit vacation" : "Add vacation"}
               </DialogTitle>
-              <DialogDescription>
-                {isEditMode
-                  ? "Update the vacation details below."
-                  : "Block time off on the calendar for an instructor."}
-              </DialogDescription>
+              <DialogDescription />
             </DialogHeader>
 
             <div className="grid max-h-[70vh] gap-4 overflow-y-auto py-2">
@@ -273,7 +269,15 @@ export function VacationDialog({
                     }
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select instructor" />
+                      <SelectValue placeholder="Select instructor">
+                        {form.instructorId
+                          ? instructors.find((i) => i.id === form.instructorId)
+                              ?.firstName +
+                            " " +
+                            instructors.find((i) => i.id === form.instructorId)
+                              ?.lastName
+                          : ""}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {instructors.map((instructor) => (
