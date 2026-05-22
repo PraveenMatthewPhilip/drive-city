@@ -15,6 +15,7 @@ export const sampleStudents: Student[] = [
     status: "active",
     registeredDate: "2026-01-12",
     registrationType: "new",
+    licenseType: "class-b",
     defaultInstructorId: "1",
   },
   {
@@ -24,6 +25,7 @@ export const sampleStudents: Student[] = [
     status: "passed",
     registeredDate: "2026-02-03",
     registrationType: "conversion",
+    licenseType: "class-b197",
     defaultInstructorId: "2",
   },
   {
@@ -33,6 +35,7 @@ export const sampleStudents: Student[] = [
     status: "inactive",
     registeredDate: "2025-11-20",
     registrationType: "new",
+    licenseType: "class-b",
     defaultInstructorId: "1",
   },
 ]
@@ -99,6 +102,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "fahruebungsstunde",
     notes: "",
+    color: "#6366f1",
   },
   {
     id: "c6",
@@ -112,6 +116,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "automatic",
     classType: "autobahnfahrt",
     notes: "First motorway lesson",
+    color: "#6366f1",
   },
   {
     id: "c4",
@@ -125,6 +130,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "uberlandfahrt",
     notes: "Mock test route",
+    color: "#10b981",
   },
   {
     id: "c9",
@@ -138,6 +144,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "automatic",
     classType: "fahruebungsstunde",
     notes: "Parallel parking practice",
+    color: "#6366f1",
   },
   {
     id: "c10",
@@ -151,6 +158,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "nachfahrt",
     notes: "",
+    color: "#f59e0b",
   },
   {
     id: "c7",
@@ -164,6 +172,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "automatic",
     classType: "fahruebungsstunde",
     notes: "",
+    color: "#10b981",
   },
   {
     id: "c2",
@@ -177,6 +186,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "uberlandfahrt",
     notes: "",
+    color: "#10b981",
   },
   {
     id: "c8",
@@ -190,6 +200,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "nachfahrt",
     notes: "",
+    color: "#6366f1",
   },
   {
     id: "c3",
@@ -203,6 +214,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "automatic",
     classType: "autobahnfahrt",
     notes: "Final route prep",
+    color: "#6366f1",
   },
   {
     id: "c5",
@@ -216,6 +228,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "fahruebungsstunde",
     notes: "Cancelled by student",
+    color: "#6366f1",
   },
 ]
 

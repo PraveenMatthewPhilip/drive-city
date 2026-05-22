@@ -2,7 +2,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 
 type InstructorAvatarProps = {
-  instructorId: string
   instructorName: string
   instructorInitials: string
   photoUrl?: string
@@ -11,7 +10,6 @@ type InstructorAvatarProps = {
 }
 
 export function InstructorAvatar({
-  instructorId,
   instructorName,
   instructorInitials,
   photoUrl,

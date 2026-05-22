@@ -52,8 +52,6 @@ type BookingCardContentProps = {
   studentName: string
   instructorId: string
   instructorName: string
-  instructorInitials: string
-  instructorPhotoUrl?: string
   classType: LessonClassType
   vehicleType: VehicleType
   startTime: string
@@ -85,7 +83,7 @@ function WrapHoverBookingContent({
   startTime,
   endTime,
   isVacation = false,
-}: Omit<BookingCardContentProps, "compact" | "expanded" | "wrapContent" | "instructorInitials" | "instructorPhotoUrl">) {
+}: Omit<BookingCardContentProps, "compact" | "expanded" | "wrapContent">) {
   return (
     <StackedBookingContent
       studentName={studentName}
@@ -104,7 +102,7 @@ function WrapHoverBookingContent({
 
 type StackedBookingContentProps = Omit<
   BookingCardContentProps,
-  "compact" | "expanded" | "wrapContent" | "instructorInitials" | "instructorPhotoUrl"
+  "compact" | "expanded" | "wrapContent"
 > & {
   iconsCompact?: boolean
   verticalName?: boolean
@@ -214,7 +212,7 @@ function BookingCardContent({
   verticalName = false,
   moreThanTwoItems = false,
   isShortBooking = false,
-}: Omit<BookingCardContentProps, "instructorInitials" | "instructorPhotoUrl"> & {
+}: BookingCardContentProps & {
   verticalName?: boolean
   moreThanTwoItems?: boolean
   isShortBooking?: boolean

@@ -34,8 +34,10 @@ export function InstructorDetailView({
         />
       </div>
 
-      <DetailSection title="Instructor details">
-        <DetailField label="First name" value={instructor.firstName} />
+      <div className="space-y-2">
+        <h2 className="text-lg font-semibold">Instructor details</h2>
+        <DetailSection>
+          <DetailField label="First name" value={instructor.firstName} />
         <DetailField label="Last name" value={instructor.lastName} />
         <DetailField label="Login ID" value={instructor.loginId} />
         <DetailField label="Password" value="••••••••" />
@@ -53,7 +55,8 @@ export function InstructorDetailView({
             />
           }
         />
-      </DetailSection>
+        </DetailSection>
+      </div>
 
       <EditInstructorDialog
         instructor={instructor}
