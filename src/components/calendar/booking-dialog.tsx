@@ -767,7 +767,7 @@ export function BookingDialog({
                   }
                   disabled={form.classType !== "pruefung"}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className={cn("w-full", form.classType !== "pruefung" && "opacity-50 cursor-not-allowed")}>
                     <SelectValue placeholder="Select exam location">
                       {form.classType === "pruefung"
                         ? form.examLocationId

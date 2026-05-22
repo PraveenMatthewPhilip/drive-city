@@ -358,7 +358,7 @@ export function VacationDialog({
                       notes: event.target.value,
                     }))
                   }
-                  placeholder="Optional notes for this vacation..."
+                  placeholder="Notes"
                   rows={3}
                 />
               </div>

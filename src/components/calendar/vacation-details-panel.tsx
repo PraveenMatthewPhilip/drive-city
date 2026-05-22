@@ -7,7 +7,7 @@ import { isAllDayVacation } from "@/lib/calendar-vacations"
 import { formatDateRange, formatTimeRange } from "@/lib/format"
 import type { InstructorVacation } from "@/types/classes"
 import type { Instructor } from "@/types/people"
-import { StickyNoteIcon, TreePalmIcon } from "lucide-react"
+import { TreePalmIcon } from "lucide-react"
 
 type VacationDetailsPanelProps = {
   vacation: InstructorVacation
@@ -60,11 +60,7 @@ export function VacationDetailsPanel({
       </div>
 
       {notes ? (
-        <div className="rounded-2xl border border-border bg-muted/25 p-4">
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            <StickyNoteIcon className="size-3.5" />
-            Notes
-          </div>
+        <div className="rounded-lg border border-border bg-muted/25 p-4">
           <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
             {notes}
           </p>
