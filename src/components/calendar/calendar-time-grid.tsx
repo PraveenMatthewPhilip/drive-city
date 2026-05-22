@@ -131,7 +131,7 @@ export function CalendarTimeGrid({
             <div className="w-12 shrink-0 pr-2 text-xs text-muted-foreground">
               {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
             </div>
-            <div className="flex-1 border-t-2 border-primary" />
+            <div className="flex-1 border-t-2 border-primary/50" />
           </div>
         )}
       </div>
