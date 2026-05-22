@@ -77,22 +77,22 @@ export function BookingDetailsPanel({
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <CalendarDaysIcon className="size-4 text-foreground/70" />
-          <span className="text-sm font-medium">{formatDate(booking.date)}</span>
+          <span className="text-sm text-foreground/80">{formatDate(booking.date)}</span>
         </div>
         <div className="flex items-center gap-2">
           <ClockIcon className="size-4 text-foreground/70" />
-          <span className="text-sm font-medium">{formatTimeRange(booking.startTime, booking.endTime)}</span>
+          <span className="text-sm text-foreground/80">{formatTimeRange(booking.startTime, booking.endTime)}</span>
         </div>
       </div>
 
       {/* Class Type */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <ColoredIconBadge
           label={formatLessonClassType(booking.classType)}
           icon={ClassTypeIcon}
           colorClassName="bg-amber-600 text-white"
         />
-        <span className="text-sm font-medium">{formatLessonClassType(booking.classType)}</span>
+        <span className="text-sm text-foreground/80">{formatLessonClassType(booking.classType)}</span>
         {booking.vehicleType === "manual" && (
           <>
             <ColoredIconBadge
@@ -100,7 +100,7 @@ export function BookingDetailsPanel({
               iconNode={gearbox}
               colorClassName="bg-violet-600 text-white"
             />
-            <span className="text-sm font-medium">Manual</span>
+            <span className="text-sm text-foreground/80">Manual</span>
           </>
         )}
       </div>
@@ -108,27 +108,27 @@ export function BookingDetailsPanel({
       {/* Instructor name */}
       <div className="flex items-center gap-2">
         <CarFrontIcon className="size-4 text-foreground/70" />
-        <span className="text-sm font-medium">{instructorName}</span>
+        <span className="text-sm text-foreground/80">{instructorName}</span>
       </div>
 
       {/* Location */}
       <div className="flex items-center gap-2">
         <MapPinIcon className="size-4 text-foreground/70" />
-        <span className="text-sm font-medium">Drive City</span>
+        <span className="text-sm text-foreground/80">Drive City</span>
       </div>
 
       {/* Notes */}
       {(notes || examNotes) && (
-        <div className="rounded-lg border border-border bg-muted/25">
-          <div className="flex items-center gap-1 border-b border-border p-0.5">
+        <div className="mt-12 grid gap-2">
+          <div className="flex items-center gap-1 rounded-lg border border-border p-0.5 w-fit">
             <button
               type="button"
               onClick={() => setNotesTab("admin")}
               className={cn(
                 "rounded-md px-2 py-1 text-xs font-medium transition-colors",
                 notesTab === "admin"
-                  ? "bg-background text-foreground"
-                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}
             >
               Admin notes
@@ -140,16 +140,16 @@ export function BookingDetailsPanel({
                 className={cn(
                   "rounded-md px-2 py-1 text-xs font-medium transition-colors",
                   notesTab === "exam"
-                    ? "bg-background text-foreground"
-                    : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}
               >
                 Exam notes
               </button>
             )}
           </div>
-          <div className="p-4">
-            <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
+          <div className="rounded-md border border-input bg-transparent p-3">
+            <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
               {notesTab === "admin" ? notes : examNotes}
             </p>
           </div>

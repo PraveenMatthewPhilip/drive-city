@@ -335,7 +335,7 @@ export function BookingCard({
         ? "gap-0.5 p-1"
         : compact
           ? "gap-1 p-2"
-          : "gap-2 p-3",
+          : "gap-2 p-3.5",
       expanded
         ? isHovered
           ? "pointer-events-auto absolute top-0 z-50 scale-100 opacity-100 shadow-lg"
