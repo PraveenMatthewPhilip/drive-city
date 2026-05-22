@@ -10,7 +10,6 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -23,7 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatDate, formatLicenseType, formatRegistrationType } from "@/lib/format"
-import { ArrowUpDownIcon, SearchIcon, Settings2Icon } from "lucide-react"
+import { ArrowUpDownIcon, Columns2Icon, SearchIcon } from "lucide-react"
 import type { Instructor, Student } from "@/types/people"
 
 type StudentsViewProps = {
@@ -143,12 +142,11 @@ export function StudentsView({
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger className="ml-auto hidden h-8 lg:flex inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-            <Settings2Icon className="mr-2 size-4" />
-            View
+            Columns
+            <Columns2Icon className="ml-2 size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-[150px]">
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuCheckboxItem
               checked={columnVisibility.firstName}

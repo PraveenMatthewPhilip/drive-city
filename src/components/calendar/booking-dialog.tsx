@@ -212,6 +212,7 @@ export function BookingDialog({
   const isViewMode = mode === "view"
   const isEditMode = mode === "edit"
   const [showRecommendedTimes, setShowRecommendedTimes] = useState(false)
+  const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
 
   const availableDates = useMemo(() => {
     if (!form.instructorId || mode !== "create") return []
@@ -808,9 +809,8 @@ export function BookingDialog({
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div className="grid gap-2">
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center justify-center gap-2 pt-4">
                     <Label htmlFor="paid-switch">Paid</Label>
                     <Switch
                       id="paid-switch"
@@ -828,7 +828,34 @@ export function BookingDialog({
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="class-notes">Notes</Label>
+                <div className="flex items-center gap-1 rounded-lg border border-border p-0.5 w-fit">
+                  <button
+                    type="button"
+                    onClick={() => setNotesTab("admin")}
+                    className={cn(
+                      "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                      notesTab === "admin"
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    )}
+                  >
+                    Admin notes
+                  </button>
+                  {form.classType === "pruefung" && (
+                    <button
+                      type="button"
+                      onClick={() => setNotesTab("exam")}
+                      className={cn(
+                        "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                        notesTab === "exam"
+                          ? "bg-muted text-foreground"
+                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                      )}
+                    >
+                      Exam notes
+                    </button>
+                  )}
+                </div>
                 <Textarea
                   id="class-notes"
                   value={form.notes}
@@ -838,7 +865,7 @@ export function BookingDialog({
                       notes: event.target.value,
                     }))
                   }
-                  placeholder="Optional notes for this class..."
+                  placeholder={notesTab === "admin" ? "Admin notes" : "Exam notes"}
                   rows={3}
                 />
               </div>
