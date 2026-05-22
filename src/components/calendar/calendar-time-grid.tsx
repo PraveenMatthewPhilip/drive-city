@@ -1,13 +1,16 @@
-import { Fragment } from "react"
+import { Fragment, useMemo } from "react"
 
 import { DayBookingsOverlay } from "@/components/calendar/day-bookings-overlay"
 import { VacationBar } from "@/components/calendar/vacation-bar"
 import {
+  CALENDAR_END_HOUR,
+  CALENDAR_START_HOUR,
   formatHourLabel,
   formatHourValue,
   getCalendarGridHeight,
   getCalendarHours,
   getTimeGridTemplateColumns,
+  toDateKey,
 } from "@/lib/calendar"
 import type { ResolvedBooking } from "@/lib/calendar-bookings"
 import { getClassesForDate } from "@/lib/calendar-bookings"
@@ -41,6 +44,30 @@ export function CalendarTimeGrid({
   const hours = getCalendarHours()
   const gridHeight = getCalendarGridHeight()
   const gridTemplateColumns = getTimeGridTemplateColumns(dateKeys.length)
+
+  const currentTimeIndicator = useMemo(() => {
+    const now = new Date()
+    const todayKey = toDateKey(now)
+    const todayIndex = dateKeys.indexOf(todayKey)
+    
+    if (todayIndex === -1) return null
+
+    const hoursSinceMidnight = now.getHours() + now.getMinutes() / 60
+    
+    // Only show indicator if current time is within visible calendar hours
+    if (hoursSinceMidnight < CALENDAR_START_HOUR || hoursSinceMidnight >= CALENDAR_END_HOUR) {
+      return null
+    }
+    
+    const hoursSinceGridStart = hoursSinceMidnight - CALENDAR_START_HOUR
+    const pixelsPerHour = 64 // h-16 = 64px
+    const topPosition = hoursSinceGridStart * pixelsPerHour
+
+    return {
+      top: topPosition,
+      dayIndex: todayIndex,
+    }
+  }, [dateKeys])
 
   return (
     <div>
@@ -95,6 +122,18 @@ export function CalendarTimeGrid({
             />
           ))}
         </div>
+
+        {currentTimeIndicator && (
+          <div
+            className="absolute left-0 right-0 z-0 flex items-center transition-all duration-300 ease-in-out"
+            style={{ top: currentTimeIndicator.top }}
+          >
+            <div className="w-12 shrink-0 pr-2 text-xs text-muted-foreground">
+              {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+            </div>
+            <div className="flex-1 border-t-2 border-primary" />
+          </div>
+        )}
       </div>
     </div>
   )

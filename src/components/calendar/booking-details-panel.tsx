@@ -1,9 +1,5 @@
-import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import { ClassStatusBadge, PaidBadge } from "@/components/class-status-badge"
-import {
-  instructorBackgroundColor,
-  instructorBorderColor,
-} from "@/lib/calendar"
+import { ColoredIconBadge } from "@/components/calendar/booking-type-icons"
 import {
   formatDate,
   formatLessonClassType,
@@ -11,12 +7,16 @@ import {
 } from "@/lib/format"
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
+import { gearbox } from "@lucide/lab"
 import {
-  AsteriskIcon,
+  CarFrontIcon,
+  ClipboardCheckIcon,
+  MapIcon,
+  MoonIcon,
+  RoadIcon,
   CalendarDaysIcon,
   ClockIcon,
-  StickyNoteIcon,
-  UserIcon,
+  MapPinIcon,
 } from "lucide-react"
 
 type BookingDetailsPanelProps = {
@@ -32,7 +32,6 @@ export function BookingDetailsPanel({
   instructor,
   onSelectStudent,
 }: BookingDetailsPanelProps) {
-  const accentColor = instructor?.defaultColor ?? "#d4d4d8"
   const studentName = student
     ? `${student.firstName} ${student.lastName}`
     : "Unknown student"
@@ -41,74 +40,90 @@ export function BookingDetailsPanel({
     : "Unknown instructor"
   const notes = booking.notes.trim()
 
+  const classTypeIcons: Record<string, any> = {
+    nachfahrt: MoonIcon,
+    autobahnfahrt: RoadIcon,
+    uberlandfahrt: MapIcon,
+    fahruebungsstunde: CarFrontIcon,
+    pruefung: ClipboardCheckIcon,
+  }
+  const ClassTypeIcon = classTypeIcons[booking.classType] || CarFrontIcon
+
   return (
     <div className="space-y-4 py-1">
-      <div
-        className="rounded-2xl border p-4 shadow-sm"
-        style={{
-          backgroundColor: instructorBackgroundColor(accentColor),
-          borderColor: instructorBorderColor(accentColor),
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <UserIcon className="size-4 text-foreground/70" />
-              {student && onSelectStudent ? (
-                <button
-                  type="button"
-                  onClick={() => onSelectStudent(booking.studentId)}
-                  className="font-heading text-lg font-semibold tracking-tight hover:underline focus-visible:underline focus-visible:outline-none"
-                >
-                  {studentName}
-                </button>
-              ) : (
-                <h3 className="font-heading text-lg font-semibold tracking-tight">
-                  {studentName}
-                </h3>
-              )}
-              <ClassStatusBadge status={booking.status} />
-              {booking.paid ? <PaidBadge /> : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <BookingTypeIcons
-                classType={booking.classType}
-                vehicleType={booking.vehicleType}
-                className="shrink-0"
-                uniqueKey={`${booking.instructorId}-${booking.studentId}`}
-              />
-              <span className="text-sm text-foreground/75">
-                {formatLessonClassType(booking.classType)}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/75">
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDaysIcon className="size-4 text-foreground/70" />
-                {formatDate(booking.date)}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ClockIcon className="size-4 text-foreground/70" />
-                {formatTimeRange(booking.startTime, booking.endTime)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <AsteriskIcon className="size-4 text-foreground/70" />
-              <span className="text-sm text-foreground/75">{instructorName}</span>
-            </div>
-          </div>
+      {/* Student name */}
+      <div className="flex items-center gap-2">
+        {student && onSelectStudent ? (
+          <button
+            type="button"
+            onClick={() => onSelectStudent(booking.studentId)}
+            className="text-lg font-semibold hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            {studentName}
+          </button>
+        ) : (
+          <h3 className="text-lg font-semibold">{studentName}</h3>
+        )}
+        {booking.paid ? <PaidBadge /> : null}
+        <ClassStatusBadge status={booking.status} />
+      </div>
+
+      {/* Date and Time */}
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <CalendarDaysIcon className="size-4 text-foreground/70" />
+          <span className="text-sm font-medium">{formatDate(booking.date)}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <ClockIcon className="size-4 text-foreground/70" />
+          <span className="text-sm font-medium">{formatTimeRange(booking.startTime, booking.endTime)}</span>
         </div>
       </div>
 
+      {/* Class Type */}
+      <div className="flex items-center gap-3">
+        <ColoredIconBadge
+          label={formatLessonClassType(booking.classType)}
+          icon={ClassTypeIcon}
+          colorClassName="bg-amber-600 text-white"
+        />
+        <span className="text-sm font-medium">{formatLessonClassType(booking.classType)}</span>
+        {booking.vehicleType === "manual" && (
+          <>
+            <ColoredIconBadge
+              label="Manual"
+              iconNode={gearbox}
+              colorClassName="bg-violet-600 text-white"
+            />
+            <span className="text-sm font-medium">Manual</span>
+          </>
+        )}
+      </div>
+
+      {/* Instructor name */}
+      <div className="flex items-center gap-2">
+        <CarFrontIcon className="size-4 text-foreground/70" />
+        <span className="text-sm font-medium">{instructorName}</span>
+      </div>
+
+      {/* Location */}
+      <div className="flex items-center gap-2">
+        <MapPinIcon className="size-4 text-foreground/70" />
+        <span className="text-sm font-medium">Drive City</span>
+      </div>
+
+      {/* Notes */}
       {notes ? (
-        <div className="rounded-2xl border border-border bg-muted/25 p-4">
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            <StickyNoteIcon className="size-3.5" />
+        <>
+          <div className="mb-2 flex items-center gap-2 text-sm font-medium">
             Notes
           </div>
-          <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
-            {notes}
-          </p>
-        </div>
+          <div className="rounded-lg border border-border bg-muted/25 p-4">
+            <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
+              {notes}
+            </p>
+          </div>
+        </>
       ) : null}
     </div>
   )

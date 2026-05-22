@@ -356,7 +356,7 @@ export function CalendarView({
     <>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
+          <div className="space-y-1 min-h-[3.5rem]">
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
               Calendar
             </h1>
@@ -366,15 +366,6 @@ export function CalendarView({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => setShowFilters(!showFilters)}
-              aria-label="Toggle filters"
-              className={showFilters ? "bg-muted" : ""}
-            >
-              <FilterIcon />
-            </Button>
             {canAddClass ? (
               <Button
                 onClick={() =>
@@ -418,6 +409,15 @@ export function CalendarView({
                 <ChevronRightIcon />
               </Button>
             </div>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={() => setShowFilters(!showFilters)}
+              aria-label="Toggle filters"
+              className={showFilters ? "bg-muted" : ""}
+            >
+              <FilterIcon />
+            </Button>
           </div>
         </div>
 

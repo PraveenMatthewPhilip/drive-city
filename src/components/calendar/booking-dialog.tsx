@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { addMinutesToTime } from "@/lib/calendar"
 import { createDuplicateBookingForm } from "@/lib/duplicate-booking"
 import { formatLessonClassType, formatVehicleType } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import type {
   BookedClass,
   ClassStatus,
@@ -34,6 +35,15 @@ import type {
 import type { Instructor, Student } from "@/types/people"
 import { ActionIcon, classActionStyles } from "@/components/class-status-badge"
 import { CheckIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
+
+const POPULAR_BOOKING_COLORS = [
+  "#ef4444",
+  "#f59e0b",
+  "#22c55e",
+  "#06b6d4",
+  "#3b82f6",
+  "#a855f7",
+] as const
 
 export type BookingDraft = {
   date: string
@@ -74,6 +84,7 @@ type BookingForm = {
   status: ClassStatus
   paid: boolean
   color: string
+  colorSource: "preset" | "custom"
 }
 
 function createEmptyForm(
@@ -93,6 +104,7 @@ function createEmptyForm(
     status: "scheduled",
     paid: false,
     color: defaultColor,
+    colorSource: "preset",
   }
 }
 
@@ -109,6 +121,7 @@ function formFromBooking(booking: BookedClass): BookingForm {
     status: booking.status,
     paid: booking.paid,
     color: booking.color,
+    colorSource: "preset",
   }
 }
 
@@ -212,11 +225,16 @@ export function BookingDialog({
     if (!instructorId) return
 
     const instructor = instructors.find((i) => i.id === instructorId)
+    const instructorColor = instructor?.defaultColor ?? "#d4d4d8"
+    const isPresetColor = POPULAR_BOOKING_COLORS.includes(
+      instructorColor as (typeof POPULAR_BOOKING_COLORS)[number]
+    )
 
     setForm((current) => ({
       ...current,
       instructorId,
-      color: instructor?.defaultColor ?? current.color,
+      color: instructorColor,
+      colorSource: isPresetColor ? "preset" : "custom",
     }))
   }
 
@@ -318,14 +336,13 @@ export function BookingDialog({
             </div>
 
             {canEdit ? (
-              <DialogFooter className="w-full shrink-0 items-center justify-between border-t border-border pt-4">
+              <DialogFooter className="!justify-between w-full shrink-0 items-center border-t border-border pt-4">
                 <div className="flex items-center gap-2">
                   {onEnterEdit ? (
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="default"
                       size="sm"
-                      className={classActionStyles.edit}
                       onClick={onEnterEdit}
                     >
                       <ActionIcon icon={PencilIcon} />
@@ -343,28 +360,32 @@ export function BookingDialog({
                   </Button>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className={classActionStyles.completed}
-                    onClick={handleMarkCompleted}
-                    disabled={booking.status === "completed"}
-                  >
-                    <ActionIcon icon={CheckIcon} />
-                    Completed
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className={classActionStyles.paid}
-                    onClick={handleMarkPaid}
-                    disabled={booking.paid}
-                  >
-                    <ActionIcon icon={EuroIcon} />
-                    Paid
-                  </Button>
+                  {booking.status !== "completed" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className={classActionStyles.completed}
+                      onClick={handleMarkCompleted}
+                      disabled={(booking.status as string) === "completed"}
+                    >
+                      <ActionIcon icon={CheckIcon} />
+                      Completed
+                    </Button>
+                  )}
+                  {!booking.paid && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className={classActionStyles.paid}
+                      onClick={handleMarkPaid}
+                      disabled={booking.paid}
+                    >
+                      <ActionIcon icon={EuroIcon} />
+                      Paid
+                    </Button>
+                  )}
                 </div>
               </DialogFooter>
             ) : null}
@@ -573,48 +594,51 @@ export function BookingDialog({
                 </div>
               )}
 
-              {isEditMode ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="grid gap-2">
-                    <Label>Status</Label>
-                    <Select
-                      value={form.status}
-                      onValueChange={(value) =>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label>Status</Label>
+                  <Select
+                    value={form.status}
+                    onValueChange={(value) =>
+                      setForm((current) => ({
+                        ...current,
+                        status: value as ClassStatus,
+                      }))
+                    }
+                    disabled={!isEditMode}
+                  >
+                    <SelectTrigger className="w-full text-sm">
+                      <SelectValue>
+                        {form.status === "scheduled" && "Scheduled"}
+                        {form.status === "completed" && "Completed"}
+                        {form.status === "cancelled" && "Cancelled"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="scheduled">Scheduled</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="grid gap-2">
+                  <div className="flex items-center justify-center gap-2">
+                    <Label htmlFor="paid-switch">Paid</Label>
+                    <Switch
+                      id="paid-switch"
+                      checked={form.paid}
+                      onCheckedChange={(checked) =>
                         setForm((current) => ({
                           ...current,
-                          status: value as ClassStatus,
+                          paid: checked,
                         }))
                       }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="scheduled">Scheduled</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="paid-switch">Paid</Label>
-                    <div className="flex items-center">
-                      <Switch
-                        id="paid-switch"
-                        checked={form.paid}
-                        onCheckedChange={(checked) =>
-                          setForm((current) => ({
-                            ...current,
-                            paid: checked,
-                          }))
-                        }
-                        aria-label="Toggle paid status"
-                      />
-                    </div>
+                      aria-label="Toggle paid status"
+                    />
                   </div>
                 </div>
-              ) : null}
+              </div>
 
               <div className="grid gap-2">
                 <Label htmlFor="class-notes">Notes</Label>
@@ -632,20 +656,37 @@ export function BookingDialog({
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <Label className="shrink-0">Color</Label>
-                <input
-                  type="color"
-                  value={form.color}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      color: event.target.value,
-                    }))
-                  }
-                  className="size-6 shrink-0 rounded-full ring-2 ring-border ring-offset-2 ring-offset-background cursor-pointer"
-                  aria-label="Select booking color"
-                />
+              <div className="grid gap-2">
+                <Label>Color</Label>
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_BOOKING_COLORS.map((presetColor: string) => {
+                    const isSelected =
+                      form.colorSource === "preset" && form.color === presetColor
+
+                    return (
+                      <button
+                        key={presetColor}
+                        type="button"
+                        aria-label={`Select ${presetColor}`}
+                        aria-pressed={isSelected}
+                        className={cn(
+                          "size-8 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-background transition-shadow",
+                          isSelected
+                            ? "ring-foreground"
+                            : "ring-transparent hover:ring-border",
+                        )}
+                        style={{ backgroundColor: presetColor }}
+                        onClick={() =>
+                          setForm((current) => ({
+                            ...current,
+                            color: presetColor,
+                            colorSource: "preset",
+                          }))
+                        }
+                      />
+                    )
+                  })}
+                </div>
               </div>
             </div>
 
@@ -672,7 +713,7 @@ export function BookingDialog({
                     Cancel
                   </Button>
                 ) : null}
-                <Button type="submit">
+                <Button type="submit" className="w-full sm:w-auto">
                   {isEditMode ? "Save changes" : "Create class"}
                 </Button>
               </div>

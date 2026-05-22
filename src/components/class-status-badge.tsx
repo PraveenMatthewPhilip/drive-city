@@ -33,9 +33,9 @@ function BadgeIcon({ icon: Icon, className }: ActionIconProps) {
 
 export const classActionStyles = {
   completed:
-    "border-transparent bg-blue-600 text-white hover:bg-blue-600/90 dark:bg-blue-700 dark:hover:bg-blue-700/90",
-  paid: "border-transparent bg-emerald-600 text-white hover:bg-emerald-600/90 dark:bg-emerald-700 dark:hover:bg-emerald-700/90",
-  edit: "border-transparent bg-amber-500 text-white hover:bg-amber-500/90 dark:bg-amber-600 dark:hover:bg-amber-600/90",
+    "border-transparent bg-blue-600/10 text-blue-500 hover:bg-blue-600/10 dark:bg-blue-600/20",
+  paid: "border-transparent bg-emerald-600/10 text-emerald-500 hover:bg-emerald-600/10 dark:bg-emerald-600/20",
+  edit: "border-transparent bg-blue-600/10 text-blue-500 hover:bg-blue-600/10 dark:bg-blue-600/20",
 } as const
 
 const statusStyles: Record<ClassStatus, string> = {
@@ -53,9 +53,13 @@ export function ClassStatusBadge({ status }: ClassStatusBadgeProps) {
   return (
     <Badge
       variant={status === "cancelled" ? "outline" : "secondary"}
-      className={cn(statusStyles[status])}
+      className={cn(statusStyles[status], "gap-1.5 shadow-none pl-1.5 pr-2 py-0.5")}
     >
-      {status === "completed" ? <BadgeIcon icon={CheckIcon} /> : null}
+      {status === "completed" ? (
+        <BadgeIcon icon={CheckIcon} />
+      ) : status === "scheduled" ? (
+        <div className="h-1.5 w-1.5 rounded-full bg-foreground/50" />
+      ) : null}
       {formatClassStatus(status)}
     </Badge>
   )
@@ -63,7 +67,7 @@ export function ClassStatusBadge({ status }: ClassStatusBadgeProps) {
 
 export function PaidBadge() {
   return (
-    <Badge variant="secondary" className={cn(classActionStyles.paid)}>
+    <Badge variant="secondary" className={cn(classActionStyles.paid, "gap-1.5 shadow-none pl-1.5 pr-2 py-0.5")}>
       <BadgeIcon icon={EuroIcon} />
       Paid
     </Badge>

@@ -11,6 +11,7 @@ export type DuplicateBookingForm = {
   notes: string
   status: ClassStatus
   color: string
+  colorSource: "preset" | "custom"
 }
 
 export function createDuplicateBookingForm(
@@ -27,5 +28,6 @@ export function createDuplicateBookingForm(
     notes: booking.notes,
     status: "scheduled",
     color: booking.color,
+    colorSource: "preset",
   }
 }

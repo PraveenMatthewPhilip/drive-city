@@ -92,7 +92,7 @@ export function EditStudentDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
