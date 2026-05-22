@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import { BookingDetailsPanel } from "@/components/calendar/booking-details-panel"
 import { StudentAutocomplete } from "@/components/students/student-autocomplete"
@@ -34,7 +34,8 @@ import type {
 } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import { ActionIcon, classActionStyles } from "@/components/class-status-badge"
-import { CheckIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { addDays, toDateKey } from "@/lib/calendar"
 
 const POPULAR_BOOKING_COLORS = [
   "#ef4444",
@@ -63,6 +64,7 @@ type BookingDialogProps = {
   booking?: BookedClass | null
   duplicateFrom?: BookedClass | null
   initialDraft?: BookingDraft
+  allBookings?: BookedClass[]
   onEnterEdit?: () => void
   onCancelEdit?: () => void
   onSelectStudent?: (studentId: string) => void
@@ -178,6 +180,7 @@ export function BookingDialog({
   booking,
   duplicateFrom,
   initialDraft,
+  allBookings = [],
   onEnterEdit,
   onCancelEdit,
   onSelectStudent,
@@ -208,6 +211,99 @@ export function BookingDialog({
     : undefined
   const isViewMode = mode === "view"
   const isEditMode = mode === "edit"
+  const [showRecommendedTimes, setShowRecommendedTimes] = useState(false)
+
+  const availableDates = useMemo(() => {
+    if (!form.instructorId || mode !== "create") return []
+
+    const instructorBookings = allBookings.filter(
+      (b) => b.instructorId === form.instructorId
+    )
+    const today = new Date()
+    const dateSlots: { date: string; times: string[] }[] = []
+
+    for (let i = 0; i < 30 && dateSlots.length < 15; i++) {
+      const date = addDays(today, i)
+      const dateKey = toDateKey(date)
+
+      // Get bookings for this date
+      const dayBookings = instructorBookings.filter((b) => b.date === dateKey)
+
+      // Calculate available time slots (assuming 1.5 hour slots from 6 AM to 8 PM)
+      const availableTimes: string[] = []
+      const startHour = 6
+      const endHour = 20
+      const slotDuration = 90 // minutes
+
+      for (let hour = startHour; hour < endHour; hour++) {
+        const slotStart = `${String(hour).padStart(2, '0')}:00`
+        const slotEnd = addMinutesToTime(slotStart, slotDuration)
+
+        // Check if this slot conflicts with any booking
+        const hasConflict = dayBookings.some((booking) => {
+          const bookingStart = booking.startTime
+          const bookingEnd = booking.endTime
+          return (
+            (slotStart >= bookingStart && slotStart < bookingEnd) ||
+            (slotEnd > bookingStart && slotEnd <= bookingEnd) ||
+            (slotStart <= bookingStart && slotEnd >= bookingEnd)
+          )
+        })
+
+        if (!hasConflict) {
+          availableTimes.push(`${slotStart} - ${slotEnd}`)
+        }
+      }
+
+      // Only add dates that have at least one available slot
+      if (availableTimes.length > 0) {
+        dateSlots.push({ date: dateKey, times: availableTimes })
+      }
+    }
+
+    return dateSlots
+  }, [form.instructorId, allBookings, mode])
+
+  const allAvailableSlots = useMemo(() => {
+    return availableDates.flatMap((slot) =>
+      slot.times.map((time) => ({ date: slot.date, time: time.split(" - ")[0] }))
+    )
+  }, [availableDates])
+
+  const categorizedSlots = useMemo(() => {
+    // Filter slots for the selected date only
+    const slotsForSelectedDate = form.date 
+      ? allAvailableSlots.filter(slot => slot.date === form.date)
+      : allAvailableSlots.slice(0, 15)
+    
+    // If no slots available, return empty
+    if (slotsForSelectedDate.length === 0) {
+      return { morning: [], afternoon: [], evening: [] }
+    }
+    
+    const morning = slotsForSelectedDate.filter(slot => {
+      const hour = parseInt(slot.time.split(":")[0])
+      return hour >= 6 && hour < 12
+    }).slice(0, 3)
+    
+    const afternoon = slotsForSelectedDate.filter(slot => {
+      const hour = parseInt(slot.time.split(":")[0])
+      return hour >= 12 && hour < 18
+    }).slice(0, 3)
+    
+    const evening = slotsForSelectedDate.filter(slot => {
+      const hour = parseInt(slot.time.split(":")[0])
+      return hour >= 18 && hour < 20
+    }).slice(0, 3)
+    
+    return { morning, afternoon, evening }
+  }, [allAvailableSlots, form.date])
+
+  const displayedSlots = allAvailableSlots.slice(0, 5)
+
+  const hasSelectedSlot = form.date && form.startTime && displayedSlots.some(
+    slot => slot.date === form.date && slot.time === form.startTime
+  )
 
   const handleStudentChange = (studentId: string) => {
     const student = students.find((item) => item.id === studentId)
@@ -403,13 +499,7 @@ export function BookingDialog({
                     ? "Duplicate class"
                     : "New class"}
               </DialogTitle>
-              <DialogDescription>
-                {isEditMode
-                  ? "Update the class details below."
-                  : duplicateFrom
-                    ? "Choose a new date and time for this class."
-                    : "Schedule a class on the calendar. The instructor defaults from the selected student."}
-              </DialogDescription>
+              <DialogDescription className="h-4" />
             </DialogHeader>
 
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-2">
@@ -491,20 +581,117 @@ export function BookingDialog({
 
                 <div className="grid gap-2">
                   <Label htmlFor="class-end">End time</Label>
-                  <Input
-                    id="class-end"
-                    type="time"
-                    value={form.endTime}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        endTime: event.target.value,
-                      }))
-                    }
-                    required
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="class-end"
+                      type="time"
+                      value={form.endTime}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          endTime: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRecommendedTimes(!showRecommendedTimes)}
+                      className="shrink-0 mt-2"
+                      aria-label="Toggle recommended times"
+                    >
+                      {showRecommendedTimes ? (
+                        <ChevronDownIcon className="size-4 text-muted-foreground" />
+                      ) : (
+                        <ChevronRightIcon className="size-4 text-muted-foreground" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              {mode === "create" && showRecommendedTimes && displayedSlots.length > 0 && !hasSelectedSlot && (
+                <div className="grid grid-cols-3 gap-4 mt-1">
+                  <div className="flex flex-col gap-1">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Morning</div>
+                    {categorizedSlots.morning.slice(0, 3).map((slot) => (
+                      <button
+                        key={`${slot.date}-${slot.time}`}
+                        type="button"
+                        onClick={() => {
+                          const endTime = addMinutesToTime(slot.time, 90)
+                          setForm((current) => ({
+                            ...current,
+                            date: slot.date,
+                            startTime: slot.time,
+                            endTime,
+                          }))
+                        }}
+                        className={cn(
+                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
+                          form.date === slot.date && form.startTime === slot.time
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted hover:bg-muted/80"
+                        )}
+                      >
+                        {slot.time}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Afternoon</div>
+                    {categorizedSlots.afternoon.slice(0, 3).map((slot) => (
+                      <button
+                        key={`${slot.date}-${slot.time}`}
+                        type="button"
+                        onClick={() => {
+                          const endTime = addMinutesToTime(slot.time, 90)
+                          setForm((current) => ({
+                            ...current,
+                            date: slot.date,
+                            startTime: slot.time,
+                            endTime,
+                          }))
+                        }}
+                        className={cn(
+                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
+                          form.date === slot.date && form.startTime === slot.time
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted hover:bg-muted/80"
+                        )}
+                      >
+                        {slot.time}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Evening</div>
+                    {categorizedSlots.evening.slice(0, 3).map((slot) => (
+                      <button
+                        key={`${slot.date}-${slot.time}`}
+                        type="button"
+                        onClick={() => {
+                          const endTime = addMinutesToTime(slot.time, 90)
+                          setForm((current) => ({
+                            ...current,
+                            date: slot.date,
+                            startTime: slot.time,
+                            endTime,
+                          }))
+                        }}
+                        className={cn(
+                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
+                          form.date === slot.date && form.startTime === slot.time
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted hover:bg-muted/80"
+                        )}
+                      >
+                        {slot.time}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">

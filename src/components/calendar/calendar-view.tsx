@@ -491,6 +491,7 @@ export function CalendarView({
         examLocations={examLocations}
         lockedInstructorId={scopedInstructorId}
         booking={activeDialogBooking}
+        allBookings={bookedClasses}
         duplicateFrom={
           bookingDialog.type === "create" ? bookingDialog.duplicateFrom : null
         }
