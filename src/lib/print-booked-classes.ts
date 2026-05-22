@@ -69,6 +69,11 @@ export function printBookedClasses({
             padding: 40px;
             line-height: 1.6;
           }
+          @media print {
+            @page {
+              margin: 0;
+            }
+          }
           .header {
             margin-bottom: 32px;
             text-align: center;

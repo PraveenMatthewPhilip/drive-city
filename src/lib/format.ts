@@ -1,7 +1,7 @@
 export function formatDate(dateString: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
+  return new Intl.DateTimeFormat("de-DE", {
     day: "numeric",
+    month: "short",
     year: "numeric",
   }).format(new Date(dateString))
 }
