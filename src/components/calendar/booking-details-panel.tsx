@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import { ClassStatusBadge, PaidBadge } from "@/components/class-status-badge"
 import { ColoredIconBadge } from "@/components/calendar/booking-type-icons"
 import {
@@ -5,6 +7,7 @@ import {
   formatLessonClassType,
   formatTimeRange,
 } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import { gearbox } from "@lucide/lab"
@@ -32,6 +35,7 @@ export function BookingDetailsPanel({
   instructor,
   onSelectStudent,
 }: BookingDetailsPanelProps) {
+  const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
   const studentName = student
     ? `${student.firstName} ${student.lastName}`
     : "Unknown student"
@@ -39,6 +43,7 @@ export function BookingDetailsPanel({
     ? `${instructor.firstName} ${instructor.lastName}`
     : "Unknown instructor"
   const notes = booking.notes.trim()
+  const examNotes = booking.examNotes?.trim()
 
   const classTypeIcons: Record<string, any> = {
     nachfahrt: MoonIcon,
@@ -113,18 +118,43 @@ export function BookingDetailsPanel({
       </div>
 
       {/* Notes */}
-      {notes ? (
-        <>
-          <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-            Notes
+      {(notes || examNotes) && (
+        <div className="rounded-lg border border-border bg-muted/25">
+          <div className="flex items-center gap-1 border-b border-border p-0.5">
+            <button
+              type="button"
+              onClick={() => setNotesTab("admin")}
+              className={cn(
+                "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                notesTab === "admin"
+                  ? "bg-background text-foreground"
+                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+              )}
+            >
+              Admin notes
+            </button>
+            {examNotes && (
+              <button
+                type="button"
+                onClick={() => setNotesTab("exam")}
+                className={cn(
+                  "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                  notesTab === "exam"
+                    ? "bg-background text-foreground"
+                    : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+                )}
+              >
+                Exam notes
+              </button>
+            )}
           </div>
-          <div className="rounded-lg border border-border bg-muted/25 p-4">
+          <div className="p-4">
             <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
-              {notes}
+              {notesTab === "admin" ? notes : examNotes}
             </p>
           </div>
-        </>
-      ) : null}
+        </div>
+      )}
     </div>
   )
 }

@@ -83,6 +83,7 @@ type BookingForm = {
   classType: LessonClassType
   examLocationId?: string
   notes: string
+  examNotes: string
   status: ClassStatus
   paid: boolean
   color: string
@@ -103,6 +104,7 @@ function createEmptyForm(
     vehicleType: "automatic",
     classType: "fahruebungsstunde",
     notes: "",
+    examNotes: "",
     status: "scheduled",
     paid: false,
     color: defaultColor,
@@ -120,6 +122,7 @@ function formFromBooking(booking: BookedClass): BookingForm {
     vehicleType: booking.vehicleType,
     classType: booking.classType,
     notes: booking.notes,
+    examNotes: "",
     status: booking.status,
     paid: booking.paid,
     color: booking.color,
@@ -362,6 +365,7 @@ export function BookingDialog({
       classType: form.classType,
       examLocationId: form.examLocationId,
       notes: form.notes.trim(),
+      examNotes: form.examNotes.trim(),
       color: form.color,
     }
 
@@ -858,11 +862,11 @@ export function BookingDialog({
                 </div>
                 <Textarea
                   id="class-notes"
-                  value={form.notes}
+                  value={notesTab === "admin" ? form.notes : form.examNotes}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
-                      notes: event.target.value,
+                      ...(notesTab === "admin" ? { notes: event.target.value } : { examNotes: event.target.value }),
                     }))
                   }
                   placeholder={notesTab === "admin" ? "Admin notes" : "Exam notes"}

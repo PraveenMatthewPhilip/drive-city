@@ -9,6 +9,7 @@ export type DuplicateBookingForm = {
   vehicleType: BookedClass["vehicleType"]
   classType: BookedClass["classType"]
   notes: string
+  examNotes: string
   status: ClassStatus
   color: string
   colorSource: "preset" | "custom"
@@ -26,6 +27,7 @@ export function createDuplicateBookingForm(
     vehicleType: booking.vehicleType,
     classType: booking.classType,
     notes: booking.notes,
+    examNotes: "",
     status: "scheduled",
     color: booking.color,
     colorSource: "preset",

@@ -24,6 +24,7 @@ export type BookedClass = {
   classType: LessonClassType
   examLocationId?: string
   notes: string
+  examNotes?: string
   color: string
 }
 
