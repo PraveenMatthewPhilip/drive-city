@@ -508,7 +508,7 @@ export function BookingDialog({
               <DialogDescription className="h-4" />
             </DialogHeader>
 
-            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-2">
+            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-4">
               <StudentAutocomplete
                 students={students}
                 value={form.studentId}

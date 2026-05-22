@@ -418,7 +418,7 @@ export function CalendarView({
               {canManageVacations ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm"><MoreVerticalIcon /></Button>} />
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" className="w-full sm:w-auto">
                     <DropdownMenuItem onClick={() => openCreateVacationDialog(createDefaultVacationDraft(focusedDate))}>
                       <TreePalmIcon />
                       Add vacation

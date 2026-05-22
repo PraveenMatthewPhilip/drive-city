@@ -204,8 +204,8 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
           <DialogHeader>
             <DialogTitle>Add Exam Location</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>
               <Input
                 id="name"
@@ -214,7 +214,7 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
                 placeholder="Enter location name"
               />
             </div>
-            <div className="space-y-2">
+            <div className="grid gap-2">
               <Label htmlFor="address">Address</Label>
               <Input
                 id="address"
@@ -238,8 +238,8 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
           <DialogHeader>
             <DialogTitle>Edit Exam Location</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
               <Label htmlFor="edit-name">Name</Label>
               <Input
                 id="edit-name"
@@ -248,7 +248,7 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
                 placeholder="Enter location name"
               />
             </div>
-            <div className="space-y-2">
+            <div className="grid gap-2">
               <Label htmlFor="edit-address">Address</Label>
               <Input
                 id="edit-address"

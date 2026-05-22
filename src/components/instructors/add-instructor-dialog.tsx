@@ -123,7 +123,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-2">
+          <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="instructor-first-name">First name</Label>
               <Input
