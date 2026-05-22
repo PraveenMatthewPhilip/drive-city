@@ -22,14 +22,14 @@ export function CalendarViewModeTabs({
   onChange,
 }: CalendarViewModeTabsProps) {
   return (
-    <div className="flex items-center gap-1 rounded-2xl border border-border p-1">
+    <div className="flex items-center gap-1 rounded-2xl border border-border p-0.5">
       {viewTabs.map((tab) => (
         <button
           key={tab.id}
           type="button"
           onClick={() => onChange(tab.id)}
           className={cn(
-            "rounded-xl px-3 py-1.5 text-sm font-medium transition-colors",
+            "h-7 rounded-xl px-3 text-sm font-medium transition-colors",
             value === tab.id
               ? "bg-muted text-foreground"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"

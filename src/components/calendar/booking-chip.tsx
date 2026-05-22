@@ -44,6 +44,7 @@ export function BookingChip({
   onDuplicate,
 }: BookingChipProps) {
   const [isHovered, setIsHovered] = useState(false)
+  const isHoveredRef = useRef(isHovered)
   const touchStartX = useRef<number>(0)
   const touchStartY = useRef<number>(0)
   const chipRef = useRef<HTMLDivElement>(null)
@@ -58,12 +59,29 @@ export function BookingChip({
       : {}),
   }
 
-  const handleTouchStart = (e: React.TouchEvent) => {
+  const handleTouchStart = (e: TouchEvent) => {
+    e.stopPropagation()
     touchStartX.current = e.touches[0].clientX
     touchStartY.current = e.touches[0].clientY
   }
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
+  const handleTouchMove = (e: TouchEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
+    const deltaX = e.touches[0].clientX - touchStartX.current
+    const deltaY = e.touches[0].clientY - touchStartY.current
+
+    // Track horizontal vs vertical movement for swipe detection
+    const isHorizontal = Math.abs(deltaX) > Math.abs(deltaY)
+    const isSignificantMove = Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5
+
+    if (isHorizontal && isSignificantMove) {
+      // Horizontal swipe detected - will be handled in touchend
+    }
+  }
+
+  const handleTouchEnd = (e: TouchEvent) => {
+    e.stopPropagation()
     const touchEndX = e.changedTouches[0].clientX
     const touchEndY = e.changedTouches[0].clientY
     const deltaX = touchEndX - touchStartX.current
@@ -72,13 +90,32 @@ export function BookingChip({
     // Detect horizontal swipe (more horizontal than vertical movement)
     if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 30) {
       // Swipe right to expand, swipe left to collapse
-      if (deltaX > 0 && !isHovered) {
+      if (deltaX > 0 && !isHoveredRef.current) {
         setIsHovered(true)
-      } else if (deltaX < 0 && isHovered) {
+      } else if (deltaX < 0 && isHoveredRef.current) {
         setIsHovered(false)
       }
     }
   }
+
+  useEffect(() => {
+    isHoveredRef.current = isHovered
+  }, [isHovered])
+
+  useEffect(() => {
+    const chip = chipRef.current
+    if (!chip) return
+
+    chip.addEventListener('touchstart', handleTouchStart, { passive: false, capture: true })
+    chip.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true })
+    chip.addEventListener('touchend', handleTouchEnd, { passive: false, capture: true })
+
+    return () => {
+      chip.removeEventListener('touchstart', handleTouchStart, true)
+      chip.removeEventListener('touchmove', handleTouchMove, true)
+      chip.removeEventListener('touchend', handleTouchEnd, true)
+    }
+  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event: globalThis.MouseEvent) => {
@@ -135,8 +172,6 @@ export function BookingChip({
       className="relative booking-chip"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
     >
       <div className={chipSurfaceClassName} style={chipStyle}>
         <button

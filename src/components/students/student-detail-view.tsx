@@ -10,6 +10,7 @@ import { DetailPageHeader } from "@/components/detail-page-header"
 import { EditStudentDialog } from "@/components/students/edit-student-dialog"
 import { RowActionsMenu } from "@/components/row-actions-menu"
 import { StatusBadge } from "@/components/status-badge"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Table,
@@ -28,9 +29,10 @@ import {
   formatVehicleType,
 } from "@/lib/format"
 import { printBookedClasses } from "@/lib/print-booked-classes"
+import { cn } from "@/lib/utils"
 import type { BookedClass, ClassStatusFilter, LessonClassType } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
-import { PrinterIcon } from "lucide-react"
+import { EuroIcon, PrinterIcon } from "lucide-react"
 
 function calculateClassHours(startTime: string, endTime: string): number {
   const [startHours, startMinutes] = startTime.split(':').map(Number)
@@ -44,6 +46,7 @@ type StudentDetailViewProps = {
   student: Student
   bookedClasses: BookedClass[]
   instructors: Instructor[]
+  examLocations?: { id: string; name: string; address: string }[]
   onBack: () => void
   onUpdateStudent: (student: Student) => void
 }
@@ -74,6 +77,7 @@ export function StudentDetailView({
   student,
   bookedClasses,
   instructors,
+  examLocations = [],
   onBack,
   onUpdateStudent,
 }: StudentDetailViewProps) {
@@ -130,6 +134,7 @@ export function StudentDetailView({
       studentName: `${student.firstName} ${student.lastName}`,
       classes: filteredClasses,
       getInstructorName: (instructorId) => instructorName(instructorId),
+      examLocations,
     })
   }
 
@@ -241,13 +246,14 @@ export function StudentDetailView({
                 <TableHead>Class type</TableHead>
                 <TableHead>Vehicle</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-center">Payment</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredClasses.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="h-24 text-center text-muted-foreground"
                   >
                     {bookedClasses.length === 0
@@ -276,6 +282,19 @@ export function StudentDetailView({
                     </TableCell>
                     <TableCell>
                       <ClassStatusBadge status={bookedClass.status} />
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge
+                        variant="secondary"
+                        className={cn(
+                          "aspect-square p-1.5 rounded-full",
+                          bookedClass.paid
+                            ? "bg-emerald-600 text-white hover:bg-emerald-600/90 hover:text-white shadow-none"
+                            : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        <EuroIcon className="size-3 shrink-0" />
+                      </Badge>
                     </TableCell>
                   </TableRow>
                 ))

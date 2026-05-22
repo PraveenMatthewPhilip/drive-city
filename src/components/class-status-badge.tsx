@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge"
 import { formatClassStatus } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { ClassStatus } from "@/types/classes"
-import { CheckIcon, EuroIcon, type LucideIcon } from "lucide-react"
+import { CheckIcon, EuroIcon, XIcon, type LucideIcon } from "lucide-react"
 
 const ACTION_ICON_STROKE = 2.25
 
@@ -41,15 +41,26 @@ export const classActionStyles = {
 const statusStyles: Record<ClassStatus, string> = {
   scheduled: "bg-muted text-muted-foreground hover:bg-muted/80",
   completed: classActionStyles.completed,
-  cancelled:
-    "border-border bg-input/30 text-foreground hover:bg-muted hover:text-muted-foreground",
+  cancelled: "border-transparent bg-red-600 text-white shadow-sm hover:bg-red-600/90 hover:text-white",
 }
 
 type ClassStatusBadgeProps = {
   status: ClassStatus
+  iconOnly?: boolean
 }
 
-export function ClassStatusBadge({ status }: ClassStatusBadgeProps) {
+export function ClassStatusBadge({ status, iconOnly = false }: ClassStatusBadgeProps) {
+  if (iconOnly && status === "completed") {
+    return (
+      <Badge
+        variant="secondary"
+        className={cn(classActionStyles.completed, "shadow-none aspect-square p-1.5 rounded-full")}
+      >
+        <BadgeIcon icon={CheckIcon} />
+      </Badge>
+    )
+  }
+
   return (
     <Badge
       variant={status === "cancelled" ? "outline" : "secondary"}
@@ -57,6 +68,8 @@ export function ClassStatusBadge({ status }: ClassStatusBadgeProps) {
     >
       {status === "completed" ? (
         <BadgeIcon icon={CheckIcon} />
+      ) : status === "cancelled" ? (
+        <BadgeIcon icon={XIcon} />
       ) : status === "scheduled" ? (
         <div className="h-1.5 w-1.5 rounded-full bg-foreground/50" />
       ) : null}
@@ -67,9 +80,8 @@ export function ClassStatusBadge({ status }: ClassStatusBadgeProps) {
 
 export function PaidBadge() {
   return (
-    <Badge variant="secondary" className={cn(classActionStyles.paid, "gap-1.5 shadow-none pl-1.5 pr-2 py-0.5")}>
+    <Badge variant="secondary" className={cn(classActionStyles.paid, "shadow-none aspect-square p-1.5 rounded-full")}>
       <BadgeIcon icon={EuroIcon} />
-      Paid
     </Badge>
   )
 }

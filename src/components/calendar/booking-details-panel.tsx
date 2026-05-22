@@ -71,8 +71,10 @@ export function BookingDetailsPanel({
         ) : (
           <h3 className="text-lg font-semibold">{studentName}</h3>
         )}
-        {booking.paid ? <PaidBadge /> : null}
-        <ClassStatusBadge status={booking.status} />
+        <div className="flex items-center gap-1">
+          {booking.paid ? <PaidBadge /> : null}
+          <ClassStatusBadge status={booking.status} iconOnly />
+        </div>
       </div>
 
       {/* Date and Time */}
@@ -118,7 +120,10 @@ export function BookingDetailsPanel({
         <MapPinIcon className="size-4 text-foreground/70" />
         <span className="text-sm text-foreground/80">
           {booking.classType === "pruefung" && booking.examLocationId
-            ? examLocations.find((loc) => loc.id === booking.examLocationId)?.name ?? "Fahrschule DriveCity"
+            ? (() => {
+                const loc = examLocations.find((loc) => loc.id === booking.examLocationId)
+                return loc ? `${loc.name}, ${loc.address}` : "Fahrschule DriveCity"
+              })()
             : "Fahrschule DriveCity"}
         </span>
       </div>

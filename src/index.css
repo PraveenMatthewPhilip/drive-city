@@ -192,5 +192,6 @@
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
 }

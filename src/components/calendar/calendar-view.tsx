@@ -16,6 +16,12 @@ import { VacationDialog, type VacationDraft } from "@/components/calendar/vacati
 import { WeekCalendar } from "@/components/calendar/week-calendar"
 import { Button } from "@/components/ui/button"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
   defaultCalendarFilters,
   filterBookedClasses,
   resolveBookings,
@@ -41,7 +47,7 @@ import {
 import type { BookedClass, InstructorVacation } from "@/types/classes"
 import type { CalendarViewMode } from "@/types/calendar"
 import type { Instructor, Student } from "@/types/people"
-import { ChevronLeftIcon, ChevronRightIcon, FilterIcon, PlusIcon, TreePalmIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, FilterIcon, MoreVerticalIcon, PlusIcon, TreePalmIcon } from "lucide-react"
 
 type CalendarViewProps = {
   bookedClasses: BookedClass[]
@@ -365,59 +371,62 @@ export function CalendarView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {canAddClass ? (
-              <Button
-                onClick={() =>
-                  openCreateDialog(createDefaultDraft(focusedDate))
-                }
-              >
-                <PlusIcon />
-                New class
-              </Button>
-            ) : null}
-            {canManageVacations ? (
-              <Button
-                variant="outline"
-                onClick={() =>
-                  openCreateVacationDialog(createDefaultVacationDraft(focusedDate))
-                }
-              >
-                <TreePalmIcon />
-                Add vacation
-              </Button>
-            ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CalendarViewModeTabs value={viewMode} onChange={setViewMode} />
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  onClick={goPrevious}
+                  aria-label={previousLabel}
+                >
+                  <ChevronLeftIcon />
+                </Button>
+                <Button variant="outline" size="sm" onClick={goToToday}>
+                  Today
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  onClick={goNext}
+                  aria-label={nextLabel}
+                >
+                  <ChevronRightIcon />
+                </Button>
+              </div>
               <Button
                 variant="outline"
                 size="icon-sm"
-                onClick={goPrevious}
-                aria-label={previousLabel}
+                onClick={() => setShowFilters(!showFilters)}
+                aria-label="Toggle filters"
+                className={showFilters ? "bg-muted" : ""}
               >
-                <ChevronLeftIcon />
+                <FilterIcon />
               </Button>
-              <Button variant="outline" size="sm" onClick={goToToday}>
-                Today
-              </Button>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                onClick={goNext}
-                aria-label={nextLabel}
-              >
-                <ChevronRightIcon />
-              </Button>
+              {canAddClass ? (
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    openCreateDialog(createDefaultDraft(focusedDate))
+                  }
+                >
+                  <PlusIcon />
+                  New class
+                </Button>
+              ) : null}
+              {canManageVacations ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm"><MoreVerticalIcon /></Button>} />
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => openCreateVacationDialog(createDefaultVacationDraft(focusedDate))}>
+                      <TreePalmIcon />
+                      Add vacation
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
             </div>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => setShowFilters(!showFilters)}
-              aria-label="Toggle filters"
-              className={showFilters ? "bg-muted" : ""}
-            >
-              <FilterIcon />
-            </Button>
           </div>
         </div>
 

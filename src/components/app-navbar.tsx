@@ -35,7 +35,7 @@ export function AppNavbar({
   return (
     <header className="border-b border-border bg-background">
       <div className={cn(
-        "mx-auto h-14 max-w-7xl items-center px-6",
+        "mx-auto h-14 max-w-7xl items-center px-4",
         hideNavItems ? "grid grid-cols-[1fr_auto] items-center" : "grid grid-cols-[1fr_auto_1fr]"
       )}>
         <DriveCityLogo

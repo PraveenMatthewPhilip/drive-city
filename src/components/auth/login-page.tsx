@@ -39,8 +39,8 @@ export function LoginPage({ instructors, admins, onLogin }: LoginPageProps) {
       </div>
 
       <div className="flex w-full max-w-sm flex-col items-center">
-        <div className="flex w-full flex-col items-center gap-8 rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <DriveCityLogo imageClassName="h-auto max-h-40 w-auto max-w-[280px]" />
+        <div className="flex w-full flex-col items-center gap-2 rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <DriveCityLogo imageClassName="h-auto max-h-16 w-auto max-w-[200px]" />
           <LoginForm
             className="w-full max-w-[344px]"
             onSubmit={handleSubmit}

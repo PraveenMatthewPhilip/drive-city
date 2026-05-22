@@ -291,6 +291,7 @@ export function BookingCard({
   view = 'day',
 }: BookingCardProps) {
   const [isHovered, setIsHovered] = useState(false)
+  const isHoveredRef = useRef(isHovered)
   const touchStartX = useRef<number>(0)
   const touchStartY = useRef<number>(0)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -301,12 +302,29 @@ export function BookingCard({
     style.columns
   )
 
-  const handleTouchStart = (e: React.TouchEvent) => {
+  const handleTouchStart = (e: TouchEvent) => {
+    e.stopPropagation()
     touchStartX.current = e.touches[0].clientX
     touchStartY.current = e.touches[0].clientY
   }
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
+  const handleTouchMove = (e: TouchEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
+    const deltaX = e.touches[0].clientX - touchStartX.current
+    const deltaY = e.touches[0].clientY - touchStartY.current
+
+    // Track horizontal vs vertical movement for swipe detection
+    const isHorizontal = Math.abs(deltaX) > Math.abs(deltaY)
+    const isSignificantMove = Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5
+
+    if (isHorizontal && isSignificantMove) {
+      // Horizontal swipe detected - will be handled in touchend
+    }
+  }
+
+  const handleTouchEnd = (e: TouchEvent) => {
+    e.stopPropagation()
     const touchEndX = e.changedTouches[0].clientX
     const touchEndY = e.changedTouches[0].clientY
     const deltaX = touchEndX - touchStartX.current
@@ -315,13 +333,32 @@ export function BookingCard({
     // Detect horizontal swipe (more horizontal than vertical movement)
     if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 30) {
       // Swipe right to expand, swipe left to collapse
-      if (deltaX > 0 && !isHovered) {
+      if (deltaX > 0 && !isHoveredRef.current) {
         setIsHovered(true)
-      } else if (deltaX < 0 && isHovered) {
+      } else if (deltaX < 0 && isHoveredRef.current) {
         setIsHovered(false)
       }
     }
   }
+
+  useEffect(() => {
+    isHoveredRef.current = isHovered
+  }, [isHovered])
+
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+
+    card.addEventListener('touchstart', handleTouchStart, { passive: false, capture: true })
+    card.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true })
+    card.addEventListener('touchend', handleTouchEnd, { passive: false, capture: true })
+
+    return () => {
+      card.removeEventListener('touchstart', handleTouchStart, true)
+      card.removeEventListener('touchmove', handleTouchMove, true)
+      card.removeEventListener('touchend', handleTouchEnd, true)
+    }
+  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event: globalThis.MouseEvent) => {
@@ -416,8 +453,6 @@ export function BookingCard({
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
     >
       <article
         aria-hidden={isHovered}

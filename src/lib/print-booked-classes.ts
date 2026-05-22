@@ -5,24 +5,34 @@ type PrintBookedClassesOptions = {
   studentName: string
   classes: BookedClass[]
   getInstructorName: (instructorId: string) => string
+  examLocations?: { id: string; name: string; address: string }[]
 }
 
 export function printBookedClasses({
   studentName,
   classes,
   getInstructorName,
+  examLocations = [],
 }: PrintBookedClassesOptions) {
   const rows = classes
     .map(
-      (bookedClass) => `
+      (bookedClass) => {
+        const location = bookedClass.classType === "pruefung" && bookedClass.examLocationId
+          ? (() => {
+              const loc = examLocations.find((loc) => loc.id === bookedClass.examLocationId)
+              return loc ? `${loc.name}, ${loc.address}` : "Fahrschule DriveCity"
+            })()
+          : "Fahrschule DriveCity"
+        return `
         <tr>
           <td>${formatDate(bookedClass.date)}</td>
           <td>${formatTimeRange(bookedClass.startTime, bookedClass.endTime)}</td>
           <td>${getInstructorName(bookedClass.instructorId)}</td>
           <td>${formatLessonClassType(bookedClass.classType)}</td>
-          <td>Hauptstandort</td>
+          <td>${location}</td>
         </tr>
       `
+      }
     )
     .join("")
 
@@ -72,10 +82,10 @@ export function printBookedClasses({
             align-items: center;
             justify-content: center;
             gap: 8px;
-            font-size: 14px;
+            font-size: 18px;
             font-weight: bold;
             color: #374151;
-            margin-top: 16px;
+            margin-top: -8px;
           }
           .greeting {
             font-family: 'Outfit', sans-serif;
@@ -87,16 +97,16 @@ export function printBookedClasses({
             line-height: 1.33;
           }
           .disclaimer {
-            width: 80%;
+            width: 90%;
             margin: 20px auto;
             padding: 16px 20px;
             font-size: 13px;
-            text-align: center;
+            text-align: left;
           }
           .table-title {
             font-family: 'Outfit', sans-serif;
             font-size: 18px;
-            font-weight: 500;
+            font-weight: bold;
             text-align: center;
             margin: 32px 0 16px;
             line-height: 1.75;

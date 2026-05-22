@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { cn } from "@/lib/utils"
 import {
   CALENDAR_END_HOUR,
   CALENDAR_START_HOUR,
@@ -202,7 +203,7 @@ export function VacationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className={cn("sm:max-w-lg", open && "px-8")}>
         {isViewMode && vacation ? (
           <>
             <DialogHeader>
@@ -245,7 +246,7 @@ export function VacationDialog({
               <DialogDescription />
             </DialogHeader>
 
-            <div className="grid max-h-[70vh] gap-4 overflow-y-auto py-2">
+            <div className="grid max-h-[70vh] gap-4 overflow-y-auto py-4">
               <div className="grid gap-2">
                 <Label>Instructor</Label>
                 {lockedInstructorId ? (
