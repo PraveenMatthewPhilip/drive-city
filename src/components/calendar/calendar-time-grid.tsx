@@ -5,6 +5,7 @@ import { VacationBar } from "@/components/calendar/vacation-bar"
 import {
   CALENDAR_END_HOUR,
   CALENDAR_START_HOUR,
+  CALENDAR_TIME_INTERVAL,
   formatHourLabel,
   formatHourValue,
   getCalendarGridHeight,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/calendar"
 import type { ResolvedBooking } from "@/lib/calendar-bookings"
 import { getClassesForDate } from "@/lib/calendar-bookings"
+import { useMediaQuery } from "@/lib/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 const timeCellClassName =
@@ -45,12 +47,14 @@ export function CalendarTimeGrid({
   selectableMode = false,
   onSelectSlot,
 }: CalendarTimeGridProps) {
+  const isMobile = useMediaQuery("(max-width: 768px)")
   const [isDragging, setIsDragging] = useState(false)
-  const [selectionStart, setSelectionStart] = useState<{ dateKey: string; hour: number } | null>(null)
-  const [selectionEnd, setSelectionEnd] = useState<{ dateKey: string; hour: number } | null>(null)
+  const [selectionStart, setSelectionStart] = useState<{ dateKey: string; timeSlot: { hour: number; minute: number } } | null>(null)
+  const [selectionEnd, setSelectionEnd] = useState<{ dateKey: string; timeSlot: { hour: number; minute: number } } | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
-  const hours = getCalendarHours()
-  const gridHeight = getCalendarGridHeight()
+  const intervalMinutes = isMobile ? 60 : CALENDAR_TIME_INTERVAL
+  const hours = getCalendarHours(intervalMinutes)
+  const gridHeight = getCalendarGridHeight(intervalMinutes)
   const gridTemplateColumns = getTimeGridTemplateColumns(dateKeys.length)
 
   const currentTimeIndicator = useMemo(() => {
@@ -77,28 +81,28 @@ export function CalendarTimeGrid({
     }
   }, [dateKeys])
 
-  const handleSlotMouseDown = (dateKey: string, hour: number) => {
+  const handleSlotMouseDown = (dateKey: string, timeSlot: { hour: number; minute: number }) => {
     if (!selectableMode) return
     setIsDragging(true)
-    setSelectionStart({ dateKey, hour })
-    setSelectionEnd({ dateKey, hour })
+    setSelectionStart({ dateKey, timeSlot })
+    setSelectionEnd({ dateKey, timeSlot })
   }
 
-  const handleSlotMouseEnter = (dateKey: string, hour: number) => {
+  const handleSlotMouseEnter = (dateKey: string, timeSlot: { hour: number; minute: number }) => {
     if (!selectableMode || !isDragging) return
-    setSelectionEnd({ dateKey, hour })
+    setSelectionEnd({ dateKey, timeSlot })
   }
 
   const handleMouseUp = () => {
     if (!selectableMode || !isDragging || !selectionStart || !selectionEnd) return
 
-    const startHour = Math.min(selectionStart.hour, selectionEnd.hour)
-    const endHour = Math.max(selectionStart.hour, selectionEnd.hour)
+    const startMinutes = selectionStart.timeSlot.hour * 60 + selectionStart.timeSlot.minute
+    const endMinutes = selectionEnd.timeSlot.hour * 60 + selectionEnd.timeSlot.minute
     const selectedDateKey = selectionStart.dateKey
 
-    if (onSelectSlot && startHour !== endHour) {
-      const startTime = formatHourValue(startHour)
-      const endTime = formatHourValue(endHour + 1)
+    if (onSelectSlot && startMinutes !== endMinutes) {
+      const startTime = formatHourValue(selectionStart.timeSlot)
+      const endTime = formatHourValue(selectionEnd.timeSlot)
       onSelectSlot(selectedDateKey, startTime, endTime)
     }
 
@@ -110,13 +114,15 @@ export function CalendarTimeGrid({
   const getSelectedSlots = () => {
     if (!selectionStart || !selectionEnd || !isDragging) return new Set<string>()
 
-    const startHour = Math.min(selectionStart.hour, selectionEnd.hour)
-    const endHour = Math.max(selectionStart.hour, selectionEnd.hour)
+    const startMinutes = selectionStart.timeSlot.hour * 60 + selectionStart.timeSlot.minute
+    const endMinutes = selectionEnd.timeSlot.hour * 60 + selectionEnd.timeSlot.minute
     const selectedDateKey = selectionStart.dateKey
 
     const selected = new Set<string>()
-    for (let hour = startHour; hour <= endHour; hour++) {
-      selected.add(`${selectedDateKey}-${hour}`)
+    for (let minutes = startMinutes; minutes <= endMinutes; minutes += intervalMinutes) {
+      const hour = Math.floor(minutes / 60)
+      const minute = minutes % 60
+      selected.add(`${selectedDateKey}-${hour}-${minute}`)
     }
     return selected
   }
@@ -137,20 +143,20 @@ export function CalendarTimeGrid({
           className="grid"
           style={{ gridTemplateColumns }}
         >
-          {hours.map((hour) => (
-            <Fragment key={hour}>
-              <div className={timeCellClassName}>{formatHourLabel(hour)}</div>
+          {hours.map((timeSlot) => (
+            <Fragment key={`${timeSlot.hour}-${timeSlot.minute}`}>
+              <div className={timeCellClassName}>{formatHourLabel(timeSlot)}</div>
               {dateKeys.map((dateKey, dayIndex) => {
-                const slotKey = `${dateKey}-${hour}`
+                const slotKey = `${dateKey}-${timeSlot.hour}-${timeSlot.minute}`
                 const isSelected = selectedSlots.has(slotKey)
 
                 return (
                   <button
                     key={slotKey}
                     type="button"
-                    onClick={() => onSlotClick?.(dateKey, formatHourValue(hour))}
-                    onMouseDown={() => handleSlotMouseDown(dateKey, hour)}
-                    onMouseEnter={() => handleSlotMouseEnter(dateKey, hour)}
+                    onClick={() => onSlotClick?.(dateKey, formatHourValue(timeSlot))}
+                    onMouseDown={() => handleSlotMouseDown(dateKey, timeSlot)}
+                    onMouseEnter={() => handleSlotMouseEnter(dateKey, timeSlot)}
                     className={cn(
                       slotCellClassName,
                       dayIndex === dateKeys.length - 1 && "border-r-0",
@@ -160,8 +166,8 @@ export function CalendarTimeGrid({
                     )}
                     aria-label={
                       onSlotClick
-                        ? `Create class on ${dateKey} at ${formatHourLabel(hour)}`
-                        : `${dateKey} at ${formatHourLabel(hour)}`
+                        ? `Create class on ${dateKey} at ${formatHourValue(timeSlot)}`
+                        : `${dateKey} at ${formatHourValue(timeSlot)}`
                     }
                   />
                 )

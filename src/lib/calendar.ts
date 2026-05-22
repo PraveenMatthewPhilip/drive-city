@@ -112,21 +112,26 @@ export function instructorBorderColor(color: string) {
 export const CALENDAR_START_HOUR = 6
 export const CALENDAR_END_HOUR = 20
 export const CALENDAR_HOUR_HEIGHT = 64
+export const CALENDAR_TIME_INTERVAL = 15 // minutes
 export const CALENDAR_TIME_COLUMN_WIDTH = 64
 export const CALENDAR_BOOKING_INSET = 4
 export const CALENDAR_BOOKING_GAP = 2
 export const CALENDAR_CARD_NAME_TEXT_CLASS = "text-[11px]"
 export const CALENDAR_CARD_META_TEXT_CLASS = "text-[10px]"
 
-export function getCalendarHours() {
-  return Array.from(
-    { length: CALENDAR_END_HOUR - CALENDAR_START_HOUR },
-    (_, index) => CALENDAR_START_HOUR + index
-  )
+export function getCalendarHours(intervalMinutes: number = CALENDAR_TIME_INTERVAL) {
+  const totalMinutes = (CALENDAR_END_HOUR - CALENDAR_START_HOUR) * 60
+  const intervalCount = totalMinutes / intervalMinutes
+  return Array.from({ length: intervalCount }, (_, index) => {
+    const minutes = index * intervalMinutes
+    const hour = CALENDAR_START_HOUR + Math.floor(minutes / 60)
+    const minute = minutes % 60
+    return { hour, minute }
+  })
 }
 
-export function getCalendarGridHeight() {
-  return getCalendarHours().length * CALENDAR_HOUR_HEIGHT
+export function getCalendarGridHeight(intervalMinutes: number = CALENDAR_TIME_INTERVAL) {
+  return getCalendarHours(intervalMinutes).length * CALENDAR_HOUR_HEIGHT
 }
 
 export function getTimeGridTemplateColumns(dayCount: number) {
@@ -159,15 +164,18 @@ export function getBookingPosition(startTime: string, endTime: string) {
   }
 }
 
-export function formatHourLabel(hour: number) {
+export function formatHourLabel(timeSlot: { hour: number; minute: number }) {
+  const { hour, minute } = timeSlot
   return new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
+    minute: "numeric",
     hour12: true,
-  }).format(new Date(2000, 0, 1, hour))
+  }).format(new Date(2000, 0, 1, hour, minute))
 }
 
-export function formatHourValue(hour: number) {
-  return `${String(hour).padStart(2, "0")}:00`
+export function formatHourValue(timeSlot: { hour: number; minute: number }) {
+  const { hour, minute } = timeSlot
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`
 }
 
 export function addMinutesToTime(time: string, minutes: number) {

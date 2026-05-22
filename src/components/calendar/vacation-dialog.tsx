@@ -62,8 +62,8 @@ type VacationForm = {
   notes: string
 }
 
-const defaultAllDayStart = formatHourValue(CALENDAR_START_HOUR)
-const defaultAllDayEnd = formatHourValue(CALENDAR_END_HOUR)
+const defaultAllDayStart = formatHourValue({ hour: CALENDAR_START_HOUR, minute: 0 })
+const defaultAllDayEnd = formatHourValue({ hour: CALENDAR_END_HOUR, minute: 0 })
 
 function createEmptyForm(
   initialDraft: VacationDraft,
