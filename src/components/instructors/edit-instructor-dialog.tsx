@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { formatStatus } from "@/lib/format"
 import {
   isPopularInstructorColor,
   type InstructorColorSource,
@@ -179,7 +180,7 @@ export function EditInstructorDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>{formatStatus(form.status)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
