@@ -89,9 +89,19 @@ export function BookingChip({
       }
     }
 
+    const handleContextMenu = (event: globalThis.MouseEvent) => {
+      if (chipRef.current && !chipRef.current.contains(event.target as Node) && isHovered) {
+        event.stopPropagation()
+        event.preventDefault()
+        setIsHovered(false)
+      }
+    }
+
     document.addEventListener('click', handleClickOutside, true)
+    document.addEventListener('contextmenu', handleContextMenu, true)
     return () => {
       document.removeEventListener('click', handleClickOutside, true)
+      document.removeEventListener('contextmenu', handleContextMenu, true)
     }
   }, [isHovered])
 
@@ -100,6 +110,11 @@ export function BookingChip({
     setIsHovered(false)
     ;(event.currentTarget as HTMLElement).blur()
     onClick?.()
+  }
+
+  const handleContextMenu = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
   }
 
   const chipSurfaceClassName = cn(
@@ -122,13 +137,14 @@ export function BookingChip({
   const chip = (
     <div
       ref={chipRef}
-      className="relative"
+      className="relative booking-chip"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onContextMenu={handleContextMenu}
     >
-      <div className={chipSurfaceClassName} style={chipStyle}>
+      <div className={chipSurfaceClassName} style={chipStyle} onContextMenu={handleContextMenu}>
         <button
           type="button"
           onClick={handleBookingClick}
@@ -169,6 +185,7 @@ export function BookingChip({
         className={expandedSurfaceClassName}
         style={chipStyle}
         onClick={handleBookingClick}
+        onContextMenu={handleContextMenu}
       >
         <div className="min-w-0 flex flex-col items-start gap-0.5">
           {/* First line: Time */}

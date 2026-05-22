@@ -33,9 +33,9 @@ function BadgeIcon({ icon: Icon, className }: ActionIconProps) {
 
 export const classActionStyles = {
   completed:
-    "border-transparent bg-blue-600/10 text-blue-500 hover:bg-blue-600/10 dark:bg-blue-600/20",
-  paid: "border-transparent bg-emerald-600/10 text-emerald-500 hover:bg-emerald-600/10 dark:bg-emerald-600/20",
-  edit: "border-transparent bg-blue-600/10 text-blue-500 hover:bg-blue-600/10 dark:bg-blue-600/20",
+    "border-transparent bg-blue-600 text-white shadow-sm hover:bg-blue-600/90 hover:text-white",
+  paid: "border-transparent bg-emerald-600 text-white shadow-sm hover:bg-emerald-600/90 hover:text-white",
+  edit: "border-border bg-background hover:bg-accent hover:text-accent-foreground",
 } as const
 
 const statusStyles: Record<ClassStatus, string> = {

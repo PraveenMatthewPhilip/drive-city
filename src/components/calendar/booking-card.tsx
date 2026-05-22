@@ -332,9 +332,19 @@ export function BookingCard({
       }
     }
 
+    const handleContextMenu = (event: globalThis.MouseEvent) => {
+      if (cardRef.current && !cardRef.current.contains(event.target as Node) && isHovered) {
+        event.stopPropagation()
+        event.preventDefault()
+        setIsHovered(false)
+      }
+    }
+
     document.addEventListener('click', handleClickOutside, true)
+    document.addEventListener('contextmenu', handleContextMenu, true)
     return () => {
       document.removeEventListener('click', handleClickOutside, true)
+      document.removeEventListener('contextmenu', handleContextMenu, true)
     }
   }, [isHovered])
   // Calculate booking duration in minutes from HH:MM format
@@ -360,6 +370,11 @@ export function BookingCard({
     event.stopPropagation()
     setIsHovered(false)
     onClick?.()
+  }
+
+  const handleContextMenu = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
   }
 
   const articleClassName = (expanded: boolean) =>
@@ -395,7 +410,7 @@ export function BookingCard({
     <div
       ref={cardRef}
       className={cn(
-        "pointer-events-auto absolute",
+        "pointer-events-auto absolute booking-card",
         isHovered ? "z-50 overflow-visible" : "z-10"
       )}
       style={{
@@ -408,12 +423,14 @@ export function BookingCard({
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onContextMenu={handleContextMenu}
     >
       <article
         aria-hidden={isHovered}
         role={onClick ? "button" : undefined}
         tabIndex={onClick ? 0 : undefined}
         onClick={onClick ? handleBookingActivate : undefined}
+        onContextMenu={handleContextMenu}
         onKeyDown={
           onClick
             ? (event) => {
@@ -450,6 +467,7 @@ export function BookingCard({
         role={onClick ? "button" : undefined}
         tabIndex={onClick ? 0 : undefined}
         onClick={onClick ? handleBookingActivate : undefined}
+        onContextMenu={handleContextMenu}
         onKeyDown={
           onClick
             ? (event) => {

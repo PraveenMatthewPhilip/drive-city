@@ -186,3 +186,11 @@
     @apply font-sans;
     }
 }
+
+/* Prevent context menu on mobile devices for booking cards */
+.booking-card, .booking-chip {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
