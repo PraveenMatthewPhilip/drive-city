@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react"
+import { useState, type MouseEvent, useRef, useEffect } from "react"
 
 import { BookingContextMenu } from "@/components/calendar/booking-context-menu"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
@@ -44,6 +44,9 @@ export function BookingChip({
   onDuplicate,
 }: BookingChipProps) {
   const [isHovered, setIsHovered] = useState(false)
+  const touchStartX = useRef<number>(0)
+  const touchStartY = useRef<number>(0)
+  const chipRef = useRef<HTMLDivElement>(null)
   const chipStyle = {
     backgroundColor,
     borderColor: accentColor,
@@ -54,6 +57,43 @@ export function BookingChip({
         }
       : {}),
   }
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX
+    touchStartY.current = e.touches[0].clientY
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const touchEndX = e.changedTouches[0].clientX
+    const touchEndY = e.changedTouches[0].clientY
+    const deltaX = touchEndX - touchStartX.current
+    const deltaY = touchEndY - touchStartY.current
+
+    // Detect horizontal swipe (more horizontal than vertical movement)
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 30) {
+      // Swipe right to expand, swipe left to collapse
+      if (deltaX > 0 && !isHovered) {
+        setIsHovered(true)
+      } else if (deltaX < 0 && isHovered) {
+        setIsHovered(false)
+      }
+    }
+  }
+
+  useEffect(() => {
+    const handleClickOutside = (event: globalThis.MouseEvent) => {
+      if (chipRef.current && !chipRef.current.contains(event.target as Node) && isHovered) {
+        event.stopPropagation()
+        event.preventDefault()
+        setIsHovered(false)
+      }
+    }
+
+    document.addEventListener('click', handleClickOutside, true)
+    return () => {
+      document.removeEventListener('click', handleClickOutside, true)
+    }
+  }, [isHovered])
 
   const handleBookingClick = (event: MouseEvent) => {
     event.stopPropagation()
@@ -81,9 +121,12 @@ export function BookingChip({
 
   const chip = (
     <div
+      ref={chipRef}
       className="relative"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       <div className={chipSurfaceClassName} style={chipStyle}>
         <button

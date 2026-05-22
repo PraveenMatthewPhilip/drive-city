@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type MouseEvent } from "react"
+import { useState, type KeyboardEvent, type MouseEvent, useRef, useEffect } from "react"
 
 import { BookingContextMenu } from "@/components/calendar/booking-context-menu"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
@@ -291,12 +291,52 @@ export function BookingCard({
   view = 'day',
 }: BookingCardProps) {
   const [isHovered, setIsHovered] = useState(false)
+  const touchStartX = useRef<number>(0)
+  const touchStartY = useRef<number>(0)
+  const cardRef = useRef<HTMLDivElement>(null)
   const useWrapLayout = wrapContent && !isHovered
   const expandedPosition = getExpandedPosition(style.column, style.columns)
   const wrapHoverExpandedStyle = getWrapHoverExpandedStyle(
     style.column,
     style.columns
   )
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX
+    touchStartY.current = e.touches[0].clientY
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const touchEndX = e.changedTouches[0].clientX
+    const touchEndY = e.changedTouches[0].clientY
+    const deltaX = touchEndX - touchStartX.current
+    const deltaY = touchEndY - touchStartY.current
+
+    // Detect horizontal swipe (more horizontal than vertical movement)
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 30) {
+      // Swipe right to expand, swipe left to collapse
+      if (deltaX > 0 && !isHovered) {
+        setIsHovered(true)
+      } else if (deltaX < 0 && isHovered) {
+        setIsHovered(false)
+      }
+    }
+  }
+
+  useEffect(() => {
+    const handleClickOutside = (event: globalThis.MouseEvent) => {
+      if (cardRef.current && !cardRef.current.contains(event.target as Node) && isHovered) {
+        event.stopPropagation()
+        event.preventDefault()
+        setIsHovered(false)
+      }
+    }
+
+    document.addEventListener('click', handleClickOutside, true)
+    return () => {
+      document.removeEventListener('click', handleClickOutside, true)
+    }
+  }, [isHovered])
   // Calculate booking duration in minutes from HH:MM format
   const parseTimeToMinutes = (time: string) => {
     const [hours, minutes] = time.split(':').map(Number)
@@ -353,6 +393,7 @@ export function BookingCard({
 
   const card = (
     <div
+      ref={cardRef}
       className={cn(
         "pointer-events-auto absolute",
         isHovered ? "z-50 overflow-visible" : "z-10"
@@ -365,6 +406,8 @@ export function BookingCard({
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       <article
         aria-hidden={isHovered}
