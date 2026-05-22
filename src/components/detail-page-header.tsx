@@ -9,6 +9,7 @@ type DetailPageHeaderProps = {
   collapsible?: boolean
   defaultOpen?: boolean
   onToggle?: (open: boolean) => void
+  children?: React.ReactNode
 }
 
 export function DetailPageHeader({
@@ -18,6 +19,7 @@ export function DetailPageHeader({
   collapsible = false,
   defaultOpen = true,
   onToggle,
+  children,
 }: DetailPageHeaderProps) {
   const [isOpen, setIsOpen] = React.useState(defaultOpen)
 
@@ -40,6 +42,7 @@ export function DetailPageHeader({
               <h1 className="font-heading text-2xl font-semibold tracking-tight">
                 {title}
               </h1>
+              {children && <div className="flex items-center">{children}</div>}
               {collapsible && (
                 <Button
                   variant="ghost"

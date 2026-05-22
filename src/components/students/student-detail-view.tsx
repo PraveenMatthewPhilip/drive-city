@@ -22,6 +22,7 @@ import {
 import {
   formatDate,
   formatLessonClassType,
+  formatLicenseType,
   formatRegistrationType,
   formatTimeRange,
   formatVehicleType,
@@ -141,7 +142,9 @@ export function StudentDetailView({
           collapsible
           defaultOpen
           onToggle={setContentOpen}
-        />
+        >
+          <StatusBadge status={student.status} />
+        </DetailPageHeader>
         <RowActionsMenu
           label={`${student.firstName} ${student.lastName}`}
           onEdit={() => setEditOpen(true)}
@@ -153,16 +156,16 @@ export function StudentDetailView({
           <DetailField label="First name" value={student.firstName} />
           <DetailField label="Last name" value={student.lastName} />
           <DetailField
-            label="Status"
-            value={<StatusBadge status={student.status} />}
-          />
-          <DetailField
             label="Registered date"
             value={formatDate(student.registeredDate)}
           />
           <DetailField
             label="Registration type"
             value={formatRegistrationType(student.registrationType)}
+          />
+          <DetailField
+            label="License type"
+            value={formatLicenseType(student.licenseType)}
           />
           <DetailField
             label="Instructor"

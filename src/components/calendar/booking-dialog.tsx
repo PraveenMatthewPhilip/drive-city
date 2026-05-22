@@ -755,36 +755,36 @@ export function BookingDialog({
                 </div>
               </div>
 
-              {form.classType === "pruefung" && (
-                <div className="grid gap-2">
-                  <Label>Exam location</Label>
-                  <Select
-                    value={form.examLocationId || ""}
-                    onValueChange={(value) =>
-                      setForm((current) => ({
-                        ...current,
-                        examLocationId: value || undefined,
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select exam location">
-                        {form.examLocationId
-                          ? examLocations.find((loc) => loc.id === form.examLocationId)
-                              ?.name
-                          : ""}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {examLocations.map((location) => (
-                        <SelectItem key={location.id} value={location.id}>
-                          {location.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
+              <div className="grid gap-2">
+                <Label>Location</Label>
+                <Select
+                  value={form.classType === "pruefung" ? (form.examLocationId || "") : "drivecity"}
+                  onValueChange={(value) =>
+                    setForm((current) => ({
+                      ...current,
+                      examLocationId: value || undefined,
+                    }))
+                  }
+                  disabled={form.classType !== "pruefung"}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select exam location">
+                      {form.classType === "pruefung"
+                        ? form.examLocationId
+                          ? examLocations.find((loc) => loc.id === form.examLocationId)?.name
+                          : ""
+                        : "Fahrschule DriveCity"}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {examLocations.map((location) => (
+                      <SelectItem key={location.id} value={location.id}>
+                        {location.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
