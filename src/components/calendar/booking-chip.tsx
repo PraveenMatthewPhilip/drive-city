@@ -125,6 +125,7 @@ export function BookingChip({
         aria-hidden={!isHovered}
         className={expandedSurfaceClassName}
         style={chipStyle}
+        onClick={handleBookingClick}
       >
         <div className="min-w-0 flex flex-col items-start gap-0.5">
           {/* First line: Time */}
