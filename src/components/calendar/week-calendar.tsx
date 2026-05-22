@@ -11,6 +11,8 @@ type WeekCalendarProps = {
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
   view?: 'day' | 'week' | 'month'
+  selectableMode?: boolean
+  onSelectSlot?: (dateKey: string, startTime: string, endTime: string) => void
 }
 
 export function WeekCalendar({
@@ -20,6 +22,8 @@ export function WeekCalendar({
   onBookingClick,
   onBookingDuplicate,
   view = 'week',
+  selectableMode = false,
+  onSelectSlot,
 }: WeekCalendarProps) {
   const today = new Date()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -102,6 +106,8 @@ export function WeekCalendar({
             onBookingClick={onBookingClick}
             onBookingDuplicate={onBookingDuplicate}
             view={view}
+            selectableMode={selectableMode}
+            onSelectSlot={onSelectSlot}
           />
         </div>
       </div>

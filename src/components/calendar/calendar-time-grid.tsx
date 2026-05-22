@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from "react"
+import { Fragment, useMemo, useState, useRef } from "react"
 
 import { DayBookingsOverlay } from "@/components/calendar/day-bookings-overlay"
 import { VacationBar } from "@/components/calendar/vacation-bar"
@@ -30,6 +30,8 @@ type CalendarTimeGridProps = {
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
   view?: 'day' | 'week' | 'month'
+  selectableMode?: boolean
+  onSelectSlot?: (dateKey: string, startTime: string, endTime: string) => void
 }
 
 export function CalendarTimeGrid({
@@ -40,7 +42,13 @@ export function CalendarTimeGrid({
   onBookingClick,
   onBookingDuplicate,
   view = 'day',
+  selectableMode = false,
+  onSelectSlot,
 }: CalendarTimeGridProps) {
+  const [isDragging, setIsDragging] = useState(false)
+  const [selectionStart, setSelectionStart] = useState<{ dateKey: string; hour: number } | null>(null)
+  const [selectionEnd, setSelectionEnd] = useState<{ dateKey: string; hour: number } | null>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
   const hours = getCalendarHours()
   const gridHeight = getCalendarGridHeight()
   const gridTemplateColumns = getTimeGridTemplateColumns(dateKeys.length)
@@ -49,16 +57,16 @@ export function CalendarTimeGrid({
     const now = new Date()
     const todayKey = toDateKey(now)
     const todayIndex = dateKeys.indexOf(todayKey)
-    
+
     if (todayIndex === -1) return null
 
     const hoursSinceMidnight = now.getHours() + now.getMinutes() / 60
-    
+
     // Only show indicator if current time is within visible calendar hours
     if (hoursSinceMidnight < CALENDAR_START_HOUR || hoursSinceMidnight >= CALENDAR_END_HOUR) {
       return null
     }
-    
+
     const hoursSinceGridStart = hoursSinceMidnight - CALENDAR_START_HOUR
     const pixelsPerHour = 64 // h-16 = 64px
     const topPosition = hoursSinceGridStart * pixelsPerHour
@@ -69,6 +77,52 @@ export function CalendarTimeGrid({
     }
   }, [dateKeys])
 
+  const handleSlotMouseDown = (dateKey: string, hour: number) => {
+    if (!selectableMode) return
+    setIsDragging(true)
+    setSelectionStart({ dateKey, hour })
+    setSelectionEnd({ dateKey, hour })
+  }
+
+  const handleSlotMouseEnter = (dateKey: string, hour: number) => {
+    if (!selectableMode || !isDragging) return
+    setSelectionEnd({ dateKey, hour })
+  }
+
+  const handleMouseUp = () => {
+    if (!selectableMode || !isDragging || !selectionStart || !selectionEnd) return
+
+    const startHour = Math.min(selectionStart.hour, selectionEnd.hour)
+    const endHour = Math.max(selectionStart.hour, selectionEnd.hour)
+    const selectedDateKey = selectionStart.dateKey
+
+    if (onSelectSlot && startHour !== endHour) {
+      const startTime = formatHourValue(startHour)
+      const endTime = formatHourValue(endHour + 1)
+      onSelectSlot(selectedDateKey, startTime, endTime)
+    }
+
+    setIsDragging(false)
+    setSelectionStart(null)
+    setSelectionEnd(null)
+  }
+
+  const getSelectedSlots = () => {
+    if (!selectionStart || !selectionEnd || !isDragging) return new Set<string>()
+
+    const startHour = Math.min(selectionStart.hour, selectionEnd.hour)
+    const endHour = Math.max(selectionStart.hour, selectionEnd.hour)
+    const selectedDateKey = selectionStart.dateKey
+
+    const selected = new Set<string>()
+    for (let hour = startHour; hour <= endHour; hour++) {
+      selected.add(`${selectedDateKey}-${hour}`)
+    }
+    return selected
+  }
+
+  const selectedSlots = getSelectedSlots()
+
   return (
     <div>
       <VacationBar
@@ -77,31 +131,41 @@ export function CalendarTimeGrid({
         onVacationClick={onBookingClick}
       />
 
-      <div className="relative" style={{ height: gridHeight }}>
+      <div className="relative" style={{ height: gridHeight }} onMouseUp={handleMouseUp}>
         <div
+          ref={gridRef}
           className="grid"
           style={{ gridTemplateColumns }}
         >
           {hours.map((hour) => (
             <Fragment key={hour}>
               <div className={timeCellClassName}>{formatHourLabel(hour)}</div>
-              {dateKeys.map((dateKey, dayIndex) => (
-                <button
-                  key={`${dateKey}-${hour}`}
-                  type="button"
-                  onClick={() => onSlotClick?.(dateKey, formatHourValue(hour))}
-                  className={cn(
-                    slotCellClassName,
-                    dayIndex === dateKeys.length - 1 && "border-r-0",
-                    onSlotClick && "cursor-pointer hover:bg-muted/40"
-                  )}
-                  aria-label={
-                    onSlotClick
-                      ? `Create class on ${dateKey} at ${formatHourLabel(hour)}`
-                      : `${dateKey} at ${formatHourLabel(hour)}`
-                  }
-                />
-              ))}
+              {dateKeys.map((dateKey, dayIndex) => {
+                const slotKey = `${dateKey}-${hour}`
+                const isSelected = selectedSlots.has(slotKey)
+
+                return (
+                  <button
+                    key={slotKey}
+                    type="button"
+                    onClick={() => onSlotClick?.(dateKey, formatHourValue(hour))}
+                    onMouseDown={() => handleSlotMouseDown(dateKey, hour)}
+                    onMouseEnter={() => handleSlotMouseEnter(dateKey, hour)}
+                    className={cn(
+                      slotCellClassName,
+                      dayIndex === dateKeys.length - 1 && "border-r-0",
+                      onSlotClick && "cursor-pointer hover:bg-muted/40",
+                      selectableMode && "cursor-crosshair",
+                      isSelected && "bg-primary/20"
+                    )}
+                    aria-label={
+                      onSlotClick
+                        ? `Create class on ${dateKey} at ${formatHourLabel(hour)}`
+                        : `${dateKey} at ${formatHourLabel(hour)}`
+                    }
+                  />
+                )
+              })}
             </Fragment>
           ))}
         </div>

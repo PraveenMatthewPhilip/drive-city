@@ -8,6 +8,8 @@ type DayCalendarProps = {
   onSlotClick?: (dateKey: string, startTime: string) => void
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
+  selectableMode?: boolean
+  onSelectSlot?: (dateKey: string, startTime: string, endTime: string) => void
 }
 
 export function DayCalendar({
@@ -16,6 +18,8 @@ export function DayCalendar({
   onSlotClick,
   onBookingClick,
   onBookingDuplicate,
+  selectableMode = false,
+  onSelectSlot,
 }: DayCalendarProps) {
   const dateKey = toDateKey(date)
   const today = new Date()
@@ -44,6 +48,8 @@ export function DayCalendar({
         onSlotClick={onSlotClick}
         onBookingClick={onBookingClick}
         onBookingDuplicate={onBookingDuplicate}
+        selectableMode={selectableMode}
+        onSelectSlot={onSelectSlot}
       />
     </div>
   )

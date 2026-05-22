@@ -137,6 +137,7 @@ export function CalendarView({
   const [calendarFilters, setCalendarFilters] =
     useState<CalendarBookingFilters>(defaultCalendarFilters)
   const [showFilters, setShowFilters] = useState(false)
+  const [selectableMode, setSelectableMode] = useState(false)
 
   const weekStart = useMemo(
     () => startOfWeek(focusedDate),
@@ -352,6 +353,19 @@ export function CalendarView({
     })
   }
 
+  const handleSelectSlot = (dateKey: string, startTime: string, endTime: string) => {
+    const studentId = calendarFilters.studentId !== CALENDAR_FILTER_ALL ? calendarFilters.studentId : undefined
+    const student = studentId ? students.find(s => s.id === studentId) : null
+    const instructorId = student?.defaultInstructorId || undefined
+    openCreateDialog({
+      date: dateKey,
+      startTime,
+      endTime,
+      studentId,
+      instructorId,
+    })
+  }
+
   const previousLabel =
     viewMode === "day"
       ? "Previous day"
@@ -414,6 +428,17 @@ export function CalendarView({
               </Button>
               {canAddClass ? (
                 <Button
+                  variant="outline"
+                  size="icon-sm"
+                  onClick={() => setSelectableMode(!selectableMode)}
+                  aria-label="Toggle selectable mode"
+                  className={selectableMode ? "bg-muted" : ""}
+                >
+                  <PlusIcon />
+                </Button>
+              ) : null}
+              {canAddClass ? (
+                <Button
                   size="sm"
                   onClick={() => {
                     const studentId = calendarFilters.studentId !== CALENDAR_FILTER_ALL ? calendarFilters.studentId : undefined
@@ -458,6 +483,8 @@ export function CalendarView({
             onSlotClick={canAddClass ? handleSlotClick : undefined}
             onBookingClick={openViewDialog}
             onBookingDuplicate={canAddClass ? openDuplicateDialog : undefined}
+            selectableMode={selectableMode}
+            onSelectSlot={canAddClass ? handleSelectSlot : undefined}
           />
         ) : null}
 
@@ -468,6 +495,8 @@ export function CalendarView({
             onSlotClick={canAddClass ? handleSlotClick : undefined}
             onBookingClick={openViewDialog}
             onBookingDuplicate={canAddClass ? openDuplicateDialog : undefined}
+            selectableMode={selectableMode}
+            onSelectSlot={canAddClass ? handleSelectSlot : undefined}
           />
         ) : null}
 
