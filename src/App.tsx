@@ -296,14 +296,11 @@ function DriveCityApp({
                 instructors={calendarInstructors}
                 examLocations={examLocations}
                 scopedInstructorId={sessionInstructorId}
-                onAddBooking={
-                  isAdmin
-                    ? (booking) =>
-                        setBookedClasses((current) => [
-                          ...current,
-                          { ...booking, id: crypto.randomUUID() },
-                        ])
-                    : undefined
+                onAddBooking={(booking) =>
+                  setBookedClasses((current) => [
+                    ...current,
+                    { ...booking, id: crypto.randomUUID() },
+                  ])
                 }
                 onAddVacation={
                   isAdmin

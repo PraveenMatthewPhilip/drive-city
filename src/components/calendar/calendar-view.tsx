@@ -467,6 +467,7 @@ export function CalendarView({
             onSelectDay={handleSelectDay}
             onBookingClick={openViewDialog}
             onBookingDuplicate={canAddClass ? openDuplicateDialog : undefined}
+            onSlotClick={canAddClass ? handleSlotClick : undefined}
           />
         ) : null}
 

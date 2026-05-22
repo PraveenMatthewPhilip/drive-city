@@ -19,6 +19,7 @@ type MonthCalendarProps = {
   onSelectDay?: (date: Date) => void
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
+  onSlotClick?: (dateKey: string, startTime: string) => void
 }
 
 const weekdayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -29,6 +30,7 @@ export function MonthCalendar({
   onSelectDay,
   onBookingClick,
   onBookingDuplicate,
+  onSlotClick,
 }: MonthCalendarProps) {
   const today = new Date()
   const days = getMonthCalendarDays(monthDate)
@@ -106,12 +108,21 @@ export function MonthCalendar({
                       "flex min-h-28 flex-col border-b border-r border-border p-2",
                       isLastColumn && "border-r-0",
                       isLastWeek && "border-b-0",
-                      !inCurrentMonth && "bg-muted/20 text-muted-foreground"
+                      !inCurrentMonth && "bg-muted/20 text-muted-foreground",
+                      onSlotClick && "cursor-pointer hover:bg-muted/30"
                     )}
+                    onClick={() => {
+                      if (onSlotClick) {
+                        onSlotClick(dateKey, "09:00")
+                      }
+                    }}
                   >
                     <button
                       type="button"
-                      onClick={() => onSelectDay?.(day)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onSelectDay?.(day)
+                      }}
                       className="inline-flex w-fit rounded-full transition-colors hover:bg-muted/40"
                     >
                       <span
@@ -127,25 +138,29 @@ export function MonthCalendar({
 
                     <div className="mt-2 flex flex-1 flex-col gap-1">
                       {visibleEntries.map((booking) => (
-                        <BookingChip
+                        <div
                           key={booking.id}
-                          studentName={booking.studentName}
-                          instructorId={booking.instructorId}
-                          instructorName={booking.instructorName}
-                          classType={booking.classType}
-                          vehicleType={booking.vehicleType}
-                          startTime={booking.startTime}
-                          endTime={booking.endTime}
-                          backgroundColor={booking.backgroundColor}
-                          accentColor={booking.accentColor}
-                          status={booking.status}
-                          onClick={() => onBookingClick?.(booking.id)}
-                          onDuplicate={
-                            onBookingDuplicate
-                              ? () => onBookingDuplicate(booking.id)
-                              : undefined
-                          }
-                        />
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <BookingChip
+                            studentName={booking.studentName}
+                            instructorId={booking.instructorId}
+                            instructorName={booking.instructorName}
+                            classType={booking.classType}
+                            vehicleType={booking.vehicleType}
+                            startTime={booking.startTime}
+                            endTime={booking.endTime}
+                            backgroundColor={booking.backgroundColor}
+                            accentColor={booking.accentColor}
+                            status={booking.status}
+                            onClick={() => onBookingClick?.(booking.id)}
+                            onDuplicate={
+                              onBookingDuplicate
+                                ? () => onBookingDuplicate(booking.id)
+                                : undefined
+                            }
+                          />
+                        </div>
                       ))}
                       {hiddenCount > 0 ? (
                         <p className="px-1 text-[11px] text-muted-foreground">
