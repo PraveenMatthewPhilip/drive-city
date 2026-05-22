@@ -59,8 +59,9 @@ export function formatTimeRange(startTime: string, endTime: string) {
   const formatTime = (time: string) => {
     const [hours, minutes] = time.split(":").map(Number)
     return new Intl.DateTimeFormat("en-US", {
-      hour: "numeric",
+      hour: "2-digit",
       minute: "2-digit",
+      hour12: false,
     }).format(new Date(2000, 0, 1, hours, minutes))
   }
 
