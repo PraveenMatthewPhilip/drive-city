@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
+  CALENDAR_FILTER_ALL,
   defaultCalendarFilters,
   filterBookedClasses,
   resolveBookings,
@@ -65,7 +66,7 @@ type CalendarViewProps = {
   onSelectStudent?: (studentId: string) => void
 }
 
-function createDefaultDraft(date: Date): BookingDraft {
+function createDefaultDraft(date: Date, studentId?: string, instructorId?: string): BookingDraft {
   const dateKey = toDateKey(date)
   const startTime = "09:00"
 
@@ -73,6 +74,8 @@ function createDefaultDraft(date: Date): BookingDraft {
     date: dateKey,
     startTime,
     endTime: addMinutesToTime(startTime, 90),
+    studentId,
+    instructorId,
   }
 }
 
@@ -337,10 +340,15 @@ export function CalendarView({
   }
 
   const handleSlotClick = (dateKey: string, startTime: string) => {
+    const studentId = calendarFilters.studentId !== CALENDAR_FILTER_ALL ? calendarFilters.studentId : undefined
+    const student = studentId ? students.find(s => s.id === studentId) : null
+    const instructorId = student?.defaultInstructorId || undefined
     openCreateDialog({
       date: dateKey,
       startTime,
       endTime: addMinutesToTime(startTime, 90),
+      studentId,
+      instructorId,
     })
   }
 
@@ -407,9 +415,12 @@ export function CalendarView({
               {canAddClass ? (
                 <Button
                   size="sm"
-                  onClick={() =>
-                    openCreateDialog(createDefaultDraft(focusedDate))
-                  }
+                  onClick={() => {
+                    const studentId = calendarFilters.studentId !== CALENDAR_FILTER_ALL ? calendarFilters.studentId : undefined
+                    const student = studentId ? students.find(s => s.id === studentId) : null
+                    const instructorId = student?.defaultInstructorId || undefined
+                    openCreateDialog(createDefaultDraft(focusedDate, studentId, instructorId))
+                  }}
                 >
                   <PlusIcon />
                   New class

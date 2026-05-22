@@ -50,6 +50,8 @@ export type BookingDraft = {
   date: string
   startTime: string
   endTime: string
+  studentId?: string
+  instructorId?: string
 }
 
 type BookingDialogProps = {
@@ -96,8 +98,8 @@ function createEmptyForm(
   defaultColor = "#d4d4d8"
 ): BookingForm {
   return {
-    studentId: "",
-    instructorId,
+    studentId: initialDraft.studentId || "",
+    instructorId: initialDraft.instructorId || instructorId,
     date: initialDraft.date,
     startTime: initialDraft.startTime,
     endTime: initialDraft.endTime,
