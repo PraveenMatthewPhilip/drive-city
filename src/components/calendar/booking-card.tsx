@@ -331,11 +331,13 @@ export function BookingCard({
           ? "overflow-x-hidden overflow-y-auto"
           : "overflow-hidden",
       hoverTransitionClassName,
-      useWrapLayout
-        ? "gap-0.5 p-1"
-        : compact
-          ? "gap-1 p-2"
-          : "gap-2 p-3.5",
+      expanded
+        ? "gap-2 p-2.5"
+        : useWrapLayout
+          ? "gap-0.5 p-2"
+          : compact
+            ? "gap-1 p-3.5"
+            : "gap-2 p-5",
       expanded
         ? isHovered
           ? "pointer-events-auto absolute top-0 z-50 scale-100 opacity-100 shadow-lg"

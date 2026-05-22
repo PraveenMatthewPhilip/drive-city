@@ -26,6 +26,7 @@ type BookingDetailsPanelProps = {
   booking: BookedClass
   student?: Student
   instructor?: Instructor
+  examLocations?: { id: string; name: string; address: string }[]
   onSelectStudent?: (studentId: string) => void
 }
 
@@ -33,6 +34,7 @@ export function BookingDetailsPanel({
   booking,
   student,
   instructor,
+  examLocations = [],
   onSelectStudent,
 }: BookingDetailsPanelProps) {
   const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
@@ -114,7 +116,11 @@ export function BookingDetailsPanel({
       {/* Location */}
       <div className="flex items-center gap-2">
         <MapPinIcon className="size-4 text-foreground/70" />
-        <span className="text-sm text-foreground/80">Drive City</span>
+        <span className="text-sm text-foreground/80">
+          {booking.classType === "pruefung" && booking.examLocationId
+            ? examLocations.find((loc) => loc.id === booking.examLocationId)?.name ?? "Fahrschule DriveCity"
+            : "Fahrschule DriveCity"}
+        </span>
       </div>
 
       {/* Notes */}

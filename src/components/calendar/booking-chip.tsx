@@ -75,7 +75,7 @@ export function BookingChip({
     hoverTransitionClassName,
     "origin-top-left",
     isHovered
-      ? "pointer-events-auto z-50 scale-100 border opacity-100 shadow-lg"
+      ? "pointer-events-auto z-50 scale-100 border opacity-100 shadow-lg cursor-pointer"
       : "pointer-events-none z-0 scale-[0.98] border opacity-0 shadow-sm"
   )
 

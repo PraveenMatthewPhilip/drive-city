@@ -425,6 +425,7 @@ export function BookingDialog({
                 booking={booking}
                 student={viewStudent}
                 instructor={viewInstructor}
+                examLocations={examLocations}
                 onSelectStudent={
                   onSelectStudent
                     ? (studentId) => {
