@@ -3,8 +3,6 @@ import { useMemo, useState } from "react"
 import {
   ClassFilterTabs,
   ClassTypeFilterTabs,
-  getClassFilterLabel,
-  getClassTypeLabel,
 } from "@/components/class-filter-tabs"
 import { ClassStatusBadge } from "@/components/class-status-badge"
 import { DetailField, DetailSection } from "@/components/detail-section"
@@ -129,7 +127,6 @@ export function StudentDetailView({
   const handlePrint = () => {
     printBookedClasses({
       studentName: `${student.firstName} ${student.lastName}`,
-      filterLabel: `${getClassFilterLabel(statusFilter)} · ${getClassTypeLabel(classTypeFilter)}`,
       classes: filteredClasses,
       getInstructorName: (instructorId) => instructorName(instructorId),
     })
