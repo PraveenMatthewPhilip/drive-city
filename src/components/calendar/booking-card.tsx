@@ -372,11 +372,6 @@ export function BookingCard({
     onClick?.()
   }
 
-  const handleContextMenu = (event: React.MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
-  }
-
   const articleClassName = (expanded: boolean) =>
     cn(
       "@container box-border flex h-full w-full flex-col rounded-lg border-0 shadow-sm",
@@ -423,14 +418,12 @@ export function BookingCard({
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      onContextMenu={handleContextMenu}
     >
       <article
         aria-hidden={isHovered}
         role={onClick ? "button" : undefined}
         tabIndex={onClick ? 0 : undefined}
         onClick={onClick ? handleBookingActivate : undefined}
-        onContextMenu={handleContextMenu}
         onKeyDown={
           onClick
             ? (event) => {
@@ -467,7 +460,6 @@ export function BookingCard({
         role={onClick ? "button" : undefined}
         tabIndex={onClick ? 0 : undefined}
         onClick={onClick ? handleBookingActivate : undefined}
-        onContextMenu={handleContextMenu}
         onKeyDown={
           onClick
             ? (event) => {

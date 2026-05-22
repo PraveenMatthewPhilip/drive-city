@@ -112,11 +112,6 @@ export function BookingChip({
     onClick?.()
   }
 
-  const handleContextMenu = (event: React.MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
-  }
-
   const chipSurfaceClassName = cn(
     "flex w-full items-center gap-1 rounded-md border px-1.5 py-1 text-left leading-tight",
     CALENDAR_CARD_NAME_TEXT_CLASS,
@@ -142,9 +137,8 @@ export function BookingChip({
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      onContextMenu={handleContextMenu}
     >
-      <div className={chipSurfaceClassName} style={chipStyle} onContextMenu={handleContextMenu}>
+      <div className={chipSurfaceClassName} style={chipStyle}>
         <button
           type="button"
           onClick={handleBookingClick}
@@ -185,7 +179,6 @@ export function BookingChip({
         className={expandedSurfaceClassName}
         style={chipStyle}
         onClick={handleBookingClick}
-        onContextMenu={handleContextMenu}
       >
         <div className="min-w-0 flex flex-col items-start gap-0.5">
           {/* First line: Time */}
