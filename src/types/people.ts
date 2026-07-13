@@ -4,7 +4,12 @@ export type AccountType = "instructor" | "admin"
 
 export type RegistrationType = "new" | "conversion"
 
-export type LicenseType = "class-b" | "class-b197"
+export type LicenseType = string
+
+export type LicenseTypeOption = {
+  id: LicenseType
+  label: string
+}
 
 export type Student = {
   id: string

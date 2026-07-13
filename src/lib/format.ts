@@ -1,3 +1,6 @@
+import { DEFAULT_LICENSE_TYPES } from "@/lib/license-types"
+import type { LicenseTypeOption } from "@/types/people"
+
 export function formatDate(dateString: string) {
   return new Intl.DateTimeFormat("de-DE", {
     day: "numeric",
@@ -18,8 +21,11 @@ export function formatRegistrationType(type: "new" | "conversion") {
   return type === "new" ? "New" : "Conversion"
 }
 
-export function formatLicenseType(type: "class-b" | "class-b197") {
-  return type === "class-b" ? "Class B" : "Class B197"
+export function formatLicenseType(
+  type: string,
+  licenseTypes: LicenseTypeOption[] = DEFAULT_LICENSE_TYPES
+) {
+  return licenseTypes.find((licenseType) => licenseType.id === type)?.label ?? type
 }
 
 export function formatStatus(status: "active" | "inactive" | "passed") {
@@ -43,6 +49,7 @@ export function formatLessonClassType(
     | "uberlandfahrt"
     | "fahruebungsstunde"
     | "pruefung"
+    | "custom"
 ) {
   const labels = {
     nachfahrt: "Nachfahrt",
@@ -50,6 +57,7 @@ export function formatLessonClassType(
     uberlandfahrt: "Überlandfahrt",
     fahruebungsstunde: "Fahrübungstunde",
     pruefung: "Prüfung",
+    custom: "Custom",
   }
 
   return labels[type]

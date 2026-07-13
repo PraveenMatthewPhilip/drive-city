@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["drive-city-logo-light.png", "drive-city-logo-dark.png"],
+      includeAssets: ["dc-logo.svg"],
       manifest: {
         name: "Drive City",
         short_name: "Drive City",
@@ -21,9 +21,9 @@ export default defineConfig({
         display: "standalone",
         icons: [
           {
-            src: "drive-city-logo-light.png",
-            sizes: "512x512",
-            type: "image/png",
+            src: "dc-logo.svg",
+            sizes: "any",
+            type: "image/svg+xml",
           },
         ],
       },

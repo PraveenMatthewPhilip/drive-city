@@ -1,7 +1,3 @@
-import {
-  DRIVE_CITY_DARK_LOGO_URL,
-  DRIVE_CITY_LIGHT_LOGO_URL,
-} from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
 type DriveCityLogoProps = {
@@ -17,19 +13,18 @@ export function DriveCityLogo({
 }: DriveCityLogoProps) {
   return (
     <div
-      className={cn("shrink-0 cursor-pointer", className)}
+      className={cn("inline-flex shrink-0 cursor-pointer items-center", className)}
       onClick={onClick}
     >
-      <img
-        src={DRIVE_CITY_LIGHT_LOGO_URL}
-        alt="Drive City"
-        className={cn("object-contain dark:hidden", imageClassName)}
-      />
-      <img
-        src={DRIVE_CITY_DARK_LOGO_URL}
-        alt="Drive City"
-        className={cn("hidden object-contain dark:block", imageClassName)}
-      />
+      <span
+        aria-label="Drive City"
+        className={cn(
+          "font-heading text-[2.75rem] leading-none font-extrabold tracking-normal text-foreground",
+          imageClassName
+        )}
+      >
+        DC
+      </span>
     </div>
   )
 }

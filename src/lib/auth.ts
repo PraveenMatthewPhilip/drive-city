@@ -1,11 +1,5 @@
 import type { Admin, Instructor } from "@/types/people"
 
-export const DRIVE_CITY_DARK_LOGO_URL =
-  "/drive-city-logo-dark.png"
-
-export const DRIVE_CITY_LIGHT_LOGO_URL =
-  "/drive-city-logo-light.png"
-
 const AUTH_SESSION_KEY = "drivecity-auth-session"
 
 export type AuthSession = {

@@ -10,6 +10,7 @@ export type LessonClassType =
   | "uberlandfahrt"
   | "fahruebungsstunde"
   | "pruefung"
+  | "custom"
 
 export type BookedClass = {
   id: string
@@ -21,6 +22,7 @@ export type BookedClass = {
   status: ClassStatus
   paid: boolean
   vehicleType: VehicleType
+  vehicleId?: string
   classType: LessonClassType
   examLocationId?: string
   notes: string

@@ -22,8 +22,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { addMinutesToTime } from "@/lib/calendar"
+import { addMinutesToTime, timeToMinutes } from "@/lib/calendar"
 import { createDuplicateBookingForm } from "@/lib/duplicate-booking"
+import { calculateProgress } from "@/lib/license-requirements"
 import { formatLessonClassType, formatVehicleType } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type {
@@ -46,6 +47,9 @@ const POPULAR_BOOKING_COLORS = [
   "#a855f7",
 ] as const
 
+const CLASS_DURATION_OPTIONS = [30, 45, 90, 120] as const
+const DEFAULT_CLASS_DURATION = 90
+
 export type BookingDraft = {
   date: string
   startTime: string
@@ -62,6 +66,7 @@ type BookingDialogProps = {
   students: Student[]
   instructors: Instructor[]
   examLocations?: { id: string; name: string; address: string }[]
+  vehicles?: { id: string; name: string; licensePlate: string }[]
   lockedInstructorId?: string | null
   booking?: BookedClass | null
   duplicateFrom?: BookedClass | null
@@ -82,6 +87,7 @@ type BookingForm = {
   startTime: string
   endTime: string
   vehicleType: VehicleType
+  vehicleId?: string
   classType: LessonClassType
   examLocationId?: string
   notes: string
@@ -90,6 +96,12 @@ type BookingForm = {
   paid: boolean
   color: string
   colorSource: "preset" | "custom"
+}
+
+function getClassDuration(startTime: string, endTime: string) {
+  const duration = timeToMinutes(endTime) - timeToMinutes(startTime)
+
+  return duration > 0 ? duration : DEFAULT_CLASS_DURATION
 }
 
 function createEmptyForm(
@@ -104,6 +116,7 @@ function createEmptyForm(
     startTime: initialDraft.startTime,
     endTime: initialDraft.endTime,
     vehicleType: "automatic",
+    vehicleId: undefined,
     classType: "fahruebungsstunde",
     notes: "",
     examNotes: "",
@@ -122,6 +135,7 @@ function formFromBooking(booking: BookedClass): BookingForm {
     startTime: booking.startTime,
     endTime: booking.endTime,
     vehicleType: booking.vehicleType,
+    vehicleId: booking.vehicleId,
     classType: booking.classType,
     notes: booking.notes,
     examNotes: "",
@@ -181,6 +195,7 @@ export function BookingDialog({
   students,
   instructors,
   examLocations = [],
+  vehicles = [],
   lockedInstructorId = null,
   booking,
   duplicateFrom,
@@ -219,6 +234,37 @@ export function BookingDialog({
   const [showRecommendedTimes, setShowRecommendedTimes] = useState(false)
   const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
 
+  const selectedStudent = students.find((student) => student.id === form.studentId)
+
+  const licenseProgress = useMemo(() => {
+    if (!selectedStudent) return null
+
+    const studentBookings = allBookings.filter((b) => b.studentId === selectedStudent.id)
+    const completedClasses = studentBookings
+      .filter((c) => c.status === "completed")
+      .map((c) => ({
+        classType: c.classType,
+        durationMinutes: getClassDuration(c.startTime, c.endTime),
+      }))
+
+    return calculateProgress(
+      selectedStudent.licenseType,
+      selectedStudent.registrationType,
+      completedClasses
+    )
+  }, [selectedStudent, allBookings])
+
+  const getPendingHours = (classType: LessonClassType) => {
+    if (!licenseProgress) return null
+    const requirement = licenseProgress.requirements.find((r) => r.classType === classType)
+    if (!requirement) return null
+    return {
+      completed: requirement.completedHours,
+      minimum: requirement.minimumHours,
+      remaining: Math.max(0, requirement.minimumHours - requirement.completedHours),
+    }
+  }
+
   const availableDates = useMemo(() => {
     if (!form.instructorId || mode !== "create") return []
 
@@ -239,7 +285,7 @@ export function BookingDialog({
       const availableTimes: string[] = []
       const startHour = 6
       const endHour = 20
-      const slotDuration = 90 // minutes
+      const slotDuration = getClassDuration(form.startTime, form.endTime)
 
       for (let hour = startHour; hour < endHour; hour++) {
         const slotStart = `${String(hour).padStart(2, '0')}:00`
@@ -268,7 +314,7 @@ export function BookingDialog({
     }
 
     return dateSlots
-  }, [form.instructorId, allBookings, mode])
+  }, [form.instructorId, form.startTime, form.endTime, allBookings, mode])
 
   const allAvailableSlots = useMemo(() => {
     return availableDates.flatMap((slot) =>
@@ -312,14 +358,10 @@ export function BookingDialog({
   )
 
   const handleStudentChange = (studentId: string) => {
-    const student = students.find((item) => item.id === studentId)
-
     setForm((current) => ({
       ...current,
       studentId,
-      instructorId: lockedInstructorId
-        ? lockedInstructorId
-        : (student?.defaultInstructorId ?? current.instructorId),
+      instructorId: lockedInstructorId ? lockedInstructorId : current.instructorId,
     }))
   }
 
@@ -341,10 +383,19 @@ export function BookingDialog({
   }
 
   const handleStartTimeChange = (startTime: string) => {
+    const duration = getClassDuration(form.startTime, form.endTime)
+
     setForm((current) => ({
       ...current,
       startTime,
-      endTime: addMinutesToTime(startTime, 90),
+      endTime: addMinutesToTime(startTime, duration),
+    }))
+  }
+
+  const handleDurationChange = (duration: number) => {
+    setForm((current) => ({
+      ...current,
+      endTime: addMinutesToTime(current.startTime, duration),
     }))
   }
 
@@ -352,6 +403,10 @@ export function BookingDialog({
     event.preventDefault()
 
     if (!form.studentId || !form.instructorId) {
+      return
+    }
+
+    if (form.classType === "pruefung" && !form.examLocationId) {
       return
     }
 
@@ -364,6 +419,7 @@ export function BookingDialog({
       status: form.status,
       paid: form.paid,
       vehicleType: form.vehicleType,
+      vehicleId: form.vehicleId,
       classType: form.classType,
       examLocationId: form.examLocationId,
       notes: form.notes.trim(),
@@ -439,7 +495,7 @@ export function BookingDialog({
               />
             </div>
 
-            {canEdit ? (
+            {canEdit && !lockedInstructorId ? (
               <DialogFooter className="!justify-between w-full shrink-0 items-center border-t border-border pt-4">
                 <div className="flex items-center gap-2">
                   {onEnterEdit ? (
@@ -557,149 +613,46 @@ export function BookingDialog({
                 )}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-2">
+                <Label>Class type</Label>
+                {licenseProgress && licenseProgress.totalMinimumHours > 0 && (
+                  <div className="flex items-center justify-between text-xs text-muted-foreground px-2">
+                    <span>License requirements progress:</span>
+                    <span className="font-medium">
+                      {licenseProgress.totalCompletedHours.toFixed(1)}h / {licenseProgress.totalMinimumHours}h
+                    </span>
+                  </div>
+                )}
                 <div className="grid gap-2">
-                  <Label htmlFor="class-date">Date</Label>
-                  <Input
-                    id="class-date"
-                    type="date"
-                    value={form.date}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        date: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="grid gap-2">
-                  <Label htmlFor="class-start">Start time</Label>
-                  <Input
-                    id="class-start"
-                    type="time"
-                    value={form.startTime}
-                    onChange={(event) =>
-                      handleStartTimeChange(event.target.value)
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="grid gap-2">
-                  <Label htmlFor="class-end">End time</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="class-end"
-                      type="time"
-                      value={form.endTime}
-                      onChange={(event) =>
+                  {(["nachfahrt", "autobahnfahrt", "uberlandfahrt", "fahruebungsstunde", "pruefung"] as LessonClassType[]).map((classType) => (
+                    <button
+                      key={classType}
+                      type="button"
+                      onClick={() => {
                         setForm((current) => ({
                           ...current,
-                          endTime: event.target.value,
+                          classType,
                         }))
-                      }
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowRecommendedTimes(!showRecommendedTimes)}
-                      className="shrink-0 mt-2"
-                      aria-label="Toggle recommended times"
+                      }}
+                      className={cn(
+                        "flex items-center justify-between rounded-lg border px-3 py-2 text-left transition-colors",
+                        form.classType === classType
+                          ? "border-primary bg-primary/10"
+                          : "border-border hover:bg-muted/50"
+                      )}
                     >
-                      {showRecommendedTimes ? (
-                        <ChevronDownIcon className="size-4 text-muted-foreground" />
-                      ) : (
-                        <ChevronRightIcon className="size-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">
+                        {formatLessonClassType(classType)}
+                      </span>
+                      {getPendingHours(classType) !== null && (
+                        <span className="text-xs text-muted-foreground">
+                          {getPendingHours(classType)!.completed.toFixed(1)}h
+                        </span>
                       )}
                     </button>
-                  </div>
+                  ))}
                 </div>
               </div>
-
-              {mode === "create" && showRecommendedTimes && displayedSlots.length > 0 && !hasSelectedSlot && (
-                <div className="grid grid-cols-3 gap-4 mt-1">
-                  <div className="flex flex-col gap-1">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Morning</div>
-                    {categorizedSlots.morning.slice(0, 3).map((slot) => (
-                      <button
-                        key={`${slot.date}-${slot.time}`}
-                        type="button"
-                        onClick={() => {
-                          const endTime = addMinutesToTime(slot.time, 90)
-                          setForm((current) => ({
-                            ...current,
-                            date: slot.date,
-                            startTime: slot.time,
-                            endTime,
-                          }))
-                        }}
-                        className={cn(
-                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
-                          form.date === slot.date && form.startTime === slot.time
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted hover:bg-muted/80"
-                        )}
-                      >
-                        {slot.time}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Afternoon</div>
-                    {categorizedSlots.afternoon.slice(0, 3).map((slot) => (
-                      <button
-                        key={`${slot.date}-${slot.time}`}
-                        type="button"
-                        onClick={() => {
-                          const endTime = addMinutesToTime(slot.time, 90)
-                          setForm((current) => ({
-                            ...current,
-                            date: slot.date,
-                            startTime: slot.time,
-                            endTime,
-                          }))
-                        }}
-                        className={cn(
-                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
-                          form.date === slot.date && form.startTime === slot.time
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted hover:bg-muted/80"
-                        )}
-                      >
-                        {slot.time}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Evening</div>
-                    {categorizedSlots.evening.slice(0, 3).map((slot) => (
-                      <button
-                        key={`${slot.date}-${slot.time}`}
-                        type="button"
-                        onClick={() => {
-                          const endTime = addMinutesToTime(slot.time, 90)
-                          setForm((current) => ({
-                            ...current,
-                            date: slot.date,
-                            startTime: slot.time,
-                            endTime,
-                          }))
-                        }}
-                        className={cn(
-                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
-                          form.date === slot.date && form.startTime === slot.time
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted hover:bg-muted/80"
-                        )}
-                      >
-                        {slot.time}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
@@ -726,68 +679,228 @@ export function BookingDialog({
                 </div>
 
                 <div className="grid gap-2">
-                  <Label>Class type</Label>
+                  <Label>Vehicle</Label>
                   <Select
-                    value={form.classType}
+                    value={form.vehicleId || ""}
                     onValueChange={(value) =>
                       setForm((current) => ({
                         ...current,
-                        classType: value as LessonClassType,
+                        vehicleId: value || undefined,
                       }))
                     }
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select class type">
-                        {form.classType && formatLessonClassType(form.classType)}
+                      <SelectValue placeholder="Select vehicle">
+                        {form.vehicleId
+                          ? vehicles.find((v) => v.id === form.vehicleId)?.name
+                          : ""}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="nachfahrt">{formatLessonClassType("nachfahrt")}</SelectItem>
-                      <SelectItem value="autobahnfahrt">
-                        {formatLessonClassType("autobahnfahrt")}
-                      </SelectItem>
-                      <SelectItem value="uberlandfahrt">
-                        {formatLessonClassType("uberlandfahrt")}
-                      </SelectItem>
-                      <SelectItem value="fahruebungsstunde">
-                        {formatLessonClassType("fahruebungsstunde")}
-                      </SelectItem>
-                      <SelectItem value="pruefung">{formatLessonClassType("pruefung")}</SelectItem>
+                      {vehicles.map((vehicle) => (
+                        <SelectItem key={vehicle.id} value={vehicle.id}>
+                          {vehicle.name} ({vehicle.licensePlate})
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
 
-              <div className="grid gap-2">
-                <Label>Location</Label>
-                <Select
-                  value={form.classType === "pruefung" ? (form.examLocationId || "") : "drivecity"}
-                  onValueChange={(value) =>
-                    setForm((current) => ({
-                      ...current,
-                      examLocationId: value || undefined,
-                    }))
-                  }
-                  disabled={form.classType !== "pruefung"}
-                >
-                  <SelectTrigger className={cn("w-full", form.classType !== "pruefung" && "opacity-50 cursor-not-allowed")}>
-                    <SelectValue placeholder="Select exam location">
-                      {form.classType === "pruefung"
-                        ? form.examLocationId
-                          ? examLocations.find((loc) => loc.id === form.examLocationId)?.name
-                          : ""
-                        : "Fahrschule DriveCity"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {examLocations.map((location) => (
-                      <SelectItem key={location.id} value={location.id}>
-                        {location.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="class-date">Date</Label>
+                  <Input
+                    id="class-date"
+                    type="date"
+                    value={form.date}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        date: event.target.value,
+                      }))
+                    }
+                    required
+                  />
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="class-start">Start time</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="class-start"
+                      type="time"
+                      value={form.startTime}
+                      onChange={(event) =>
+                        handleStartTimeChange(event.target.value)
+                      }
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRecommendedTimes(!showRecommendedTimes)}
+                      className="shrink-0 mt-2"
+                      aria-label="Toggle recommended times"
+                    >
+                      {showRecommendedTimes ? (
+                        <ChevronDownIcon className="size-4 text-muted-foreground" />
+                      ) : (
+                        <ChevronRightIcon className="size-4 text-muted-foreground" />
+                      )}
+                    </button>
+                  </div>
+                </div>
               </div>
+
+              <div className="grid gap-2">
+                <Label>Class duration</Label>
+                <div className="grid grid-cols-4 gap-2">
+                  {CLASS_DURATION_OPTIONS.map((duration) => {
+                    const isSelected =
+                      getClassDuration(form.startTime, form.endTime) === duration
+
+                    return (
+                      <button
+                        key={duration}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => handleDurationChange(duration)}
+                        className={cn(
+                          "h-10 rounded-lg border border-border px-3 text-sm font-medium transition-colors",
+                          isSelected
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-background text-foreground hover:bg-muted"
+                        )}
+                      >
+                        {duration} min
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {mode === "create" && showRecommendedTimes && displayedSlots.length > 0 && !hasSelectedSlot && (
+                <div className="grid grid-cols-3 gap-4 mt-1">
+                  <div className="flex flex-col gap-1">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Morning</div>
+                    {categorizedSlots.morning.slice(0, 3).map((slot) => (
+                      <button
+                        key={`${slot.date}-${slot.time}`}
+                        type="button"
+                        onClick={() => {
+                          const endTime = addMinutesToTime(
+                            slot.time,
+                            getClassDuration(form.startTime, form.endTime)
+                          )
+                          setForm((current) => ({
+                            ...current,
+                            date: slot.date,
+                            startTime: slot.time,
+                            endTime,
+                          }))
+                        }}
+                        className={cn(
+                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
+                          form.date === slot.date && form.startTime === slot.time
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted hover:bg-muted/80"
+                        )}
+                      >
+                        {slot.time}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Afternoon</div>
+                    {categorizedSlots.afternoon.slice(0, 3).map((slot) => (
+                      <button
+                        key={`${slot.date}-${slot.time}`}
+                        type="button"
+                        onClick={() => {
+                          const endTime = addMinutesToTime(
+                            slot.time,
+                            getClassDuration(form.startTime, form.endTime)
+                          )
+                          setForm((current) => ({
+                            ...current,
+                            date: slot.date,
+                            startTime: slot.time,
+                            endTime,
+                          }))
+                        }}
+                        className={cn(
+                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
+                          form.date === slot.date && form.startTime === slot.time
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted hover:bg-muted/80"
+                        )}
+                      >
+                        {slot.time}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Evening</div>
+                    {categorizedSlots.evening.slice(0, 3).map((slot) => (
+                      <button
+                        key={`${slot.date}-${slot.time}`}
+                        type="button"
+                        onClick={() => {
+                          const endTime = addMinutesToTime(
+                            slot.time,
+                            getClassDuration(form.startTime, form.endTime)
+                          )
+                          setForm((current) => ({
+                            ...current,
+                            date: slot.date,
+                            startTime: slot.time,
+                            endTime,
+                          }))
+                        }}
+                        className={cn(
+                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
+                          form.date === slot.date && form.startTime === slot.time
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted hover:bg-muted/80"
+                        )}
+                      >
+                        {slot.time}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {form.classType === "pruefung" && (
+                <div className="grid gap-2">
+                  <Label>Location</Label>
+                  <Select
+                    value={form.examLocationId || ""}
+                    onValueChange={(value) =>
+                      setForm((current) => ({
+                        ...current,
+                        examLocationId: value || undefined,
+                      }))
+                    }
+                    required
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select exam location">
+                        {form.examLocationId
+                          ? examLocations.find((loc) => loc.id === form.examLocationId)?.name
+                          : ""}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {examLocations.map((location) => (
+                        <SelectItem key={location.id} value={location.id}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">

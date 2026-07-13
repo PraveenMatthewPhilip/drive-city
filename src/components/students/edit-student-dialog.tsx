@@ -20,6 +20,7 @@ import {
 import { formatRegistrationType, formatStatus } from "@/lib/format"
 import type {
   Instructor,
+  LicenseTypeOption,
   PersonStatus,
   RegistrationType,
   Student,
@@ -28,6 +29,7 @@ import type {
 type EditStudentDialogProps = {
   student: Student
   instructors: Instructor[]
+  licenseTypes: LicenseTypeOption[]
   open: boolean
   onOpenChange: (open: boolean) => void
   onSave: (student: Student) => void
@@ -38,6 +40,7 @@ type StudentForm = {
   lastName: string
   status: PersonStatus
   registrationType: RegistrationType
+  licenseType: string
   defaultInstructorId: string
   registeredDate: string
 }
@@ -48,6 +51,7 @@ function formFromStudent(student: Student): StudentForm {
     lastName: student.lastName,
     status: student.status,
     registrationType: student.registrationType,
+    licenseType: student.licenseType,
     defaultInstructorId: student.defaultInstructorId ?? "",
     registeredDate: student.registeredDate,
   }
@@ -56,11 +60,17 @@ function formFromStudent(student: Student): StudentForm {
 export function EditStudentDialog({
   student,
   instructors,
+  licenseTypes,
   open,
   onOpenChange,
   onSave,
 }: EditStudentDialogProps) {
   const [form, setForm] = useState<StudentForm>(() => formFromStudent(student))
+  const selectableLicenseTypes = licenseTypes.some(
+    (licenseType) => licenseType.id === form.licenseType
+  )
+    ? licenseTypes
+    : [...licenseTypes, { id: form.licenseType, label: form.licenseType }]
 
   useEffect(() => {
     if (open) {
@@ -74,7 +84,8 @@ export function EditStudentDialog({
     if (
       !form.firstName.trim() ||
       !form.lastName.trim() ||
-      !form.registeredDate.trim()
+      !form.registeredDate.trim() ||
+      !form.licenseType
     ) {
       return
     }
@@ -85,6 +96,7 @@ export function EditStudentDialog({
       lastName: form.lastName.trim(),
       status: form.status,
       registrationType: form.registrationType,
+      licenseType: form.licenseType,
       defaultInstructorId: form.defaultInstructorId || null,
       registeredDate: form.registeredDate,
     })
@@ -191,6 +203,34 @@ export function EditStudentDialog({
                 <SelectContent>
                   <SelectItem value="new">{formatRegistrationType("new")}</SelectItem>
                   <SelectItem value="conversion">{formatRegistrationType("conversion")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid gap-2">
+              <Label>License type</Label>
+              <Select
+                value={form.licenseType}
+                onValueChange={(value) =>
+                  setForm((current) => ({
+                    ...current,
+                    licenseType: value ?? "",
+                  }))
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select license type">
+                    {selectableLicenseTypes.find(
+                      (licenseType) => licenseType.id === form.licenseType
+                    )?.label}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {selectableLicenseTypes.map((licenseType) => (
+                    <SelectItem key={licenseType.id} value={licenseType.id}>
+                      {licenseType.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

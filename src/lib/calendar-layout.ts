@@ -1,6 +1,7 @@
 import {
   CALENDAR_BOOKING_GAP,
   CALENDAR_BOOKING_INSET,
+  CALENDAR_BOOKING_VERTICAL_GAP,
   CALENDAR_END_HOUR,
   CALENDAR_HOUR_HEIGHT,
   CALENDAR_START_HOUR,
@@ -39,8 +40,11 @@ function getTopAndHeight(startTime: string, endTime: string) {
     clampedTop
 
   return {
-    top: clampedTop,
-    height: Math.min(height, maxHeight),
+    top: clampedTop + CALENDAR_BOOKING_VERTICAL_GAP,
+    height: Math.max(
+      0,
+      Math.min(height, maxHeight) - CALENDAR_BOOKING_VERTICAL_GAP * 2
+    ),
   }
 }
 

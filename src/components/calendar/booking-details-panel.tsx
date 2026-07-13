@@ -115,18 +115,20 @@ export function BookingDetailsPanel({
         <span className="text-sm text-foreground/80">{instructorName}</span>
       </div>
 
-      {/* Location */}
-      <div className="flex items-center gap-2">
-        <MapPinIcon className="size-4 text-foreground/70" />
-        <span className="text-sm text-foreground/80">
-          {booking.classType === "pruefung" && booking.examLocationId
-            ? (() => {
-                const loc = examLocations.find((loc) => loc.id === booking.examLocationId)
-                return loc ? `${loc.name}, ${loc.address}` : "Fahrschule DriveCity"
-              })()
-            : "Fahrschule DriveCity"}
-        </span>
-      </div>
+      {/* Location - only for exams */}
+      {booking.classType === "pruefung" && (
+        <div className="flex items-center gap-2">
+          <MapPinIcon className="size-4 text-foreground/70" />
+          <span className="text-sm text-foreground/80">
+            {booking.examLocationId
+              ? (() => {
+                  const loc = examLocations.find((loc) => loc.id === booking.examLocationId)
+                  return loc ? `${loc.name}, ${loc.address}` : "Fahrschule DriveCity"
+                })()
+              : "Fahrschule DriveCity"}
+          </span>
+        </div>
+      )}
 
       {/* Notes */}
       {(notes || examNotes) && (

@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import type { LicenseTypeOption } from "@/types/people"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,10 +26,12 @@ import {
 } from "@/components/ui/table"
 import { PlusIcon, MoreVerticalIcon, TrashIcon, PencilIcon } from "lucide-react"
 
-type SettingsTab = "exam-locations"
+type SettingsTab = "exam-locations" | "license-types" | "vehicles"
 
 const settingsTabs: { id: SettingsTab; label: string }[] = [
   { id: "exam-locations", label: "Exam Locations" },
+  { id: "license-types", label: "License Types" },
+  { id: "vehicles", label: "Vehicles" },
 ]
 
 type ExamLocation = {
@@ -37,21 +40,79 @@ type ExamLocation = {
   address: string
 }
 
+type Vehicle = {
+  id: string
+  name: string
+  licensePlate: string
+}
+
 type SettingsViewProps = {
   onBack: () => void
   examLocations: { id: string; name: string; address: string }[]
   onExamLocationsChange: (locations: { id: string; name: string; address: string }[]) => void
+  licenseTypes: LicenseTypeOption[]
+  onLicenseTypesChange: (licenseTypes: LicenseTypeOption[]) => void
+  vehicles: { id: string; name: string; licensePlate: string }[]
+  onVehiclesChange: (vehicles: { id: string; name: string; licensePlate: string }[]) => void
 }
 
-export function SettingsView({ onBack, examLocations, onExamLocationsChange }: SettingsViewProps) {
+export function SettingsView({
+  onBack,
+  examLocations,
+  onExamLocationsChange,
+  licenseTypes,
+  onLicenseTypesChange,
+  vehicles,
+  onVehiclesChange,
+}: SettingsViewProps) {
   const [activeTab, setActiveTab] = useState<SettingsTab>("exam-locations")
   const [showAddDialog, setShowAddDialog] = useState(false)
   const [showEditDialog, setShowEditDialog] = useState(false)
   const [editingLocation, setEditingLocation] = useState<ExamLocation | null>(null)
+  const [editingLicenseType, setEditingLicenseType] = useState<LicenseTypeOption | null>(null)
+  const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null)
   const [newLocationName, setNewLocationName] = useState("")
   const [newLocationAddress, setNewLocationAddress] = useState("")
+  const [newLicenseTypeLabel, setNewLicenseTypeLabel] = useState("")
+  const [newVehicleName, setNewVehicleName] = useState("")
+  const [newVehicleLicensePlate, setNewVehicleLicensePlate] = useState("")
+
+  const resetLocationForm = () => {
+    setNewLocationName("")
+    setNewLocationAddress("")
+  }
+
+  const resetLicenseTypeForm = () => {
+    setNewLicenseTypeLabel("")
+  }
+
+  const resetVehicleForm = () => {
+    setNewVehicleName("")
+    setNewVehicleLicensePlate("")
+  }
+
+  const licenseTypeIdFromLabel = (label: string) =>
+    label
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
 
   const handleAddExamLocation = () => {
+    resetLocationForm()
+    setEditingLocation(null)
+    setShowAddDialog(true)
+  }
+
+  const handleAddLicenseType = () => {
+    resetLicenseTypeForm()
+    setEditingLicenseType(null)
+    setShowAddDialog(true)
+  }
+
+  const handleAddVehicle = () => {
+    resetVehicleForm()
+    setEditingVehicle(null)
     setShowAddDialog(true)
   }
 
@@ -63,22 +124,80 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
         address: newLocationAddress,
       }
       onExamLocationsChange([...examLocations, newLocation])
-      setNewLocationName("")
-      setNewLocationAddress("")
+      resetLocationForm()
+      setShowAddDialog(false)
+    }
+  }
+
+  const handleSaveLicenseType = () => {
+    const label = newLicenseTypeLabel.trim()
+
+    if (label) {
+      const baseId = licenseTypeIdFromLabel(label) || crypto.randomUUID()
+      let id = baseId
+      let suffix = 2
+
+      while (licenseTypes.some((licenseType) => licenseType.id === id)) {
+        id = `${baseId}-${suffix}`
+        suffix += 1
+      }
+
+      onLicenseTypesChange([...licenseTypes, { id, label }])
+      resetLicenseTypeForm()
+      setShowAddDialog(false)
+    }
+  }
+
+  const handleSaveVehicle = () => {
+    if (newVehicleName && newVehicleLicensePlate) {
+      const newVehicle: Vehicle = {
+        id: crypto.randomUUID(),
+        name: newVehicleName,
+        licensePlate: newVehicleLicensePlate,
+      }
+      onVehiclesChange([...vehicles, newVehicle])
+      resetVehicleForm()
       setShowAddDialog(false)
     }
   }
 
   const handleCancelAddExamLocation = () => {
-    setNewLocationName("")
-    setNewLocationAddress("")
+    resetLocationForm()
+    setShowAddDialog(false)
+  }
+
+  const handleCancelAddLicenseType = () => {
+    resetLicenseTypeForm()
+    setShowAddDialog(false)
+  }
+
+  const handleCancelAddVehicle = () => {
+    resetVehicleForm()
     setShowAddDialog(false)
   }
 
   const handleEditExamLocation = (location: ExamLocation) => {
     setEditingLocation(location)
+    setEditingLicenseType(null)
     setNewLocationName(location.name)
     setNewLocationAddress(location.address)
+    setShowEditDialog(true)
+  }
+
+  const handleEditLicenseType = (licenseType: LicenseTypeOption) => {
+    setEditingLicenseType(licenseType)
+    setEditingLocation(null)
+    setEditingVehicle(null)
+    setNewLicenseTypeLabel(licenseType.label)
+    setShowEditDialog(true)
+  }
+
+  const handleEditVehicle = (vehicle: Vehicle) => {
+    setEditingVehicle(vehicle)
+    setEditingLocation(null)
+    setEditingLicenseType(null)
+    setNewVehicleName(vehicle.name)
+    setNewVehicleLicensePlate(vehicle.licensePlate)
     setShowEditDialog(true)
   }
 
@@ -92,22 +211,75 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
         )
       )
       setEditingLocation(null)
-      setNewLocationName("")
-      setNewLocationAddress("")
+      resetLocationForm()
+      setShowEditDialog(false)
+    }
+  }
+
+  const handleSaveEditLicenseType = () => {
+    const label = newLicenseTypeLabel.trim()
+
+    if (editingLicenseType && label) {
+      onLicenseTypesChange(
+        licenseTypes.map((licenseType) =>
+          licenseType.id === editingLicenseType.id
+            ? { ...licenseType, label }
+            : licenseType
+        )
+      )
+      setEditingLicenseType(null)
+      resetLicenseTypeForm()
+      setShowEditDialog(false)
+    }
+  }
+
+  const handleSaveEditVehicle = () => {
+    if (editingVehicle && newVehicleName && newVehicleLicensePlate) {
+      onVehiclesChange(
+        vehicles.map((vehicle) =>
+          vehicle.id === editingVehicle.id
+            ? { ...vehicle, name: newVehicleName, licensePlate: newVehicleLicensePlate }
+            : vehicle
+        )
+      )
+      setEditingVehicle(null)
+      resetVehicleForm()
       setShowEditDialog(false)
     }
   }
 
   const handleCancelEditExamLocation = () => {
     setEditingLocation(null)
-    setNewLocationName("")
-    setNewLocationAddress("")
+    resetLocationForm()
+    setShowEditDialog(false)
+  }
+
+  const handleCancelEditLicenseType = () => {
+    setEditingLicenseType(null)
+    resetLicenseTypeForm()
+    setShowEditDialog(false)
+  }
+
+  const handleCancelEditVehicle = () => {
+    setEditingVehicle(null)
+    resetVehicleForm()
     setShowEditDialog(false)
   }
 
   const handleDeleteExamLocation = (location: ExamLocation) => {
     onExamLocationsChange(examLocations.filter((loc) => loc.id !== location.id))
   }
+
+  const handleDeleteLicenseType = (licenseType: LicenseTypeOption) => {
+    onLicenseTypesChange(licenseTypes.filter((item) => item.id !== licenseType.id))
+  }
+
+  const handleDeleteVehicle = (vehicle: Vehicle) => {
+    onVehiclesChange(vehicles.filter((item) => item.id !== vehicle.id))
+  }
+
+  const isExamLocationDialog = activeTab === "exam-locations"
+  const isVehicleDialog = activeTab === "vehicles"
 
   return (
     <div className="space-y-6">
@@ -199,36 +371,200 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
         </div>
       )}
 
+      {activeTab === "license-types" && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-lg font-medium">License Types</h2>
+            <Button onClick={handleAddLicenseType} size="sm">
+              <PlusIcon />
+              Add License Type
+            </Button>
+          </div>
+
+          <div className="rounded-2xl border border-border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {licenseTypes.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={2}
+                      className="h-24 text-center text-muted-foreground"
+                    >
+                      No license types added yet.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  licenseTypes.map((licenseType) => (
+                    <TableRow key={licenseType.id}>
+                      <TableCell>{licenseType.label}</TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger>
+                            <Button variant="ghost" size="icon-sm">
+                              <MoreVerticalIcon />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEditLicenseType(licenseType)}>
+                              <PencilIcon />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleDeleteLicenseType(licenseType)}>
+                              <TrashIcon />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "vehicles" && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-lg font-medium">Vehicles</h2>
+            <Button onClick={handleAddVehicle} size="sm">
+              <PlusIcon />
+              Add Vehicle
+            </Button>
+          </div>
+
+          <div className="rounded-2xl border border-border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>License Plate</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {vehicles.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={3}
+                      className="h-24 text-center text-muted-foreground"
+                    >
+                      No vehicles added yet.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  vehicles.map((vehicle) => (
+                    <TableRow key={vehicle.id}>
+                      <TableCell>{vehicle.name}</TableCell>
+                      <TableCell>{vehicle.licensePlate}</TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger>
+                            <Button variant="ghost" size="icon-sm">
+                              <MoreVerticalIcon />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEditVehicle(vehicle)}>
+                              <PencilIcon />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleDeleteVehicle(vehicle)}>
+                              <TrashIcon />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Exam Location</DialogTitle>
+            <DialogTitle>
+              {isExamLocationDialog ? "Add Exam Location" : isVehicleDialog ? "Add Vehicle" : "Add License Type"}
+            </DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                value={newLocationName}
-                onChange={(e) => setNewLocationName(e.target.value)}
-                placeholder="Enter location name"
-              />
+          {isExamLocationDialog ? (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  value={newLocationName}
+                  onChange={(e) => setNewLocationName(e.target.value)}
+                  placeholder="Enter location name"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="address">Address</Label>
+                <Input
+                  id="address"
+                  value={newLocationAddress}
+                  onChange={(e) => setNewLocationAddress(e.target.value)}
+                  placeholder="Enter address"
+                />
+              </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="address">Address</Label>
-              <Input
-                id="address"
-                value={newLocationAddress}
-                onChange={(e) => setNewLocationAddress(e.target.value)}
-                placeholder="Enter address"
-              />
+          ) : isVehicleDialog ? (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="vehicle-name">Name</Label>
+                <Input
+                  id="vehicle-name"
+                  value={newVehicleName}
+                  onChange={(e) => setNewVehicleName(e.target.value)}
+                  placeholder="Enter vehicle name"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="license-plate">License Plate</Label>
+                <Input
+                  id="license-plate"
+                  value={newVehicleLicensePlate}
+                  onChange={(e) => setNewVehicleLicensePlate(e.target.value)}
+                  placeholder="Enter license plate"
+                />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="license-type-name">Name</Label>
+                <Input
+                  id="license-type-name"
+                  value={newLicenseTypeLabel}
+                  onChange={(e) => setNewLicenseTypeLabel(e.target.value)}
+                  placeholder="Enter license type"
+                />
+              </div>
+            </div>
+          )}
           <DialogFooter>
-            <Button variant="outline" onClick={handleCancelAddExamLocation}>
+            <Button
+              variant="outline"
+              onClick={isExamLocationDialog ? handleCancelAddExamLocation : isVehicleDialog ? handleCancelAddVehicle : handleCancelAddLicenseType}
+            >
               Cancel
             </Button>
-            <Button onClick={handleSaveExamLocation}>Save</Button>
+            <Button onClick={isExamLocationDialog ? handleSaveExamLocation : isVehicleDialog ? handleSaveVehicle : handleSaveLicenseType}>
+              Save
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -236,33 +572,75 @@ export function SettingsView({ onBack, examLocations, onExamLocationsChange }: S
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Exam Location</DialogTitle>
+            <DialogTitle>
+              {editingLocation ? "Edit Exam Location" : editingVehicle ? "Edit Vehicle" : "Edit License Type"}
+            </DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="edit-name">Name</Label>
-              <Input
-                id="edit-name"
-                value={newLocationName}
-                onChange={(e) => setNewLocationName(e.target.value)}
-                placeholder="Enter location name"
-              />
+          {editingLocation ? (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="edit-name">Name</Label>
+                <Input
+                  id="edit-name"
+                  value={newLocationName}
+                  onChange={(e) => setNewLocationName(e.target.value)}
+                  placeholder="Enter location name"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-address">Address</Label>
+                <Input
+                  id="edit-address"
+                  value={newLocationAddress}
+                  onChange={(e) => setNewLocationAddress(e.target.value)}
+                  placeholder="Enter address"
+                />
+              </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="edit-address">Address</Label>
-              <Input
-                id="edit-address"
-                value={newLocationAddress}
-                onChange={(e) => setNewLocationAddress(e.target.value)}
-                placeholder="Enter address"
-              />
+          ) : editingVehicle ? (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="edit-vehicle-name">Name</Label>
+                <Input
+                  id="edit-vehicle-name"
+                  value={newVehicleName}
+                  onChange={(e) => setNewVehicleName(e.target.value)}
+                  placeholder="Enter vehicle name"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-license-plate">License Plate</Label>
+                <Input
+                  id="edit-license-plate"
+                  value={newVehicleLicensePlate}
+                  onChange={(e) => setNewVehicleLicensePlate(e.target.value)}
+                  placeholder="Enter license plate"
+                />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="edit-license-type-name">Name</Label>
+                <Input
+                  id="edit-license-type-name"
+                  value={newLicenseTypeLabel}
+                  onChange={(e) => setNewLicenseTypeLabel(e.target.value)}
+                  placeholder="Enter license type"
+                />
+              </div>
+            </div>
+          )}
           <DialogFooter>
-            <Button variant="outline" onClick={handleCancelEditExamLocation}>
+            <Button
+              variant="outline"
+              onClick={editingLocation ? handleCancelEditExamLocation : editingVehicle ? handleCancelEditVehicle : handleCancelEditLicenseType}
+            >
               Cancel
             </Button>
-            <Button onClick={handleSaveEditExamLocation}>Save</Button>
+            <Button onClick={editingLocation ? handleSaveEditExamLocation : editingVehicle ? handleSaveEditVehicle : handleSaveEditLicenseType}>
+              Save
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

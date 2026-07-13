@@ -5,31 +5,22 @@ type PrintBookedClassesOptions = {
   studentName: string
   classes: BookedClass[]
   getInstructorName: (instructorId: string) => string
-  examLocations?: { id: string; name: string; address: string }[]
 }
 
 export function printBookedClasses({
   studentName,
   classes,
   getInstructorName,
-  examLocations = [],
 }: PrintBookedClassesOptions) {
   const rows = classes
     .map(
       (bookedClass) => {
-        const location = bookedClass.classType === "pruefung" && bookedClass.examLocationId
-          ? (() => {
-              const loc = examLocations.find((loc) => loc.id === bookedClass.examLocationId)
-              return loc ? `${loc.name}, ${loc.address}` : "Fahrschule DriveCity"
-            })()
-          : "Fahrschule DriveCity"
         return `
         <tr>
           <td>${formatDate(bookedClass.date)}</td>
           <td>${formatTimeRange(bookedClass.startTime, bookedClass.endTime)}</td>
           <td>${getInstructorName(bookedClass.instructorId)}</td>
           <td>${formatLessonClassType(bookedClass.classType)}</td>
-          <td>${location}</td>
         </tr>
       `
       }
@@ -38,7 +29,7 @@ export function printBookedClasses({
 
   const emptyRow = `
     <tr>
-      <td colspan="5" style="text-align:center;color:#666;padding:24px;">
+      <td colspan="4" style="text-align:center;color:#666;padding:24px;">
         Keine Unterrichtsstunden vorhanden.
       </td>
     </tr>
@@ -48,8 +39,6 @@ export function printBookedClasses({
   if (!printWindow) {
     return
   }
-
-  const logoUrl = `${window.location.origin}/drive-city-logo-light.png`
 
   printWindow.document.write(`
     <!DOCTYPE html>
@@ -78,19 +67,14 @@ export function printBookedClasses({
             margin-bottom: 32px;
             text-align: center;
           }
-          .logo img {
-            height: 100px;
-            margin: 0 auto;
-          }
-          .phone {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #374151;
-            margin-top: -8px;
+          .logo {
+            font-family: 'Outfit', 'DM Sans', Arial, sans-serif;
+            font-size: 64px;
+            line-height: 1;
+            font-weight: 900;
+            color: #000000;
+            text-align: center;
+            margin-bottom: 12px;
           }
           .greeting {
             font-family: 'Outfit', sans-serif;
@@ -141,15 +125,7 @@ export function printBookedClasses({
       </head>
       <body>
         <div class="header">
-          <div class="logo">
-            <img src="${logoUrl}" alt="DriveCity Logo" />
-          </div>
-          <div class="phone">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-            </svg>
-            <span>+49 30 28675077</span>
-          </div>
+          <div class="logo" aria-label="Drive City">DC</div>
         </div>
 
         <h1 class="greeting">Hallo, ${studentName}</h1>
@@ -167,7 +143,6 @@ export function printBookedClasses({
               <th>Zeit</th>
               <th>Fahrlehrer</th>
               <th>Kursname</th>
-              <th>Niederlassung</th>
             </tr>
           </thead>
           <tbody>

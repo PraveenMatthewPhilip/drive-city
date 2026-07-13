@@ -21,7 +21,7 @@ import {
 import { formatRegistrationType, formatStatus } from "@/lib/format"
 import type {
   Instructor,
-  LicenseType,
+  LicenseTypeOption,
   PersonStatus,
   RegistrationType,
   Student,
@@ -30,28 +30,33 @@ import { PlusIcon } from "lucide-react"
 
 type AddStudentDialogProps = {
   instructors: Instructor[]
+  licenseTypes: LicenseTypeOption[]
   onAdd: (student: Student) => void
 }
 
-const emptyForm = {
+const createEmptyForm = (licenseTypes: LicenseTypeOption[]) => ({
   firstName: "",
   lastName: "",
   status: "active" as PersonStatus,
   registrationType: "new" as RegistrationType,
-  licenseType: "class-b" as LicenseType,
+  licenseType: licenseTypes[0]?.id ?? "",
   defaultInstructorId: "",
-}
+})
 
-export function AddStudentDialog({ instructors, onAdd }: AddStudentDialogProps) {
+export function AddStudentDialog({
+  instructors,
+  licenseTypes,
+  onAdd,
+}: AddStudentDialogProps) {
   const [open, setOpen] = useState(false)
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState(() => createEmptyForm(licenseTypes))
 
-  const resetForm = () => setForm(emptyForm)
+  const resetForm = () => setForm(createEmptyForm(licenseTypes))
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
 
-    if (!form.firstName.trim() || !form.lastName.trim()) {
+    if (!form.firstName.trim() || !form.lastName.trim() || !form.licenseType) {
       return
     }
 
@@ -175,19 +180,21 @@ export function AddStudentDialog({ instructors, onAdd }: AddStudentDialogProps) 
                 onValueChange={(value) =>
                   setForm((current) => ({
                     ...current,
-                    licenseType: value as LicenseType,
+                    licenseType: value ?? "",
                   }))
                 }
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select license type">
-                    {form.licenseType === "class-b" && "Class B"}
-                    {form.licenseType === "class-b197" && "Class B197"}
+                    {licenseTypes.find((licenseType) => licenseType.id === form.licenseType)?.label}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="class-b">Class B</SelectItem>
-                  <SelectItem value="class-b197">Class B197</SelectItem>
+                  {licenseTypes.map((licenseType) => (
+                    <SelectItem key={licenseType.id} value={licenseType.id}>
+                      {licenseType.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

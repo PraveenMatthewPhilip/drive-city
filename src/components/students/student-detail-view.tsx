@@ -28,11 +28,12 @@ import {
   formatTimeRange,
   formatVehicleType,
 } from "@/lib/format"
+import { calculateProgress } from "@/lib/license-requirements"
 import { printBookedClasses } from "@/lib/print-booked-classes"
 import { cn } from "@/lib/utils"
 import type { BookedClass, ClassStatusFilter, LessonClassType } from "@/types/classes"
-import type { Instructor, Student } from "@/types/people"
-import { EuroIcon, PrinterIcon } from "lucide-react"
+import type { Instructor, LicenseTypeOption, Student } from "@/types/people"
+import { CheckIcon, EuroIcon, PrinterIcon } from "lucide-react"
 
 function calculateClassHours(startTime: string, endTime: string): number {
   const [startHours, startMinutes] = startTime.split(':').map(Number)
@@ -47,6 +48,7 @@ type StudentDetailViewProps = {
   bookedClasses: BookedClass[]
   instructors: Instructor[]
   examLocations?: { id: string; name: string; address: string }[]
+  licenseTypes: LicenseTypeOption[]
   onBack: () => void
   onUpdateStudent: (student: Student) => void
 }
@@ -78,6 +80,7 @@ export function StudentDetailView({
   bookedClasses,
   instructors,
   examLocations = [],
+  licenseTypes,
   onBack,
   onUpdateStudent,
 }: StudentDetailViewProps) {
@@ -117,6 +120,21 @@ export function StudentDetailView({
       .reduce((sum, c) => sum + calculateClassHours(c.startTime, c.endTime), 0)
     return { completed: completedHours, planned: plannedHours }
   }, [bookedClasses, classTypeFilter])
+
+  const licenseProgress = useMemo(() => {
+    const completedClasses = bookedClasses
+      .filter((c) => c.status === "completed")
+      .map((c) => ({
+        classType: c.classType,
+        durationMinutes: calculateClassHours(c.startTime, c.endTime) * 60,
+      }))
+
+    return calculateProgress(
+      student.licenseType,
+      student.registrationType,
+      completedClasses
+    )
+  }, [bookedClasses, student.licenseType, student.registrationType])
 
   const instructorName = (instructorId: string | null) => {
     if (!instructorId) {
@@ -170,7 +188,7 @@ export function StudentDetailView({
           />
           <DetailField
             label="License type"
-            value={formatLicenseType(student.licenseType)}
+            value={formatLicenseType(student.licenseType, licenseTypes)}
           />
           <DetailField
             label="Instructor"
@@ -219,6 +237,73 @@ export function StudentDetailView({
           )}
         </div>
       </section>
+
+      {licenseProgress.totalMinimumHours > 0 && (
+        <section className="space-y-4">
+          <h2 className="font-heading text-lg font-medium">License requirements</h2>
+          <div className="rounded-2xl border border-border bg-muted/20 p-4">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Minimum required hours</p>
+                <p className="text-2xl font-semibold">
+                  {licenseProgress.totalMinimumHours}h
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-muted-foreground">Completed</p>
+                <p className="text-2xl font-semibold">
+                  {licenseProgress.totalCompletedHours.toFixed(1)}h
+                </p>
+              </div>
+            </div>
+            <div className="mb-4 space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Overall progress</span>
+                <span className="font-medium">
+                  {licenseProgress.overallProgressPercentage.toFixed(0)}%
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-border">
+                <div
+                  className={cn(
+                    "h-full transition-all",
+                    licenseProgress.isComplete ? "bg-emerald-600" : "bg-primary"
+                  )}
+                  style={{ width: `${licenseProgress.overallProgressPercentage}%` }}
+                />
+              </div>
+            </div>
+            <div className="space-y-3">
+              {licenseProgress.requirements.map((req) => (
+                <div key={req.classType} className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2">
+                      {req.isComplete && (
+                        <CheckIcon className="size-4 text-emerald-600" />
+                      )}
+                      <span className={cn(req.isComplete && "text-emerald-600")}>
+                        {req.description}
+                      </span>
+                    </div>
+                    <span className="text-muted-foreground">
+                      {req.completedHours.toFixed(1)}h / {req.minimumHours}h
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+                    <div
+                      className={cn(
+                        "h-full transition-all",
+                        req.isComplete ? "bg-emerald-600" : "bg-primary"
+                      )}
+                      style={{ width: `${req.progressPercentage}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -307,6 +392,7 @@ export function StudentDetailView({
       <EditStudentDialog
         student={student}
         instructors={instructors}
+        licenseTypes={licenseTypes}
         open={editOpen}
         onOpenChange={setEditOpen}
         onSave={onUpdateStudent}

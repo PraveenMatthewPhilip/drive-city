@@ -23,11 +23,12 @@ import {
 } from "@/components/ui/table"
 import { formatDate, formatLicenseType, formatRegistrationType } from "@/lib/format"
 import { ArrowUpDownIcon, Columns2Icon, SearchIcon } from "lucide-react"
-import type { Instructor, Student } from "@/types/people"
+import type { Instructor, LicenseTypeOption, Student } from "@/types/people"
 
 type StudentsViewProps = {
   students: Student[]
   instructors: Instructor[]
+  licenseTypes: LicenseTypeOption[]
   onAddStudent?: (student: Student) => void
   onUpdateStudent: (student: Student) => void
   onSelectStudent: (studentId: string) => void
@@ -49,6 +50,7 @@ type ColumnVisibility = {
 export function StudentsView({
   students,
   instructors,
+  licenseTypes,
   onAddStudent,
   onUpdateStudent,
   onSelectStudent,
@@ -126,7 +128,11 @@ export function StudentsView({
           Students
         </h1>
         {onAddStudent ? (
-          <AddStudentDialog instructors={instructors} onAdd={onAddStudent} />
+          <AddStudentDialog
+            instructors={instructors}
+            licenseTypes={licenseTypes}
+            onAdd={onAddStudent}
+          />
         ) : null}
       </div>
 
@@ -349,7 +355,7 @@ export function StudentsView({
                   )}
                   {columnVisibility.licenseType && (
                     <TableCell>
-                      {formatLicenseType(student.licenseType)}
+                      {formatLicenseType(student.licenseType, licenseTypes)}
                     </TableCell>
                   )}
                   <TableCell
@@ -373,6 +379,7 @@ export function StudentsView({
         <EditStudentDialog
           student={editingStudent}
           instructors={instructors}
+          licenseTypes={licenseTypes}
           open
           onOpenChange={(open) => {
             if (!open) {

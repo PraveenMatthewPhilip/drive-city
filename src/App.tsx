@@ -24,8 +24,9 @@ import {
   saveAuthSession,
   type AuthSession,
 } from "@/lib/auth"
+import { DEFAULT_LICENSE_TYPES } from "@/lib/license-types"
 import type { BookedClass, InstructorVacation } from "@/types/classes"
-import type { Admin, Instructor, Student } from "@/types/people"
+import type { Admin, Instructor, LicenseTypeOption, Student } from "@/types/people"
 
 type UserPanel = "profile" | "accounts" | "settings" | null
 
@@ -51,6 +52,12 @@ function DriveCityApp({
   >(sampleInstructorVacations)
   const [examLocations, setExamLocations] = useState<
     { id: string; name: string; address: string }[]
+  >([])
+  const [licenseTypes, setLicenseTypes] = useState<LicenseTypeOption[]>(
+    DEFAULT_LICENSE_TYPES
+  )
+  const [vehicles, setVehicles] = useState<
+    { id: string; name: string; licensePlate: string }[]
   >([])
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
@@ -177,6 +184,10 @@ function DriveCityApp({
               onBack={closeUserPanel}
               examLocations={examLocations}
               onExamLocationsChange={setExamLocations}
+              licenseTypes={licenseTypes}
+              onLicenseTypesChange={setLicenseTypes}
+              vehicles={vehicles}
+              onVehiclesChange={setVehicles}
             />
           )
         }
@@ -254,6 +265,7 @@ function DriveCityApp({
                   bookedClasses={studentBookings}
                   instructors={instructors}
                   examLocations={examLocations}
+                  licenseTypes={licenseTypes}
                   onBack={() => setSelectedStudentId(null)}
                   onUpdateStudent={(student) =>
                     setStudents((current) =>
@@ -270,6 +282,7 @@ function DriveCityApp({
               <StudentsView
                 students={students}
                 instructors={instructors}
+                licenseTypes={licenseTypes}
                 onAddStudent={
                   isAdmin
                     ? (student) =>
@@ -295,12 +308,16 @@ function DriveCityApp({
                 students={students}
                 instructors={calendarInstructors}
                 examLocations={examLocations}
+                vehicles={vehicles}
                 scopedInstructorId={sessionInstructorId}
-                onAddBooking={(booking) =>
-                  setBookedClasses((current) => [
-                    ...current,
-                    { ...booking, id: crypto.randomUUID() },
-                  ])
+                onAddBooking={
+                  isAdmin
+                    ? (booking) =>
+                        setBookedClasses((current) => [
+                          ...current,
+                          { ...booking, id: crypto.randomUUID() },
+                        ])
+                    : undefined
                 }
                 onAddVacation={
                   isAdmin
