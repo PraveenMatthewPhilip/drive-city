@@ -12,15 +12,8 @@ import {
   getCalendarPeriodLabel,
 } from "@/components/calendar/calendar-view-mode-tabs"
 import { MonthCalendar } from "@/components/calendar/month-calendar"
-import { VacationDialog, type VacationDraft } from "@/components/calendar/vacation-dialog"
 import { WeekCalendar } from "@/components/calendar/week-calendar"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   CALENDAR_FILTER_ALL,
   defaultCalendarFilters,
@@ -48,7 +41,7 @@ import {
 import type { BookedClass, InstructorVacation } from "@/types/classes"
 import type { CalendarViewMode } from "@/types/calendar"
 import type { Instructor, Student } from "@/types/people"
-import { ChevronLeftIcon, ChevronRightIcon, FilterIcon, MoreVerticalIcon, PlusIcon, TreePalmIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, FilterIcon, PlusIcon } from "lucide-react"
 
 type CalendarViewProps = {
   bookedClasses: BookedClass[]
@@ -80,15 +73,6 @@ function createDefaultDraft(date: Date, studentId?: string, instructorId?: strin
   }
 }
 
-function createDefaultVacationDraft(date: Date): VacationDraft {
-  const dateKey = toDateKey(date)
-
-  return {
-    startDate: dateKey,
-    endDate: dateKey,
-  }
-}
-
 type BookingDialogState =
   | { type: "closed" }
   | {
@@ -98,12 +82,8 @@ type BookingDialogState =
     }
   | { type: "view"; booking: BookedClass }
   | { type: "edit"; booking: BookedClass }
-
-type VacationDialogState =
-  | { type: "closed" }
-  | { type: "create"; draft: VacationDraft }
-  | { type: "view"; vacation: InstructorVacation }
-  | { type: "edit"; vacation: InstructorVacation }
+  | { type: "view-vacation"; vacation: InstructorVacation }
+  | { type: "edit-vacation"; vacation: InstructorVacation }
 
 export function CalendarView({
   bookedClasses,
@@ -123,7 +103,6 @@ export function CalendarView({
 }: CalendarViewProps) {
   const canAddClass = Boolean(onAddBooking)
   const canEditBooking = Boolean(onUpdateBooking)
-  const canManageVacations = Boolean(onAddVacation)
   const canEditVacation = Boolean(onUpdateVacation)
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>(
@@ -131,9 +110,6 @@ export function CalendarView({
   )
   const [focusedDate, setFocusedDate] = useState(() => startOfDay(new Date()))
   const [bookingDialog, setBookingDialog] = useState<BookingDialogState>({
-    type: "closed",
-  })
-  const [vacationDialog, setVacationDialog] = useState<VacationDialogState>({
     type: "closed",
   })
   const [calendarFilters, setCalendarFilters] =
@@ -198,29 +174,23 @@ export function CalendarView({
   }, [bookingDialog, bookedClasses])
 
   const activeDialogVacation = useMemo(() => {
-    if (vacationDialog.type !== "view" && vacationDialog.type !== "edit") {
+    if (
+      bookingDialog.type !== "view-vacation" &&
+      bookingDialog.type !== "edit-vacation"
+    ) {
       return null
     }
 
     return (
-      instructorVacations.find((item) => item.id === vacationDialog.vacation.id) ??
-      vacationDialog.vacation
+      instructorVacations.find(
+        (item) => item.id === bookingDialog.vacation.id
+      ) ?? bookingDialog.vacation
     )
-  }, [vacationDialog, instructorVacations])
+  }, [bookingDialog, instructorVacations])
 
   const handleBookingDialogOpenChange = (open: boolean) => {
     if (!open) {
       setBookingDialog({ type: "closed" })
-
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur()
-      }
-    }
-  }
-
-  const handleVacationDialogOpenChange = (open: boolean) => {
-    if (!open) {
-      setVacationDialog({ type: "closed" })
 
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur()
@@ -240,17 +210,6 @@ export function CalendarView({
     })
   }
 
-  const openCreateVacationDialog = (draft: VacationDraft) => {
-    if (!canManageVacations) {
-      return
-    }
-
-    setVacationDialog({
-      type: "create",
-      draft,
-    })
-  }
-
   const openViewDialog = (entryId: string) => {
     const entry = resolvedBookings.find((item) => item.id === entryId)
 
@@ -259,8 +218,8 @@ export function CalendarView({
       const vacation = instructorVacations.find((item) => item.id === vacationId)
 
       if (vacation) {
-        setVacationDialog({
-          type: "view",
+        setBookingDialog({
+          type: "view-vacation",
           vacation,
         })
       }
@@ -384,7 +343,7 @@ export function CalendarView({
   return (
     <>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-4 bg-background py-2">
           <div className="space-y-1 min-h-[3.5rem]">
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
               Calendar
@@ -440,17 +399,6 @@ export function CalendarView({
                   <PlusIcon />
                   New class
                 </Button>
-              ) : null}
-              {canManageVacations ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm"><MoreVerticalIcon /></Button>} />
-                  <DropdownMenuContent align="end" className="w-full sm:w-auto">
-                    <DropdownMenuItem onClick={() => openCreateVacationDialog(createDefaultVacationDraft(focusedDate))}>
-                      <TreePalmIcon />
-                      Add vacation
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
               ) : null}
             </div>
           </div>
@@ -510,6 +458,10 @@ export function CalendarView({
             ? `view-${bookingDialog.booking.id}`
             : bookingDialog.type === "edit"
               ? `edit-${bookingDialog.booking.id}`
+            : bookingDialog.type === "view-vacation"
+              ? `view-vacation-${bookingDialog.vacation.id}`
+            : bookingDialog.type === "edit-vacation"
+              ? `edit-vacation-${bookingDialog.vacation.id}`
             : bookingDialog.type === "create"
               ? bookingDialog.duplicateFrom
                 ? `duplicate-${bookingDialog.duplicateFrom.id}`
@@ -523,15 +475,20 @@ export function CalendarView({
             ? "view"
             : bookingDialog.type === "edit"
               ? "edit"
+            : bookingDialog.type === "view-vacation"
+              ? "view"
+            : bookingDialog.type === "edit-vacation"
+              ? "edit"
               : "create"
         }
-        canEdit={canEditBooking}
+        canEdit={canEditBooking || canEditVacation}
         students={students}
         instructors={instructors}
         examLocations={examLocations}
         vehicles={vehicles}
         lockedInstructorId={scopedInstructorId}
         booking={activeDialogBooking}
+        vacation={activeDialogVacation}
         allBookings={bookedClasses}
         duplicateFrom={
           bookingDialog.type === "create" ? bookingDialog.duplicateFrom : null
@@ -542,7 +499,7 @@ export function CalendarView({
             : createDefaultDraft(focusedDate)
         }
         onEnterEdit={
-          canEditBooking
+          canEditBooking || canEditVacation
             ? () => {
                 if (bookingDialog.type === "view" && activeDialogBooking) {
                   setBookingDialog({
@@ -550,16 +507,28 @@ export function CalendarView({
                     booking: activeDialogBooking,
                   })
                 }
+                if (bookingDialog.type === "view-vacation" && activeDialogVacation) {
+                  setBookingDialog({
+                    type: "edit-vacation",
+                    vacation: activeDialogVacation,
+                  })
+                }
               }
             : undefined
         }
         onCancelEdit={
-          bookingDialog.type === "edit"
+          bookingDialog.type === "edit" || bookingDialog.type === "edit-vacation"
             ? () => {
                 if (bookingDialog.type === "edit" && activeDialogBooking) {
                   setBookingDialog({
                     type: "view",
                     booking: activeDialogBooking,
+                  })
+                }
+                if (bookingDialog.type === "edit-vacation" && activeDialogVacation) {
+                  setBookingDialog({
+                    type: "view-vacation",
+                    vacation: activeDialogVacation,
                   })
                 }
               }
@@ -569,63 +538,9 @@ export function CalendarView({
         onCreate={onAddBooking ?? (() => undefined)}
         onUpdate={onUpdateBooking}
         onDelete={onDeleteBooking}
-      />
-
-      <VacationDialog
-        key={
-          vacationDialog.type === "view"
-            ? `view-${vacationDialog.vacation.id}`
-            : vacationDialog.type === "edit"
-              ? `edit-${vacationDialog.vacation.id}`
-            : vacationDialog.type === "create"
-              ? "create"
-              : "closed"
-        }
-        open={vacationDialog.type !== "closed"}
-        onOpenChange={handleVacationDialogOpenChange}
-        mode={
-          vacationDialog.type === "view"
-            ? "view"
-            : vacationDialog.type === "edit"
-              ? "edit"
-              : "create"
-        }
-        canEdit={canEditVacation}
-        instructors={instructors}
-        lockedInstructorId={scopedInstructorId}
-        vacation={activeDialogVacation}
-        initialDraft={
-          vacationDialog.type === "create"
-            ? vacationDialog.draft
-            : createDefaultVacationDraft(focusedDate)
-        }
-        onEnterEdit={
-          canEditVacation
-            ? () => {
-                if (vacationDialog.type === "view" && activeDialogVacation) {
-                  setVacationDialog({
-                    type: "edit",
-                    vacation: activeDialogVacation,
-                  })
-                }
-              }
-            : undefined
-        }
-        onCancelEdit={
-          vacationDialog.type === "edit"
-            ? () => {
-                if (vacationDialog.type === "edit" && activeDialogVacation) {
-                  setVacationDialog({
-                    type: "view",
-                    vacation: activeDialogVacation,
-                  })
-                }
-              }
-            : undefined
-        }
-        onCreate={onAddVacation ?? (() => undefined)}
-        onUpdate={onUpdateVacation ?? (() => undefined)}
-        onDelete={onDeleteVacation ?? (() => undefined)}
+        onCreateVacation={onAddVacation}
+        onUpdateVacation={onUpdateVacation}
+        onDeleteVacation={onDeleteVacation}
       />
     </>
   )

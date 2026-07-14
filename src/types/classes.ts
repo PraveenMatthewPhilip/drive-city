@@ -9,7 +9,9 @@ export type LessonClassType =
   | "autobahnfahrt"
   | "uberlandfahrt"
   | "fahruebungsstunde"
+  | "manual"
   | "pruefung"
+  | "theory"
   | "custom"
 
 export type BookedClass = {
@@ -24,6 +26,7 @@ export type BookedClass = {
   vehicleType: VehicleType
   vehicleId?: string
   classType: LessonClassType
+  className?: string
   examLocationId?: string
   notes: string
   examNotes?: string

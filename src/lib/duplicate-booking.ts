@@ -8,6 +8,7 @@ export type DuplicateBookingForm = {
   endTime: string
   vehicleType: BookedClass["vehicleType"]
   classType: BookedClass["classType"]
+  className: string
   notes: string
   examNotes: string
   status: ClassStatus
@@ -45,6 +46,9 @@ export function createDuplicateBookingForm(
   const duration = calculateDuration(booking.startTime, booking.endTime)
   const endTime = addMinutesToTime(time, duration)
 
+  const isLegacyTheory =
+    booking.classType === "custom" && booking.notes.trim() === "Theorie"
+
   return {
     studentId: booking.studentId,
     instructorId: booking.instructorId,
@@ -52,7 +56,8 @@ export function createDuplicateBookingForm(
     startTime: time,
     endTime,
     vehicleType: booking.vehicleType,
-    classType: booking.classType,
+    classType: isLegacyTheory ? "theory" : booking.classType,
+    className: booking.className || "",
     notes: booking.notes,
     examNotes: "",
     status: "scheduled",

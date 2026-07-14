@@ -47,7 +47,6 @@ type StudentDetailViewProps = {
   student: Student
   bookedClasses: BookedClass[]
   instructors: Instructor[]
-  examLocations?: { id: string; name: string; address: string }[]
   licenseTypes: LicenseTypeOption[]
   onBack: () => void
   onUpdateStudent: (student: Student) => void
@@ -79,7 +78,6 @@ export function StudentDetailView({
   student,
   bookedClasses,
   instructors,
-  examLocations = [],
   licenseTypes,
   onBack,
   onUpdateStudent,
@@ -136,6 +134,32 @@ export function StudentDetailView({
     )
   }, [bookedClasses, student.licenseType, student.registrationType])
 
+  const filteredRequirements = useMemo(() => {
+    if (classTypeFilter === "all") {
+      return licenseProgress.requirements
+    }
+    return licenseProgress.requirements.filter((req) => req.classType === classTypeFilter)
+  }, [licenseProgress, classTypeFilter])
+
+  const filteredRequiredHours = useMemo(() => {
+    return filteredRequirements.reduce((total, req) => total + req.minimumHours, 0)
+  }, [filteredRequirements])
+
+  const filteredCompletedHours = useMemo(() => {
+    return filteredRequirements.reduce((total, req) => total + req.completedHours, 0)
+  }, [filteredRequirements])
+
+  const filteredRemainingHours = useMemo(() => {
+    return Math.max(0, filteredRequiredHours - filteredCompletedHours)
+  }, [filteredCompletedHours, filteredRequiredHours])
+
+  const filteredOverallProgress = useMemo(() => {
+    if (filteredRequiredHours === 0) return 0
+    return Math.min((filteredCompletedHours / filteredRequiredHours) * 100, 100)
+  }, [filteredCompletedHours, filteredRequiredHours])
+
+  const filteredIsComplete = filteredCompletedHours >= filteredRequiredHours
+
   const instructorName = (instructorId: string | null) => {
     if (!instructorId) {
       return "None"
@@ -152,7 +176,6 @@ export function StudentDetailView({
       studentName: `${student.firstName} ${student.lastName}`,
       classes: filteredClasses,
       getInstructorName: (instructorId) => instructorName(instructorId),
-      examLocations,
     })
   }
 
@@ -199,11 +222,15 @@ export function StudentDetailView({
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-heading text-lg font-medium">Hours progress</h2>
+          <h2 className="font-heading text-lg font-medium">
+            {licenseProgress.totalMinimumHours > 0
+              ? "Hours & license requirements"
+              : "Hours progress"}
+          </h2>
           <ClassTypeFilterTabs value={classTypeFilter} onChange={setClassTypeFilter} />
         </div>
         <div className="rounded-2xl border border-border bg-muted/20 p-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Completed</p>
               <p className="text-2xl font-semibold">
@@ -216,94 +243,90 @@ export function StudentDetailView({
                 {hoursProgress.planned.toFixed(1)}h
               </p>
             </div>
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Required</p>
+              <p className="text-2xl font-semibold">
+                {filteredRequiredHours}h
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground">Remaining</p>
+              <p className="text-2xl font-semibold">
+                {filteredRemainingHours.toFixed(1)}h
+              </p>
+            </div>
           </div>
-          {hoursProgress.completed + hoursProgress.planned > 0 && (
-            <div className="mt-4 space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Total progress</span>
-                <span className="font-medium">
-                  {((hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100).toFixed(0)}%
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-border">
-                <div
-                  className="h-full bg-primary transition-all"
-                  style={{
-                    width: `${(hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100}%`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
 
-      {licenseProgress.totalMinimumHours > 0 && (
-        <section className="space-y-4">
-          <h2 className="font-heading text-lg font-medium">License requirements</h2>
-          <div className="rounded-2xl border border-border bg-muted/20 p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Minimum required hours</p>
-                <p className="text-2xl font-semibold">
-                  {licenseProgress.totalMinimumHours}h
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-muted-foreground">Completed</p>
-                <p className="text-2xl font-semibold">
-                  {licenseProgress.totalCompletedHours.toFixed(1)}h
-                </p>
-              </div>
-            </div>
-            <div className="mb-4 space-y-2">
+          {filteredRequirements.length > 0 ? (
+            <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Overall progress</span>
                 <span className="font-medium">
-                  {licenseProgress.overallProgressPercentage.toFixed(0)}%
+                  {filteredOverallProgress.toFixed(0)}%
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-border">
                 <div
                   className={cn(
                     "h-full transition-all",
-                    licenseProgress.isComplete ? "bg-emerald-600" : "bg-primary"
+                    filteredIsComplete ? "bg-emerald-600" : "bg-primary"
                   )}
-                  style={{ width: `${licenseProgress.overallProgressPercentage}%` }}
+                  style={{ width: `${filteredOverallProgress}%` }}
                 />
               </div>
-            </div>
-            <div className="space-y-3">
-              {licenseProgress.requirements.map((req) => (
-                <div key={req.classType} className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      {req.isComplete && (
-                        <CheckIcon className="size-4 text-emerald-600" />
-                      )}
-                      <span className={cn(req.isComplete && "text-emerald-600")}>
-                        {req.description}
-                      </span>
+              {classTypeFilter !== "all" && (
+                <div className="mt-4 space-y-3">
+                  {filteredRequirements.map((req) => (
+                    <div key={req.classType} className="space-y-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2">
+                          {req.isComplete && (
+                            <CheckIcon className="size-4 text-emerald-600" />
+                          )}
+                          <span className={cn(req.isComplete && "text-emerald-600")}>
+                            {req.description}
+                          </span>
+                        </div>
+                        <span className="text-muted-foreground">
+                          {req.completedHours.toFixed(1)}h / {req.minimumHours}h
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+                        <div
+                          className={cn(
+                            "h-full transition-all",
+                            req.isComplete ? "bg-emerald-600" : "bg-primary"
+                          )}
+                          style={{ width: `${req.progressPercentage}%` }}
+                        />
+                      </div>
                     </div>
-                    <span className="text-muted-foreground">
-                      {req.completedHours.toFixed(1)}h / {req.minimumHours}h
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
-                    <div
-                      className={cn(
-                        "h-full transition-all",
-                        req.isComplete ? "bg-emerald-600" : "bg-primary"
-                      )}
-                      style={{ width: `${req.progressPercentage}%` }}
-                    />
-                  </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          </div>
-        </section>
-      )}
+          ) : (
+            hoursProgress.completed + hoursProgress.planned > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Total progress</span>
+                  <span className="font-medium">
+                    {((hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100).toFixed(0)}%
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-border">
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{
+                      width: `${(hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )
+          )}
+        </div>
+      </section>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

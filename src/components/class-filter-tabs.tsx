@@ -13,6 +13,7 @@ const classTypeTabs: { id: LessonClassType | "all"; label: string }[] = [
   { id: "autobahnfahrt", label: "Autobahnfahrt" },
   { id: "uberlandfahrt", label: "Überlandfahrt" },
   { id: "fahruebungsstunde", label: "Fahrübungstunde" },
+  { id: "manual", label: "Manual gear" },
 ]
 
 type ClassFilterTabsProps = {

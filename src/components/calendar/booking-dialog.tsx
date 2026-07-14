@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react"
 
 import { BookingDetailsPanel } from "@/components/calendar/booking-details-panel"
+import { BookingTypeTabs, type BookingTypeTab } from "@/components/calendar/booking-type-tabs"
+import { VacationDetailsPanel } from "@/components/calendar/vacation-details-panel"
+import { VacationForm } from "@/components/calendar/vacation-form"
 import { StudentAutocomplete } from "@/components/students/student-autocomplete"
 import { Button } from "@/components/ui/button"
 import {
@@ -30,13 +33,13 @@ import { cn } from "@/lib/utils"
 import type {
   BookedClass,
   ClassStatus,
+  InstructorVacation,
   LessonClassType,
   VehicleType,
 } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import { ActionIcon, classActionStyles } from "@/components/class-status-badge"
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
-import { addDays, toDateKey } from "@/lib/calendar"
+import { CheckIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
 const POPULAR_BOOKING_COLORS = [
   "#ef4444",
@@ -72,12 +75,16 @@ type BookingDialogProps = {
   duplicateFrom?: BookedClass | null
   initialDraft?: BookingDraft
   allBookings?: BookedClass[]
+  vacation?: InstructorVacation | null
   onEnterEdit?: () => void
   onCancelEdit?: () => void
   onSelectStudent?: (studentId: string) => void
   onCreate: (booking: Omit<BookedClass, "id">) => void
   onUpdate: (booking: BookedClass) => void
   onDelete: (bookingId: string) => void
+  onCreateVacation?: (vacation: Omit<InstructorVacation, "id">) => void
+  onUpdateVacation?: (vacation: InstructorVacation) => void
+  onDeleteVacation?: (vacationId: string) => void
 }
 
 type BookingForm = {
@@ -89,6 +96,7 @@ type BookingForm = {
   vehicleType: VehicleType
   vehicleId?: string
   classType: LessonClassType
+  className: string
   examLocationId?: string
   notes: string
   examNotes: string
@@ -118,6 +126,7 @@ function createEmptyForm(
     vehicleType: "automatic",
     vehicleId: undefined,
     classType: "fahruebungsstunde",
+    className: "",
     notes: "",
     examNotes: "",
     status: "scheduled",
@@ -128,6 +137,10 @@ function createEmptyForm(
 }
 
 function formFromBooking(booking: BookedClass): BookingForm {
+  const isLegacyTheory =
+    booking.classType === "custom" && booking.notes.trim() === "Theorie"
+  const classType = isLegacyTheory ? "theory" : booking.classType
+
   return {
     studentId: booking.studentId,
     instructorId: booking.instructorId,
@@ -136,7 +149,8 @@ function formFromBooking(booking: BookedClass): BookingForm {
     endTime: booking.endTime,
     vehicleType: booking.vehicleType,
     vehicleId: booking.vehicleId,
-    classType: booking.classType,
+    classType,
+    className: booking.className || "",
     notes: booking.notes,
     examNotes: "",
     status: booking.status,
@@ -201,14 +215,53 @@ export function BookingDialog({
   duplicateFrom,
   initialDraft,
   allBookings = [],
+  vacation,
   onEnterEdit,
   onCancelEdit,
   onSelectStudent,
   onCreate,
   onUpdate,
   onDelete,
+  onCreateVacation,
+  onUpdateVacation,
+  onDeleteVacation,
   canEdit = true,
 }: BookingDialogProps) {
+  const getInitialBookingTypeTab = (
+    vacationProp: InstructorVacation | null | undefined,
+    bookingProp: BookedClass | null | undefined,
+    duplicateFromProp: BookedClass | null | undefined
+  ): BookingTypeTab => {
+    if (vacationProp) return "vacation"
+    const reference = bookingProp ?? duplicateFromProp
+    if (reference?.classType === "theory" || reference?.classType === "custom") {
+      return "other"
+    }
+    return "class"
+  }
+
+  const [bookingTypeTab, setBookingTypeTab] = useState<BookingTypeTab>(
+    getInitialBookingTypeTab(vacation, booking, duplicateFrom)
+  )
+  const [otherClassType, setOtherClassType] = useState<"theory" | "custom">(
+    (() => {
+      const reference = booking ?? duplicateFrom
+      if (reference?.classType === "theory") return "theory"
+      if (reference?.classType === "custom") return "custom"
+      return "theory"
+    })()
+  )
+
+  const handleBookingTypeTabChange = (tab: BookingTypeTab) => {
+    setBookingTypeTab(tab)
+    if (tab === "other") {
+      setForm((current) => ({
+        ...current,
+        classType: otherClassType === "custom" ? "custom" : "theory",
+      }))
+    }
+  }
+
   const [form, setForm] = useState<BookingForm>(() =>
     createInitialBookingForm({
       mode,
@@ -231,7 +284,6 @@ export function BookingDialog({
     : undefined
   const isViewMode = mode === "view"
   const isEditMode = mode === "edit"
-  const [showRecommendedTimes, setShowRecommendedTimes] = useState(false)
   const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
 
   const selectedStudent = students.find((student) => student.id === form.studentId)
@@ -264,98 +316,6 @@ export function BookingDialog({
       remaining: Math.max(0, requirement.minimumHours - requirement.completedHours),
     }
   }
-
-  const availableDates = useMemo(() => {
-    if (!form.instructorId || mode !== "create") return []
-
-    const instructorBookings = allBookings.filter(
-      (b) => b.instructorId === form.instructorId
-    )
-    const today = new Date()
-    const dateSlots: { date: string; times: string[] }[] = []
-
-    for (let i = 0; i < 30 && dateSlots.length < 15; i++) {
-      const date = addDays(today, i)
-      const dateKey = toDateKey(date)
-
-      // Get bookings for this date
-      const dayBookings = instructorBookings.filter((b) => b.date === dateKey)
-
-      // Calculate available time slots (assuming 1.5 hour slots from 6 AM to 8 PM)
-      const availableTimes: string[] = []
-      const startHour = 6
-      const endHour = 20
-      const slotDuration = getClassDuration(form.startTime, form.endTime)
-
-      for (let hour = startHour; hour < endHour; hour++) {
-        const slotStart = `${String(hour).padStart(2, '0')}:00`
-        const slotEnd = addMinutesToTime(slotStart, slotDuration)
-
-        // Check if this slot conflicts with any booking
-        const hasConflict = dayBookings.some((booking) => {
-          const bookingStart = booking.startTime
-          const bookingEnd = booking.endTime
-          return (
-            (slotStart >= bookingStart && slotStart < bookingEnd) ||
-            (slotEnd > bookingStart && slotEnd <= bookingEnd) ||
-            (slotStart <= bookingStart && slotEnd >= bookingEnd)
-          )
-        })
-
-        if (!hasConflict) {
-          availableTimes.push(`${slotStart} - ${slotEnd}`)
-        }
-      }
-
-      // Only add dates that have at least one available slot
-      if (availableTimes.length > 0) {
-        dateSlots.push({ date: dateKey, times: availableTimes })
-      }
-    }
-
-    return dateSlots
-  }, [form.instructorId, form.startTime, form.endTime, allBookings, mode])
-
-  const allAvailableSlots = useMemo(() => {
-    return availableDates.flatMap((slot) =>
-      slot.times.map((time) => ({ date: slot.date, time: time.split(" - ")[0] }))
-    )
-  }, [availableDates])
-
-  const categorizedSlots = useMemo(() => {
-    // Filter slots for the selected date only
-    const slotsForSelectedDate = form.date 
-      ? allAvailableSlots.filter(slot => slot.date === form.date)
-      : allAvailableSlots.slice(0, 15)
-    
-    // If no slots available, return empty
-    if (slotsForSelectedDate.length === 0) {
-      return { morning: [], afternoon: [], evening: [] }
-    }
-    
-    const morning = slotsForSelectedDate.filter(slot => {
-      const hour = parseInt(slot.time.split(":")[0])
-      return hour >= 6 && hour < 12
-    }).slice(0, 3)
-    
-    const afternoon = slotsForSelectedDate.filter(slot => {
-      const hour = parseInt(slot.time.split(":")[0])
-      return hour >= 12 && hour < 18
-    }).slice(0, 3)
-    
-    const evening = slotsForSelectedDate.filter(slot => {
-      const hour = parseInt(slot.time.split(":")[0])
-      return hour >= 18 && hour < 20
-    }).slice(0, 3)
-    
-    return { morning, afternoon, evening }
-  }, [allAvailableSlots, form.date])
-
-  const displayedSlots = allAvailableSlots.slice(0, 5)
-
-  const hasSelectedSlot = form.date && form.startTime && displayedSlots.some(
-    slot => slot.date === form.date && slot.time === form.startTime
-  )
 
   const handleStudentChange = (studentId: string) => {
     setForm((current) => ({
@@ -402,7 +362,11 @@ export function BookingDialog({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
 
-    if (!form.studentId || !form.instructorId) {
+    if (bookingTypeTab === "class" && !form.studentId) {
+      return
+    }
+
+    if (!form.instructorId) {
       return
     }
 
@@ -411,7 +375,7 @@ export function BookingDialog({
     }
 
     const payload = {
-      studentId: form.studentId,
+      studentId: bookingTypeTab === "class" ? form.studentId : "",
       instructorId: lockedInstructorId ?? form.instructorId,
       date: form.date,
       startTime: form.startTime,
@@ -422,6 +386,7 @@ export function BookingDialog({
       vehicleId: form.vehicleId,
       classType: form.classType,
       examLocationId: form.examLocationId,
+      className: form.className.trim() || undefined,
       notes: form.notes.trim(),
       examNotes: form.examNotes.trim(),
       color: form.color,
@@ -471,7 +436,52 @@ export function BookingDialog({
         className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-hidden sm:max-w-lg"
         initialFocus={false}
       >
-        {isViewMode && booking ? (
+        {isViewMode && vacation ? (
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+            <DialogHeader className="shrink-0">
+              <DialogTitle>Vacation details</DialogTitle>
+              <DialogDescription />
+            </DialogHeader>
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <VacationDetailsPanel
+                vacation={vacation}
+                instructor={instructors.find((i) => i.id === vacation.instructorId)}
+              />
+            </div>
+
+            {canEdit ? (
+              <DialogFooter className="!justify-between w-full shrink-0 items-center border-t border-border pt-4">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    if (!vacation || !onDeleteVacation) {
+                      return
+                    }
+                    if (!window.confirm("Delete this vacation? This action cannot be undone.")) {
+                      return
+                    }
+                    onDeleteVacation(vacation.id)
+                    onOpenChange(false)
+                  }}
+                >
+                  <ActionIcon icon={Trash2Icon} />
+                  Delete
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={onEnterEdit}
+                >
+                  <ActionIcon icon={PencilIcon} />
+                  Edit
+                </Button>
+              </DialogFooter>
+            ) : null}
+          </div>
+        ) : isViewMode && booking ? (
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
             <DialogHeader className="shrink-0">
               <DialogTitle>Class details</DialogTitle>
@@ -551,28 +561,70 @@ export function BookingDialog({
             ) : null}
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
-          >
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
             <DialogHeader className="shrink-0">
               <DialogTitle>
                 {isEditMode
                   ? "Edit class"
                   : duplicateFrom
                     ? "Duplicate class"
-                    : "New class"}
+                    : bookingTypeTab === "vacation"
+                      ? "New vacation"
+                      : bookingTypeTab === "other"
+                        ? "New theory"
+                        : "New class"}
               </DialogTitle>
               <DialogDescription className="h-4" />
             </DialogHeader>
 
-            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-4">
-              <StudentAutocomplete
-                students={students}
-                value={form.studentId}
-                onChange={handleStudentChange}
-                required
+            {!isEditMode && !duplicateFrom && (
+              <div className="flex items-center gap-2">
+                <BookingTypeTabs
+                  value={bookingTypeTab}
+                  onChange={handleBookingTypeTabChange}
+                />
+              </div>
+            )}
+
+            {bookingTypeTab === "vacation" ? (
+              <VacationForm
+                mode={mode}
+                instructors={instructors}
+                lockedInstructorId={lockedInstructorId}
+                vacation={vacation}
+                initialDraft={
+                  initialDraft
+                    ? {
+                        startDate: initialDraft.date,
+                        endDate: initialDraft.date,
+                      }
+                    : undefined
+                }
+                onCreate={(payload) => {
+                  onCreateVacation?.(payload)
+                  onOpenChange(false)
+                }}
+                onUpdate={(updated) => {
+                  onUpdateVacation?.(updated)
+                  onOpenChange(false)
+                }}
+                onDelete={onDeleteVacation}
+                onCancel={onCancelEdit}
               />
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
+              >
+                <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-4">
+              {bookingTypeTab === "class" ? (
+                <StudentAutocomplete
+                  students={students}
+                  value={form.studentId}
+                  onChange={handleStudentChange}
+                  required
+                />
+              ) : null}
 
               <div className="grid gap-2">
                 <Label>Instructor</Label>
@@ -613,6 +665,50 @@ export function BookingDialog({
                 )}
               </div>
 
+              {bookingTypeTab !== "class" ? (
+                <>
+                  <div className="grid gap-2">
+                    <Label>Class type</Label>
+                    <Select
+                      value={otherClassType}
+                      onValueChange={(value) => {
+                        setOtherClassType(value as "theory" | "custom")
+                        setForm((current) => ({
+                          ...current,
+                          classType: value as "theory" | "custom",
+                        }))
+                      }}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue>
+                          {otherClassType === "theory" ? "Theory" : "Custom"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="theory">Theory</SelectItem>
+                        <SelectItem value="custom">Custom</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="class-name">Class Name</Label>
+                    <Input
+                      id="class-name"
+                      value={form.className}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          className: event.target.value,
+                        }))
+                      }
+                      placeholder="Enter class name"
+                      required
+                    />
+                  </div>
+                </>
+              ) : null}
+
+              {bookingTypeTab === "other" ? null : (
               <div className="grid gap-2">
                 <Label>Class type</Label>
                 {licenseProgress && licenseProgress.totalMinimumHours > 0 && (
@@ -624,7 +720,7 @@ export function BookingDialog({
                   </div>
                 )}
                 <div className="grid gap-2">
-                  {(["nachfahrt", "autobahnfahrt", "uberlandfahrt", "fahruebungsstunde", "pruefung"] as LessonClassType[]).map((classType) => (
+                  {(["nachfahrt", "autobahnfahrt", "uberlandfahrt", "fahruebungsstunde", "manual", "pruefung"] as LessonClassType[]).map((classType) => (
                     <button
                       key={classType}
                       type="button"
@@ -653,7 +749,9 @@ export function BookingDialog({
                   ))}
                 </div>
               </div>
+              )}
 
+              {bookingTypeTab === "other" ? null : (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label>Vehicle type</Label>
@@ -706,24 +804,26 @@ export function BookingDialog({
                   </Select>
                 </div>
               </div>
+              )}
+
+              <div className="grid gap-2">
+                <Label htmlFor="class-date">Date</Label>
+                <Input
+                  id="class-date"
+                  type="date"
+                  value={form.date}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      date: event.target.value,
+                    }))
+                  }
+                  required
+                  className="relative [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:left-3 pl-8"
+                />
+              </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="class-date">Date</Label>
-                  <Input
-                    id="class-date"
-                    type="date"
-                    value={form.date}
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        date: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                </div>
-
                 <div className="grid gap-2">
                   <Label htmlFor="class-start">Start time</Label>
                   <div className="flex gap-2">
@@ -736,22 +836,27 @@ export function BookingDialog({
                       }
                       required
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowRecommendedTimes(!showRecommendedTimes)}
-                      className="shrink-0 mt-2"
-                      aria-label="Toggle recommended times"
-                    >
-                      {showRecommendedTimes ? (
-                        <ChevronDownIcon className="size-4 text-muted-foreground" />
-                      ) : (
-                        <ChevronRightIcon className="size-4 text-muted-foreground" />
-                      )}
-                    </button>
                   </div>
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="class-end">End time</Label>
+                  <Input
+                    id="class-end"
+                    type="time"
+                    value={form.endTime}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        endTime: event.target.value,
+                      }))
+                    }
+                    required
+                  />
                 </div>
               </div>
 
+              {bookingTypeTab === "other" ? null : (
               <div className="grid gap-2">
                 <Label>Class duration</Label>
                 <div className="grid grid-cols-4 gap-2">
@@ -778,98 +883,8 @@ export function BookingDialog({
                   })}
                 </div>
               </div>
-
-              {mode === "create" && showRecommendedTimes && displayedSlots.length > 0 && !hasSelectedSlot && (
-                <div className="grid grid-cols-3 gap-4 mt-1">
-                  <div className="flex flex-col gap-1">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Morning</div>
-                    {categorizedSlots.morning.slice(0, 3).map((slot) => (
-                      <button
-                        key={`${slot.date}-${slot.time}`}
-                        type="button"
-                        onClick={() => {
-                          const endTime = addMinutesToTime(
-                            slot.time,
-                            getClassDuration(form.startTime, form.endTime)
-                          )
-                          setForm((current) => ({
-                            ...current,
-                            date: slot.date,
-                            startTime: slot.time,
-                            endTime,
-                          }))
-                        }}
-                        className={cn(
-                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
-                          form.date === slot.date && form.startTime === slot.time
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted hover:bg-muted/80"
-                        )}
-                      >
-                        {slot.time}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Afternoon</div>
-                    {categorizedSlots.afternoon.slice(0, 3).map((slot) => (
-                      <button
-                        key={`${slot.date}-${slot.time}`}
-                        type="button"
-                        onClick={() => {
-                          const endTime = addMinutesToTime(
-                            slot.time,
-                            getClassDuration(form.startTime, form.endTime)
-                          )
-                          setForm((current) => ({
-                            ...current,
-                            date: slot.date,
-                            startTime: slot.time,
-                            endTime,
-                          }))
-                        }}
-                        className={cn(
-                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
-                          form.date === slot.date && form.startTime === slot.time
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted hover:bg-muted/80"
-                        )}
-                      >
-                        {slot.time}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Evening</div>
-                    {categorizedSlots.evening.slice(0, 3).map((slot) => (
-                      <button
-                        key={`${slot.date}-${slot.time}`}
-                        type="button"
-                        onClick={() => {
-                          const endTime = addMinutesToTime(
-                            slot.time,
-                            getClassDuration(form.startTime, form.endTime)
-                          )
-                          setForm((current) => ({
-                            ...current,
-                            date: slot.date,
-                            startTime: slot.time,
-                            endTime,
-                          }))
-                        }}
-                        className={cn(
-                          "text-xs px-2 py-1.5 rounded-md transition-colors text-left w-full",
-                          form.date === slot.date && form.startTime === slot.time
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted hover:bg-muted/80"
-                        )}
-                      >
-                        {slot.time}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               )}
+
 
               {form.classType === "pruefung" && (
                 <div className="grid gap-2">
@@ -929,6 +944,7 @@ export function BookingDialog({
                     </SelectContent>
                   </Select>
                 </div>
+                {bookingTypeTab === "other" ? null : (
                 <div className="grid gap-2">
                   <div className="flex items-center justify-center gap-2 pt-4">
                     <Label htmlFor="paid-switch">Paid</Label>
@@ -945,6 +961,7 @@ export function BookingDialog({
                     />
                   </div>
                 </div>
+                )}
               </div>
 
               <div className="grid gap-2">
@@ -1054,7 +1071,9 @@ export function BookingDialog({
             </DialogFooter>
           </form>
         )}
-      </DialogContent>
-    </Dialog>
-  )
+      </div>
+    )}
+  </DialogContent>
+</Dialog>
+)
 }

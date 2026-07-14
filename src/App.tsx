@@ -264,7 +264,6 @@ function DriveCityApp({
                   student={selectedStudent}
                   bookedClasses={studentBookings}
                   instructors={instructors}
-                  examLocations={examLocations}
                   licenseTypes={licenseTypes}
                   onBack={() => setSelectedStudentId(null)}
                   onUpdateStudent={(student) =>

@@ -48,7 +48,9 @@ export function formatLessonClassType(
     | "autobahnfahrt"
     | "uberlandfahrt"
     | "fahruebungsstunde"
+    | "manual"
     | "pruefung"
+    | "theory"
     | "custom"
 ) {
   const labels = {
@@ -56,7 +58,9 @@ export function formatLessonClassType(
     autobahnfahrt: "Autobahnfahrt",
     uberlandfahrt: "Überlandfahrt",
     fahruebungsstunde: "Fahrübungstunde",
+    manual: "Manual gear",
     pruefung: "Prüfung",
+    theory: "Theory",
     custom: "Custom",
   }
 

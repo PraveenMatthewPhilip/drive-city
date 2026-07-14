@@ -80,15 +80,20 @@ export const LICENSE_REQUIREMENTS: LicenseRequirements[] = [
         minimumHours: 3,
         description: "Night/dusk driving",
       },
+      {
+        classType: "manual",
+        minimumHours: 10,
+        description: "Manual transmission training (B197)",
+      },
     ],
-    totalMinimumHours: 12,
+    totalMinimumHours: 22,
   },
   {
     licenseType: "class-b197",
     registrationType: "conversion",
     requirements: [
       {
-        classType: "fahruebungsstunde",
+        classType: "manual",
         minimumHours: 10,
         description: "Manual transmission training (B197 conversion)",
       },

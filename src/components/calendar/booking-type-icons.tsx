@@ -2,8 +2,11 @@ import type { ComponentProps } from "react"
 
 import { gearbox } from "@lucide/lab"
 import {
+  BookOpenIcon,
   CarFrontIcon,
+  CircleHelpIcon,
   ClipboardCheckIcon,
+  Cog,
   Icon,
   MapIcon,
   MoonIcon,
@@ -108,7 +111,10 @@ export function BookingTypeIcons({
     autobahnfahrt: RoadIcon,
     uberlandfahrt: MapIcon,
     fahruebungsstunde: CarFrontIcon,
+    manual: Cog,
     pruefung: ClipboardCheckIcon,
+    theory: BookOpenIcon,
+    custom: CircleHelpIcon,
   }
 
   badges.push(

@@ -3,6 +3,7 @@ import {
   instructorBackgroundColor,
   instructorBorderColor,
 } from "@/lib/calendar"
+import { formatLessonClassType } from "@/lib/format"
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 
@@ -83,21 +84,34 @@ export function resolveBookings(
       return []
     }
 
-    const student = students.find((item) => item.id === booking.studentId)
+    const student = booking.studentId
+      ? students.find((item) => item.id === booking.studentId)
+      : undefined
     const instructor = instructors.find(
       (item) => item.id === booking.instructorId
     )
 
-    if (!student || !instructor) {
+    if (!instructor) {
       return []
     }
+
+    const isClassNameType =
+      booking.classType === "theory" || booking.classType === "custom"
+    const classDisplayName =
+      booking.classType === "theory"
+        ? booking.className || formatLessonClassType("theory")
+        : booking.className || formatLessonClassType("custom")
 
     return [
       {
         id: booking.id,
         kind: "class" as const,
-        studentId: student.id,
-        studentName: `${student.firstName} ${student.lastName}`,
+        studentId: student?.id,
+        studentName: isClassNameType
+          ? classDisplayName
+          : student
+            ? `${student.firstName} ${student.lastName}`
+            : booking.notes.trim() || formatLessonClassType(booking.classType),
         instructorId: instructor.id,
         instructorName: `${instructor.firstName} ${instructor.lastName}`,
         instructorInitials: getInitials(

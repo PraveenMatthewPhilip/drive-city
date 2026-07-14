@@ -26,7 +26,7 @@ export function DayCalendar({
 
   return (
     <div className="rounded-2xl border border-border bg-background">
-      <div className="border-b border-border px-4 py-3 text-center">
+      <div className="sticky top-[4.5rem] z-30 rounded-t-2xl border-b border-border bg-background px-4 py-3 text-center">
         <p className="text-xs text-muted-foreground">
           {new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(date)}
         </p>

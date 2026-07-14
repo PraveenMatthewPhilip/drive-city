@@ -12,6 +12,7 @@ import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import { gearbox } from "@lucide/lab"
 import {
+  BookOpenIcon,
   CarFrontIcon,
   ClipboardCheckIcon,
   MapIcon,
@@ -20,6 +21,7 @@ import {
   CalendarDaysIcon,
   ClockIcon,
   MapPinIcon,
+  type LucideIcon,
 } from "lucide-react"
 
 type BookingDetailsPanelProps = {
@@ -45,33 +47,44 @@ export function BookingDetailsPanel({
     ? `${instructor.firstName} ${instructor.lastName}`
     : "Unknown instructor"
   const notes = booking.notes.trim()
+  const classDisplayName =
+    booking.classType === "theory"
+      ? booking.className || "Theory"
+      : booking.classType === "custom"
+        ? booking.className
+        : null
   const examNotes = booking.examNotes?.trim()
 
-  const classTypeIcons: Record<string, any> = {
+  const classTypeIcons: Record<string, LucideIcon> = {
     nachfahrt: MoonIcon,
     autobahnfahrt: RoadIcon,
     uberlandfahrt: MapIcon,
     fahruebungsstunde: CarFrontIcon,
     pruefung: ClipboardCheckIcon,
+    theory: BookOpenIcon,
   }
   const ClassTypeIcon = classTypeIcons[booking.classType] || CarFrontIcon
 
   return (
     <div className="space-y-4 py-1">
       {/* Student name */}
-      <div className="flex items-center gap-2">
-        {student && onSelectStudent ? (
-          <button
-            type="button"
-            onClick={() => onSelectStudent(booking.studentId)}
-            className="text-lg font-semibold hover:underline focus-visible:underline focus-visible:outline-none"
-          >
-            {studentName}
-          </button>
-        ) : (
-          <h3 className="text-lg font-semibold">{studentName}</h3>
-        )}
-        <div className="flex items-center gap-1">
+      <div className="flex items-start gap-2">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          {classDisplayName ? (
+            <h3 className="text-lg font-semibold">{classDisplayName}</h3>
+          ) : student && onSelectStudent ? (
+            <button
+              type="button"
+              onClick={() => onSelectStudent(booking.studentId)}
+              className="text-lg font-semibold hover:underline focus-visible:underline focus-visible:outline-none text-left"
+            >
+              {studentName}
+            </button>
+          ) : (
+            <h3 className="text-lg font-semibold">{studentName}</h3>
+          )}
+        </div>
+        <div className="flex items-center gap-1 pt-1">
           {booking.paid ? <PaidBadge /> : null}
           <ClassStatusBadge status={booking.status} iconOnly />
         </div>

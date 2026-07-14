@@ -5,8 +5,11 @@ import {
   CALENDAR_END_HOUR,
   CALENDAR_HOUR_HEIGHT,
   CALENDAR_START_HOUR,
+  CALENDAR_TIME_INTERVAL,
   timeToMinutes,
 } from "@/lib/calendar"
+
+const PIXELS_PER_HOUR = CALENDAR_HOUR_HEIGHT * (60 / CALENDAR_TIME_INTERVAL)
 
 export type BookingLayout = {
   top: number
@@ -30,13 +33,13 @@ function getTopAndHeight(startTime: string, endTime: string) {
   const gridEndMinutes = CALENDAR_END_HOUR * 60
 
   const top =
-    ((startMinutes - gridStartMinutes) / 60) * CALENDAR_HOUR_HEIGHT
+    ((startMinutes - gridStartMinutes) / 60) * PIXELS_PER_HOUR
   const height =
-    ((endMinutes - startMinutes) / 60) * CALENDAR_HOUR_HEIGHT
+    ((endMinutes - startMinutes) / 60) * PIXELS_PER_HOUR
 
   const clampedTop = Math.max(0, top)
   const maxHeight =
-    ((gridEndMinutes - gridStartMinutes) / 60) * CALENDAR_HOUR_HEIGHT -
+    ((gridEndMinutes - gridStartMinutes) / 60) * PIXELS_PER_HOUR -
     clampedTop
 
   return {

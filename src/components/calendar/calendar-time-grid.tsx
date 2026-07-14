@@ -1,9 +1,10 @@
-import { Fragment, useMemo, useState, useRef } from "react"
+import { Fragment, useEffect, useMemo, useState, useRef } from "react"
 
 import { DayBookingsOverlay } from "@/components/calendar/day-bookings-overlay"
 import { VacationBar } from "@/components/calendar/vacation-bar"
 import {
   CALENDAR_END_HOUR,
+  CALENDAR_HOUR_HEIGHT,
   CALENDAR_START_HOUR,
   CALENDAR_TIME_INTERVAL,
   formatHourLabel,
@@ -19,7 +20,7 @@ import { useMediaQuery } from "@/lib/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 const timeCellClassName =
-  "box-border sticky left-0 z-50 flex h-16 items-start justify-end border-b border-r border-border bg-background pt-1 pr-2 text-xs text-muted-foreground"
+  "box-border sticky left-0 z-10 flex h-16 items-start justify-end border-b border-r border-border bg-background pt-1 pr-2 text-xs text-muted-foreground"
 
 const slotCellClassName =
   "box-border block h-16 w-full appearance-none border-0 border-b border-r border-border bg-background p-0"
@@ -72,14 +73,23 @@ export function CalendarTimeGrid({
     }
 
     const hoursSinceGridStart = hoursSinceMidnight - CALENDAR_START_HOUR
-    const pixelsPerHour = 64 // h-16 = 64px
+    const pixelsPerHour = CALENDAR_HOUR_HEIGHT * (60 / intervalMinutes)
     const topPosition = hoursSinceGridStart * pixelsPerHour
 
     return {
       top: topPosition,
       dayIndex: todayIndex,
     }
-  }, [dateKeys])
+  }, [dateKeys, intervalMinutes])
+
+  useEffect(() => {
+    if (!currentTimeIndicator || !gridRef.current) return
+
+    const gridTop = gridRef.current.getBoundingClientRect().top + window.scrollY
+    const scrollTarget = gridTop + currentTimeIndicator.top - window.innerHeight / 3
+
+    window.scrollTo({ top: scrollTarget, behavior: "instant" })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSlotMouseDown = (dateKey: string, timeSlot: { hour: number; minute: number }) => {
     if (!selectableMode) return
