@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { AccountsView } from "@/components/accounts/accounts-view"
 import { LoginPage } from "@/components/auth/login-page"
@@ -9,13 +9,7 @@ import { MyProfileView } from "@/components/profile/my-profile-view"
 import { SettingsView } from "@/components/settings/settings-view"
 import { StudentDetailView } from "@/components/students/student-detail-view"
 import { StudentsView } from "@/components/students/students-view"
-import {
-  sampleAdmins,
-  sampleBookedClasses,
-  sampleInstructorVacations,
-  sampleInstructors,
-  sampleStudents,
-} from "@/data/sample-data"
+import { api } from "@/lib/api"
 import {
   clearAuthSession,
   getSessionInstructorId,
@@ -24,7 +18,6 @@ import {
   saveAuthSession,
   type AuthSession,
 } from "@/lib/auth"
-import { DEFAULT_LICENSE_TYPES } from "@/lib/license-types"
 import type { BookedClass, InstructorVacation } from "@/types/classes"
 import type { Admin, Instructor, LicenseTypeOption, Student } from "@/types/people"
 
@@ -41,24 +34,56 @@ function DriveCityApp({
 }) {
   const [activeItem, setActiveItem] = useState<NavItem>("calendar")
   const [userPanel, setUserPanel] = useState<UserPanel>(null)
-  const [students, setStudents] = useState<Student[]>(sampleStudents)
-  const [instructors, setInstructors] =
-    useState<Instructor[]>(sampleInstructors)
-  const [admins, setAdmins] = useState<Admin[]>(sampleAdmins)
-  const [bookedClasses, setBookedClasses] =
-    useState<BookedClass[]>(sampleBookedClasses)
+  const [students, setStudents] = useState<Student[]>([])
+  const [instructors, setInstructors] = useState<Instructor[]>([])
+  const [admins, setAdmins] = useState<Admin[]>([])
+  const [bookedClasses, setBookedClasses] = useState<BookedClass[]>([])
   const [instructorVacations, setInstructorVacations] = useState<
     InstructorVacation[]
-  >(sampleInstructorVacations)
+  >([])
   const [examLocations, setExamLocations] = useState<
     { id: string; name: string; address: string }[]
   >([])
-  const [licenseTypes, setLicenseTypes] = useState<LicenseTypeOption[]>(
-    DEFAULT_LICENSE_TYPES
-  )
+  const [licenseTypes, setLicenseTypes] = useState<LicenseTypeOption[]>([])
   const [vehicles, setVehicles] = useState<
     { id: string; name: string; licensePlate: string }[]
   >([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    Promise.all([
+      api.getStudents(),
+      api.getInstructors(),
+      api.getAdmins(),
+      api.getBookings(),
+      api.getVacations(),
+      api.getLicenseTypes(),
+      api.getExamLocations(),
+      api.getVehicles(),
+    ])
+      .then(
+        ([
+          studentsData,
+          instructorsData,
+          adminsData,
+          bookingsData,
+          vacationsData,
+          licenseTypesData,
+          examLocationsData,
+          vehiclesData,
+        ]) => {
+          setStudents(studentsData)
+          setInstructors(instructorsData)
+          setAdmins(adminsData)
+          setBookedClasses(bookingsData)
+          setInstructorVacations(vacationsData)
+          setLicenseTypes(licenseTypesData)
+          setExamLocations(examLocationsData)
+          setVehicles(vehiclesData)
+        }
+      )
+      .finally(() => setLoading(false))
+  }, [])
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
   )
@@ -183,11 +208,20 @@ function DriveCityApp({
             <SettingsView
               onBack={closeUserPanel}
               examLocations={examLocations}
-              onExamLocationsChange={setExamLocations}
+              onExamLocationsChange={async (locations) => {
+                const updated = await api.updateExamLocations(locations)
+                setExamLocations(updated)
+              }}
               licenseTypes={licenseTypes}
-              onLicenseTypesChange={setLicenseTypes}
+              onLicenseTypesChange={async (types) => {
+                const updated = await api.updateLicenseTypes(types)
+                setLicenseTypes(updated)
+              }}
               vehicles={vehicles}
-              onVehiclesChange={setVehicles}
+              onVehiclesChange={async (v) => {
+                const updated = await api.updateVehicles(v)
+                setVehicles(updated)
+              }}
             />
           )
         }
@@ -202,13 +236,14 @@ function DriveCityApp({
               <InstructorDetailView
                 instructor={selectedInstructor}
                 onBack={() => setSelectedInstructorId(null)}
-                onUpdateInstructor={(instructor) =>
+                onUpdateInstructor={async (instructor) => {
+                  const updated = await api.updateInstructor(instructor)
                   setInstructors((current) =>
                     current.map((item) =>
-                      item.id === instructor.id ? instructor : item
+                      item.id === updated.id ? updated : item
                     )
                   )
-                }
+                }}
               />
             )
           }
@@ -219,29 +254,36 @@ function DriveCityApp({
               admins={admins}
               onAddInstructor={
                 isAdmin
-                  ? (instructor) =>
-                      setInstructors((current) => [...current, instructor])
+                  ? async (instructor) => {
+                      const created = await api.createInstructor(instructor)
+                      setInstructors((current) => [...current, created])
+                    }
                   : undefined
               }
               onAddAdmin={
                 isAdmin
-                  ? (admin) => setAdmins((current) => [...current, admin])
+                  ? async (admin) => {
+                      const created = await api.createAdmin(admin)
+                      setAdmins((current) => [...current, created])
+                    }
                   : undefined
               }
-              onUpdateInstructor={(instructor) =>
+              onUpdateInstructor={async (instructor) => {
+                const updated = await api.updateInstructor(instructor)
                 setInstructors((current) =>
                   current.map((item) =>
-                    item.id === instructor.id ? instructor : item
+                    item.id === updated.id ? updated : item
                   )
                 )
-              }
-              onUpdateAdmin={(admin) =>
+              }}
+              onUpdateAdmin={async (admin) => {
+                const updated = await api.updateAdmin(admin)
                 setAdmins((current) =>
                   current.map((item) =>
-                    item.id === admin.id ? admin : item
+                    item.id === updated.id ? updated : item
                   )
                 )
-              }
+              }}
               onSelectInstructor={setSelectedInstructorId}
               onBack={closeUserPanel}
             />
@@ -266,13 +308,14 @@ function DriveCityApp({
                   instructors={instructors}
                   licenseTypes={licenseTypes}
                   onBack={() => setSelectedStudentId(null)}
-                  onUpdateStudent={(student) =>
+                  onUpdateStudent={async (student) => {
+                    const updated = await api.updateStudent(student)
                     setStudents((current) =>
                       current.map((item) =>
-                        item.id === student.id ? student : item
+                        item.id === updated.id ? updated : item
                       )
                     )
-                  }
+                  }}
                 />
               )
             }
@@ -284,17 +327,20 @@ function DriveCityApp({
                 licenseTypes={licenseTypes}
                 onAddStudent={
                   isAdmin
-                    ? (student) =>
-                        setStudents((current) => [...current, student])
+                    ? async (student) => {
+                        const created = await api.createStudent(student)
+                        setStudents((current) => [...current, created])
+                      }
                     : undefined
                 }
-                onUpdateStudent={(student) =>
+                onUpdateStudent={async (student) => {
+                  const updated = await api.updateStudent(student)
                   setStudents((current) =>
                     current.map((item) =>
-                      item.id === student.id ? student : item
+                      item.id === updated.id ? updated : item
                     )
                   )
-                }
+                }}
                 onSelectStudent={setSelectedStudentId}
               />
             )
@@ -311,50 +357,54 @@ function DriveCityApp({
                 scopedInstructorId={sessionInstructorId}
                 onAddBooking={
                   isAdmin
-                    ? (booking) =>
-                        setBookedClasses((current) => [
-                          ...current,
-                          { ...booking, id: crypto.randomUUID() },
-                        ])
+                    ? async (booking) => {
+                        const created = await api.createBooking(booking)
+                        setBookedClasses((current) => [...current, created])
+                      }
                     : undefined
                 }
                 onAddVacation={
                   isAdmin
-                    ? (vacation) =>
-                        setInstructorVacations((current) => [
-                          ...current,
-                          { ...vacation, id: crypto.randomUUID() },
-                        ])
+                    ? async (vacation) => {
+                        const created = await api.createVacation(vacation)
+                        setInstructorVacations((current) => [...current, created])
+                      }
                     : undefined
                 }
-                onUpdateBooking={(booking) =>
+                onUpdateBooking={async (booking) => {
+                  const updated = await api.updateBooking(booking)
                   setBookedClasses((current) =>
                     current.map((item) =>
-                      item.id === booking.id ? booking : item
+                      item.id === updated.id ? updated : item
                     )
                   )
-                }
+                }}
                 onUpdateVacation={
                   isAdmin
-                    ? (vacation) =>
+                    ? async (vacation) => {
+                        const updated = await api.updateVacation(vacation)
                         setInstructorVacations((current) =>
                           current.map((item) =>
-                            item.id === vacation.id ? vacation : item
+                            item.id === updated.id ? updated : item
                           )
                         )
+                      }
                     : undefined
                 }
-                onDeleteBooking={(bookingId) =>
+                onDeleteBooking={async (bookingId) => {
+                  await api.deleteBooking(bookingId)
                   setBookedClasses((current) =>
                     current.filter((item) => item.id !== bookingId)
                   )
-                }
+                }}
                 onDeleteVacation={
                   isAdmin
-                    ? (vacationId) =>
+                    ? async (vacationId) => {
+                        await api.deleteVacation(vacationId)
                         setInstructorVacations((current) =>
                           current.filter((item) => item.id !== vacationId)
                         )
+                      }
                     : undefined
                 }
                 onSelectStudent={handleSelectStudent}
@@ -372,8 +422,6 @@ export function App() {
   if (!session) {
     return (
       <LoginPage
-        instructors={sampleInstructors}
-        admins={sampleAdmins}
         onLogin={setSession}
       />
     )

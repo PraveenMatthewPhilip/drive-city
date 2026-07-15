@@ -3,33 +3,29 @@ import { useState } from "react"
 import { DriveCityLogo } from "@/components/drive-city-logo"
 import { LoginForm } from "@/components/auth/login-form"
 import { ThemeSwitcher } from "@/components/theme-switcher"
+import { api } from "@/lib/api"
 import {
-  authenticate,
   saveAuthSession,
   type AuthSession,
 } from "@/lib/auth"
-import type { Admin, Instructor } from "@/types/people"
 
 type LoginPageProps = {
-  instructors: Instructor[]
-  admins: Admin[]
   onLogin: (session: AuthSession) => void
 }
 
-export function LoginPage({ instructors, admins, onLogin }: LoginPageProps) {
+export function LoginPage({ onLogin }: LoginPageProps) {
   const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = (loginId: string, password: string) => {
-    const session = authenticate(loginId, password, instructors, admins)
+  const handleSubmit = async (loginId: string, password: string) => {
+    try {
+      const session = await api.login(loginId, password)
 
-    if (!session) {
+      setError(null)
+      saveAuthSession(session)
+      onLogin(session)
+    } catch {
       setError("Invalid login ID or password.")
-      return
     }
-
-    setError(null)
-    saveAuthSession(session)
-    onLogin(session)
   }
 
   return (

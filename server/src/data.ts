@@ -1,0 +1,361 @@
+// In-memory data store — seeded with sample data
+
+export type ClassStatus = "scheduled" | "completed" | "cancelled"
+export type VehicleType = "manual" | "automatic"
+export type LessonClassType =
+  | "nachfahrt"
+  | "autobahnfahrt"
+  | "uberlandfahrt"
+  | "fahruebungsstunde"
+  | "manual"
+  | "pruefung"
+  | "theory"
+  | "custom"
+
+export type PersonStatus = "active" | "passed" | "inactive"
+export type AccountType = "instructor" | "admin"
+export type RegistrationType = "new" | "conversion"
+export type LicenseType = string
+
+export interface BookedClass {
+  id: string
+  studentId: string
+  instructorId: string
+  date: string
+  startTime: string
+  endTime: string
+  status: ClassStatus
+  paid: boolean
+  vehicleType: VehicleType
+  vehicleId?: string
+  classType: LessonClassType
+  className?: string
+  examLocationId?: string
+  notes: string
+  examNotes?: string
+  color: string
+}
+
+export interface InstructorVacation {
+  id: string
+  instructorId: string
+  startDate: string
+  endDate: string
+  startTime: string
+  endTime: string
+  notes: string
+}
+
+export interface Student {
+  id: string
+  firstName: string
+  lastName: string
+  status: PersonStatus
+  registeredDate: string
+  registrationType: RegistrationType
+  licenseType: LicenseType
+  defaultInstructorId: string | null
+}
+
+export interface Instructor {
+  id: string
+  firstName: string
+  lastName: string
+  status: PersonStatus
+  defaultColor: string
+  loginId: string
+  password: string
+  photoUrl?: string
+}
+
+export interface Admin {
+  id: string
+  firstName: string
+  lastName: string
+  status: PersonStatus
+  loginId: string
+  password: string
+}
+
+export interface LicenseTypeOption {
+  id: string
+  label: string
+}
+
+export interface ExamLocation {
+  id: string
+  name: string
+  address: string
+}
+
+export interface Vehicle {
+  id: string
+  name: string
+  licensePlate: string
+}
+
+// ── Seed data ──
+
+const students: Student[] = [
+  {
+    id: "1",
+    firstName: "Emma",
+    lastName: "Johnson",
+    status: "active",
+    registeredDate: "2026-01-12",
+    registrationType: "new",
+    licenseType: "class-b",
+    defaultInstructorId: "1",
+  },
+  {
+    id: "2",
+    firstName: "Liam",
+    lastName: "Chen",
+    status: "passed",
+    registeredDate: "2026-02-03",
+    registrationType: "conversion",
+    licenseType: "class-b197",
+    defaultInstructorId: "2",
+  },
+  {
+    id: "3",
+    firstName: "Sophia",
+    lastName: "Martinez",
+    status: "inactive",
+    registeredDate: "2025-11-20",
+    registrationType: "new",
+    licenseType: "class-b",
+    defaultInstructorId: "1",
+  },
+]
+
+const instructors: Instructor[] = [
+  {
+    id: "1",
+    firstName: "Michael",
+    lastName: "Brooks",
+    status: "active",
+    defaultColor: "#6366f1",
+    loginId: "mbrooks",
+    password: "drive2026",
+  },
+  {
+    id: "2",
+    firstName: "Sarah",
+    lastName: "Patel",
+    status: "active",
+    defaultColor: "#10b981",
+    loginId: "spatel",
+    password: "drive2026",
+  },
+  {
+    id: "3",
+    firstName: "David",
+    lastName: "Nguyen",
+    status: "inactive",
+    defaultColor: "#f59e0b",
+    loginId: "dnguyen",
+    password: "drive2026",
+  },
+]
+
+const admins: Admin[] = [
+  {
+    id: "a1",
+    firstName: "Jordan",
+    lastName: "Lee",
+    status: "active",
+    loginId: "jlee",
+    password: "drive2026",
+  },
+  {
+    id: "a2",
+    firstName: "Priya",
+    lastName: "Shah",
+    status: "active",
+    loginId: "pshah",
+    password: "drive2026",
+  },
+]
+
+const bookedClasses: BookedClass[] = [
+  {
+    id: "c1",
+    studentId: "1",
+    instructorId: "1",
+    date: "2026-07-13",
+    startTime: "09:00",
+    endTime: "10:30",
+    status: "completed",
+    paid: true,
+    vehicleType: "manual",
+    classType: "fahruebungsstunde",
+    notes: "",
+    color: "#6366f1",
+  },
+  {
+    id: "c6",
+    studentId: "2",
+    instructorId: "1",
+    date: "2026-07-14",
+    startTime: "06:00",
+    endTime: "07:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "automatic",
+    classType: "autobahnfahrt",
+    notes: "First motorway lesson",
+    color: "#6366f1",
+  },
+  {
+    id: "c4",
+    studentId: "2",
+    instructorId: "2",
+    date: "2026-07-15",
+    startTime: "10:00",
+    endTime: "11:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "manual",
+    classType: "uberlandfahrt",
+    notes: "Mock test route",
+    color: "#10b981",
+  },
+  {
+    id: "c9",
+    studentId: "1",
+    instructorId: "1",
+    date: "2026-07-15",
+    startTime: "10:00",
+    endTime: "11:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "automatic",
+    classType: "fahruebungsstunde",
+    notes: "Parallel parking practice",
+    color: "#6366f1",
+  },
+  {
+    id: "c10",
+    studentId: "3",
+    instructorId: "3",
+    date: "2026-07-15",
+    startTime: "10:00",
+    endTime: "11:00",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "manual",
+    classType: "nachfahrt",
+    notes: "",
+    color: "#f59e0b",
+  },
+  {
+    id: "c7",
+    studentId: "3",
+    instructorId: "2",
+    date: "2026-07-16",
+    startTime: "13:00",
+    endTime: "14:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "automatic",
+    classType: "fahruebungsstunde",
+    notes: "",
+    color: "#10b981",
+  },
+  {
+    id: "c2",
+    studentId: "1",
+    instructorId: "2",
+    date: "2026-07-17",
+    startTime: "14:00",
+    endTime: "15:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "manual",
+    classType: "uberlandfahrt",
+    notes: "",
+    color: "#10b981",
+  },
+  {
+    id: "c8",
+    studentId: "1",
+    instructorId: "1",
+    date: "2026-07-18",
+    startTime: "08:00",
+    endTime: "09:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "manual",
+    classType: "nachfahrt",
+    notes: "",
+    color: "#6366f1",
+  },
+  {
+    id: "c3",
+    studentId: "1",
+    instructorId: "1",
+    date: "2026-07-15",
+    startTime: "11:00",
+    endTime: "12:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "automatic",
+    classType: "autobahnfahrt",
+    notes: "Final route prep",
+    color: "#6366f1",
+  },
+  {
+    id: "c5",
+    studentId: "3",
+    instructorId: "1",
+    date: "2026-07-19",
+    startTime: "16:00",
+    endTime: "17:30",
+    status: "cancelled",
+    paid: false,
+    vehicleType: "manual",
+    classType: "fahruebungsstunde",
+    notes: "Cancelled by student",
+    color: "#6366f1",
+  },
+]
+
+const instructorVacations: InstructorVacation[] = [
+  {
+    id: "v1",
+    instructorId: "2",
+    startDate: "2026-05-24",
+    endDate: "2026-05-26",
+    startTime: "06:00",
+    endTime: "20:00",
+    notes: "Family trip",
+  },
+]
+
+const licenseTypes: LicenseTypeOption[] = [
+  { id: "class-b", label: "Class B" },
+  { id: "class-b197", label: "Class B197" },
+  { id: "class-b78", label: "Class B78" },
+]
+
+const examLocations: ExamLocation[] = []
+const vehicles: Vehicle[] = []
+
+// ── Exported store ──
+
+export const db = {
+  students,
+  instructors,
+  admins,
+  bookedClasses,
+  instructorVacations,
+  licenseTypes,
+  examLocations,
+  vehicles,
+  nextId: 100,
+}
+
+export function generateId(): string {
+  return String(db.nextId++)
+}

@@ -39,7 +39,24 @@ import type {
 } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import { ActionIcon, classActionStyles } from "@/components/class-status-badge"
-import { CheckIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
+
+function CollapsibleSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="grid gap-2">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ChevronDownIcon className={cn("size-3 transition-transform", open && "rotate-180")} />
+        {title}
+      </button>
+      {open && <div className="grid gap-3">{children}</div>}
+    </div>
+  )
+}
 
 const POPULAR_BOOKING_COLORS = [
   "#ef4444",
@@ -614,9 +631,9 @@ export function BookingDialog({
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
+                className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden"
               >
-                <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-4">
+                <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto py-3">
               {bookingTypeTab === "class" ? (
                 <StudentAutocomplete
                   students={students}
@@ -719,8 +736,8 @@ export function BookingDialog({
                     </span>
                   </div>
                 )}
-                <div className="grid gap-2">
-                  {(["nachfahrt", "autobahnfahrt", "uberlandfahrt", "fahruebungsstunde", "manual", "pruefung"] as LessonClassType[]).map((classType) => (
+                <div className="grid grid-cols-2 gap-2">
+                  {(["fahruebungsstunde", "nachfahrt", "autobahnfahrt", "uberlandfahrt", "pruefung"] as LessonClassType[]).map((classType) => (
                     <button
                       key={classType}
                       type="button"
@@ -964,81 +981,83 @@ export function BookingDialog({
                 )}
               </div>
 
-              <div className="grid gap-2">
-                <div className="flex items-center gap-1 rounded-lg border border-border p-0.5 w-fit">
-                  <button
-                    type="button"
-                    onClick={() => setNotesTab("admin")}
-                    className={cn(
-                      "rounded-md px-2 py-1 text-xs font-medium transition-colors",
-                      notesTab === "admin"
-                        ? "bg-muted text-foreground"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                    )}
-                  >
-                    Admin notes
-                  </button>
-                  {form.classType === "pruefung" && (
+              <CollapsibleSection title="Notes & Color">
+                <div className="grid gap-2">
+                  <div className="flex items-center gap-1 rounded-lg border border-border p-0.5 w-fit">
                     <button
                       type="button"
-                      onClick={() => setNotesTab("exam")}
+                      onClick={() => setNotesTab("admin")}
                       className={cn(
                         "rounded-md px-2 py-1 text-xs font-medium transition-colors",
-                        notesTab === "exam"
+                        notesTab === "admin"
                           ? "bg-muted text-foreground"
                           : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                       )}
                     >
-                      Exam notes
+                      Admin notes
                     </button>
-                  )}
-                </div>
-                <Textarea
-                  id="class-notes"
-                  value={notesTab === "admin" ? form.notes : form.examNotes}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      ...(notesTab === "admin" ? { notes: event.target.value } : { examNotes: event.target.value }),
-                    }))
-                  }
-                  placeholder={notesTab === "admin" ? "Admin notes" : "Exam notes"}
-                  rows={3}
-                />
-              </div>
-
-              <div className="grid gap-2">
-                <Label>Color</Label>
-                <div className="flex flex-wrap gap-2">
-                  {POPULAR_BOOKING_COLORS.map((presetColor: string) => {
-                    const isSelected =
-                      form.colorSource === "preset" && form.color === presetColor
-
-                    return (
+                    {form.classType === "pruefung" && (
                       <button
-                        key={presetColor}
                         type="button"
-                        aria-label={`Select ${presetColor}`}
-                        aria-pressed={isSelected}
+                        onClick={() => setNotesTab("exam")}
                         className={cn(
-                          "size-8 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-background transition-shadow",
-                          isSelected
-                            ? "ring-foreground"
-                            : "ring-transparent hover:ring-border",
+                          "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                          notesTab === "exam"
+                            ? "bg-muted text-foreground"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                         )}
-                        style={{ backgroundColor: presetColor }}
-                        onClick={() =>
-                          setForm((current) => ({
-                            ...current,
-                            color: presetColor,
-                            colorSource: "preset",
-                          }))
-                        }
-                      />
-                    )
-                  })}
+                      >
+                        Exam notes
+                      </button>
+                    )}
+                  </div>
+                  <Textarea
+                    id="class-notes"
+                    value={notesTab === "admin" ? form.notes : form.examNotes}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        ...(notesTab === "admin" ? { notes: event.target.value } : { examNotes: event.target.value }),
+                      }))
+                    }
+                    placeholder={notesTab === "admin" ? "Admin notes" : "Exam notes"}
+                    rows={3}
+                  />
                 </div>
-              </div>
+
+                <div className="grid gap-2">
+                  <Label>Color</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {POPULAR_BOOKING_COLORS.map((presetColor: string) => {
+                      const isSelected =
+                        form.colorSource === "preset" && form.color === presetColor
+
+                      return (
+                        <button
+                          key={presetColor}
+                          type="button"
+                          aria-label={`Select ${presetColor}`}
+                          aria-pressed={isSelected}
+                          className={cn(
+                            "size-8 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-background transition-shadow",
+                            isSelected
+                              ? "ring-foreground"
+                              : "ring-transparent hover:ring-border",
+                          )}
+                          style={{ backgroundColor: presetColor }}
+                          onClick={() =>
+                            setForm((current) => ({
+                              ...current,
+                              color: presetColor,
+                              colorSource: "preset",
+                            }))
+                          }
+                        />
+                      )
+                    })}
+                  </div>
+                </div>
+              </CollapsibleSection>
             </div>
 
             <DialogFooter className="w-full shrink-0 flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:justify-between">
