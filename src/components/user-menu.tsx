@@ -1,4 +1,5 @@
 import type { AuthSession } from "@/lib/auth"
+import { useTranslation } from "@/lib/i18n"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +18,7 @@ type UserMenuProps = {
 }
 
 export function UserMenu({ session, onMyProfile, onAccounts, onSettings, onSignOut }: UserMenuProps) {
+  const { t } = useTranslation()
   const initials = `${session.firstName.charAt(0)}${session.lastName.charAt(0)}`.toUpperCase()
 
   return (
@@ -33,15 +35,15 @@ export function UserMenu({ session, onMyProfile, onAccounts, onSettings, onSignO
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="min-w-40">
-        <DropdownMenuItem onClick={onMyProfile}>My Profile</DropdownMenuItem>
+        <DropdownMenuItem onClick={onMyProfile}>{t("menu.myProfile")}</DropdownMenuItem>
         {onSettings ? (
-          <DropdownMenuItem onClick={onSettings}>Settings</DropdownMenuItem>
+          <DropdownMenuItem onClick={onSettings}>{t("menu.settings")}</DropdownMenuItem>
         ) : null}
         {onAccounts ? (
-          <DropdownMenuItem onClick={onAccounts}>Accounts</DropdownMenuItem>
+          <DropdownMenuItem onClick={onAccounts}>{t("menu.accounts")}</DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={onSignOut}>Sign Out</DropdownMenuItem>
+        <DropdownMenuItem onClick={onSignOut}>{t("menu.signOut")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

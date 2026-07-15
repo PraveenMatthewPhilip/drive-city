@@ -1,4 +1,5 @@
 import { ContextMenu } from "@base-ui/react/context-menu"
+import { useTranslation } from "@/lib/i18n"
 import { CopyIcon } from "lucide-react"
 import { isValidElement, type ReactElement } from "react"
 
@@ -17,6 +18,8 @@ export function BookingContextMenu({
   children,
   onDuplicate,
 }: BookingContextMenuProps) {
+  const { t } = useTranslation()
+
   if (!isValidElement(children)) {
     return children
   }
@@ -32,7 +35,7 @@ export function BookingContextMenu({
               onClick={onDuplicate}
             >
               <CopyIcon />
-              Duplicate class
+              {t("calendar.duplicateClass")}
             </ContextMenu.Item>
           </ContextMenu.Popup>
         </ContextMenu.Positioner>

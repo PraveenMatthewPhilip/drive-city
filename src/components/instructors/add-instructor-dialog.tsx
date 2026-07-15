@@ -24,6 +24,8 @@ import {
   POPULAR_INSTRUCTOR_COLORS,
   type InstructorColorSource,
 } from "@/lib/instructor-colors"
+import { useTranslation } from "@/lib/i18n"
+import { useFormat } from "@/lib/hooks/use-format"
 import type { Instructor, PersonStatus } from "@/types/people"
 import { PlusIcon, Image as ImageIcon } from "lucide-react"
 
@@ -53,6 +55,8 @@ const emptyForm: InstructorForm = {
 }
 
 export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
+  const { t } = useTranslation()
+  const { formatStatus } = useFormat()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<InstructorForm>(emptyForm)
 
@@ -112,20 +116,18 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
     >
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        Add Instructor
+        {t("instructors.addInstructor")}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Add Instructor</DialogTitle>
-            <DialogDescription>
-              Enter the instructor details below.
-            </DialogDescription>
+            <DialogTitle>{t("instructors.addInstructor")}</DialogTitle>
+            <DialogDescription />
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="instructor-first-name">First name</Label>
+              <Label htmlFor="instructor-first-name">{t("instructors.firstName")}</Label>
               <Input
                 id="instructor-first-name"
                 value={form.firstName}
@@ -140,7 +142,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="instructor-last-name">Last name</Label>
+              <Label htmlFor="instructor-last-name">{t("instructors.lastName")}</Label>
               <Input
                 id="instructor-last-name"
                 value={form.lastName}
@@ -155,7 +157,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="instructor-login-id">Login ID</Label>
+              <Label htmlFor="instructor-login-id">{t("instructors.loginId")}</Label>
               <Input
                 id="instructor-login-id"
                 value={form.loginId}
@@ -171,7 +173,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="instructor-password">Password</Label>
+              <Label htmlFor="instructor-password">{t("instructors.password")}</Label>
               <Input
                 id="instructor-password"
                 type="password"
@@ -188,7 +190,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
             </div>
 
             <div className="grid gap-2">
-              <Label>Profile Picture (optional)</Label>
+              <Label>{t("profile.photo")}</Label>
               <div className="flex items-center gap-3">
                 <input
                   id="instructor-photo"
@@ -207,7 +209,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
                   className="inline-flex items-center gap-2 rounded-4xl border px-3 py-1 text-sm"
                 >
                   <ImageIcon className="size-4" />
-                  Upload
+                  {t("profile.upload")}
                 </button>
                 {form.photoUrl ? (
                   <div className="flex items-center gap-2">
@@ -226,7 +228,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
                       }
                       className="text-xs text-foreground/60 hover:text-foreground"
                     >
-                      Remove
+                      {t("profile.removePhoto")}
                     </button>
                   </div>
                 ) : null}
@@ -234,7 +236,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
             </div>
 
             <div className="grid gap-2">
-              <Label>Status</Label>
+              <Label>{t("instructors.status")}</Label>
               <Select
                 value={form.status}
                 onValueChange={(value) =>
@@ -248,9 +250,9 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="passed">Passed</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="active">{formatStatus("active")}</SelectItem>
+                  <SelectItem value="passed">{formatStatus("passed")}</SelectItem>
+                  <SelectItem value="inactive">{formatStatus("inactive")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -269,7 +271,7 @@ export function AddInstructorDialog({ onAdd }: AddInstructorDialogProps) {
           </div>
 
           <DialogFooter className="pt-2">
-            <Button type="submit">Add Instructor</Button>
+            <Button type="submit">{t("instructors.addInstructor")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge"
-import { formatStatus } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import type { PersonStatus } from "@/types/people"
 
 const statusVariants: Record<
@@ -16,6 +16,7 @@ type StatusBadgeProps = {
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
+  const { formatStatus } = useFormat()
   return (
     <Badge variant={statusVariants[status]}>{formatStatus(status)}</Badge>
   )

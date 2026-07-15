@@ -40,6 +40,7 @@ import {
 } from "@/lib/calendar"
 import type { BookedClass, InstructorVacation } from "@/types/classes"
 import type { CalendarViewMode } from "@/types/calendar"
+import { useTranslation, useLocale } from "@/lib/i18n"
 import type { Instructor, Student } from "@/types/people"
 import { ChevronLeftIcon, ChevronRightIcon, FilterIcon, PlusIcon } from "lucide-react"
 
@@ -101,6 +102,9 @@ export function CalendarView({
   onDeleteVacation,
   onSelectStudent,
 }: CalendarViewProps) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const intlLocale = locale === "de" ? "de-DE" : "en-US"
   const canAddClass = Boolean(onAddBooking)
   const canEditBooking = Boolean(onUpdateBooking)
   const canEditVacation = Boolean(onUpdateVacation)
@@ -346,10 +350,10 @@ export function CalendarView({
         <div className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-4 bg-background py-2">
           <div className="space-y-1 min-h-[3.5rem]">
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
-              Calendar
+              {t("calendar.title")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              {getCalendarPeriodLabel(viewMode, focusedDate, weekStart)}
+              {getCalendarPeriodLabel(viewMode, focusedDate, weekStart, intlLocale)}
             </p>
           </div>
 
@@ -366,7 +370,7 @@ export function CalendarView({
                   <ChevronLeftIcon />
                 </Button>
                 <Button variant="outline" size="sm" onClick={goToToday}>
-                  Today
+                  {t("calendar.today")}
                 </Button>
                 <Button
                   variant="outline"
@@ -397,7 +401,7 @@ export function CalendarView({
                   }}
                 >
                   <PlusIcon />
-                  New class
+                  {t("calendar.newClass")}
                 </Button>
               ) : null}
             </div>

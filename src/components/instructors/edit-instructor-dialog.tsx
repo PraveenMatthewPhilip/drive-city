@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatStatus } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import {
   isPopularInstructorColor,
   type InstructorColorSource,
@@ -62,6 +62,7 @@ export function EditInstructorDialog({
   onOpenChange,
   onSave,
 }: EditInstructorDialogProps) {
+  const { formatStatus } = useFormat()
   const [form, setForm] = useState<InstructorForm>(() =>
     formFromInstructor(instructor),
   )

@@ -6,6 +6,7 @@ import {
   hasActiveCalendarFilters,
   type CalendarBookingFilters,
 } from "@/lib/calendar-bookings"
+import { useTranslation } from "@/lib/i18n"
 import type { Instructor, Student } from "@/types/people"
 import { ListFilterIcon, XIcon } from "lucide-react"
 
@@ -24,6 +25,7 @@ export function CalendarFiltersBar({
   onChange,
   showInstructorFilter = true,
 }: CalendarFiltersBarProps) {
+  const { t } = useTranslation()
   const hasActive = hasActiveCalendarFilters(value)
 
   return (
@@ -39,15 +41,15 @@ export function CalendarFiltersBar({
             onChange={(instructorId) =>
               onChange({ ...value, instructorId })
             }
-            label="Instructor"
+            label={t("calendar.instructor")}
             inputId="calendar-filter-instructor"
-            placeholder="Instructor"
-            emptyMessage="No instructors found."
+            placeholder={t("calendar.instructor")}
+            emptyMessage=""
             layout="inline"
             inputClassName="pl-9"
             allOption={{
               value: CALENDAR_FILTER_ALL,
-              label: "All instructors",
+              label: t("calendar.allInstructors"),
             }}
           />
         </div>
@@ -61,15 +63,15 @@ export function CalendarFiltersBar({
           items={students}
           value={value.studentId}
           onChange={(studentId) => onChange({ ...value, studentId })}
-          label="Student"
+          label={t("calendar.student")}
           inputId="calendar-filter-student"
-          placeholder="Student"
-          emptyMessage="No students found."
+          placeholder={t("calendar.student")}
+          emptyMessage=""
           layout="inline"
           inputClassName="pl-9"
           allOption={{
             value: CALENDAR_FILTER_ALL,
-            label: "All students",
+            label: t("calendar.allStudents"),
           }}
         />
       </div>
@@ -82,7 +84,7 @@ export function CalendarFiltersBar({
           onClick={() => onChange(defaultCalendarFilters)}
         >
           <XIcon className="size-4" />
-          Clear all
+          {t("calendar.clearAll")}
         </Button>
       ) : null}
     </div>

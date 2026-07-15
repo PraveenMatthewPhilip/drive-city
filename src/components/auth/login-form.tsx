@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { useTranslation } from "@/lib/i18n"
 
 type LoginFormProps = {
   onSubmit: (loginId: string, password: string) => void
@@ -12,6 +13,7 @@ type LoginFormProps = {
 }
 
 export function LoginForm({ onSubmit, error, className }: LoginFormProps) {
+  const { t } = useTranslation()
   const [loginId, setLoginId] = useState("")
   const [password, setPassword] = useState("")
 
@@ -24,7 +26,7 @@ export function LoginForm({ onSubmit, error, className }: LoginFormProps) {
     <div className={cn("flex flex-col gap-6", className)}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="login-id">Login ID</Label>
+          <Label htmlFor="login-id">{t("auth.loginId")}</Label>
           <Input
             id="login-id"
             name="loginId"
@@ -36,7 +38,7 @@ export function LoginForm({ onSubmit, error, className }: LoginFormProps) {
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("auth.password")}</Label>
           <Input
             id="password"
             name="password"
@@ -55,7 +57,7 @@ export function LoginForm({ onSubmit, error, className }: LoginFormProps) {
         ) : null}
 
         <Button type="submit" size="lg" className="w-full">
-          Login
+          {t("auth.signIn")}
         </Button>
       </form>
     </div>

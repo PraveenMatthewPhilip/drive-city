@@ -28,7 +28,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { addMinutesToTime, timeToMinutes } from "@/lib/calendar"
 import { createDuplicateBookingForm } from "@/lib/duplicate-booking"
 import { calculateProgress } from "@/lib/license-requirements"
-import { formatLessonClassType, formatVehicleType } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
+import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type {
   BookedClass,
@@ -279,6 +280,9 @@ export function BookingDialog({
     }
   }
 
+  const { t } = useTranslation()
+  const { formatLessonClassType, formatVehicleType } = useFormat()
+
   const [form, setForm] = useState<BookingForm>(() =>
     createInitialBookingForm({
       mode,
@@ -302,6 +306,12 @@ export function BookingDialog({
   const isViewMode = mode === "view"
   const isEditMode = mode === "edit"
   const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const handleOpenChange = (value: boolean) => {
+    setSubmitError(null)
+    onOpenChange(value)
+  }
 
   const selectedStudent = students.find((student) => student.id === form.studentId)
 
@@ -376,8 +386,9 @@ export function BookingDialog({
     }))
   }
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    setSubmitError(null)
 
     if (bookingTypeTab === "class" && !form.studentId) {
       return
@@ -409,13 +420,16 @@ export function BookingDialog({
       color: form.color,
     }
 
-    if (isEditMode && booking) {
-      onUpdate({ ...payload, id: booking.id })
-    } else {
-      onCreate({ ...payload, status: "scheduled", paid: false })
+    try {
+      if (isEditMode && booking) {
+        await onUpdate({ ...payload, id: booking.id })
+      } else {
+        await onCreate({ ...payload, status: "scheduled", paid: false })
+      }
+      handleOpenChange(false)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Failed to save booking")
     }
-
-    onOpenChange(false)
   }
 
   const handleDelete = () => {
@@ -423,7 +437,7 @@ export function BookingDialog({
       return
     }
 
-    if (!window.confirm("Delete this class? This action cannot be undone.")) {
+    if (!window.confirm(t("booking.deleteConfirm"))) {
       return
     }
 
@@ -448,7 +462,7 @@ export function BookingDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-hidden sm:max-w-lg"
         initialFocus={false}
@@ -477,15 +491,15 @@ export function BookingDialog({
                     if (!vacation || !onDeleteVacation) {
                       return
                     }
-                    if (!window.confirm("Delete this vacation? This action cannot be undone.")) {
+                    if (!window.confirm(t("vacation.deleteConfirm"))) {
                       return
                     }
                     onDeleteVacation(vacation.id)
-                    onOpenChange(false)
+                    handleOpenChange(false)
                   }}
                 >
                   <ActionIcon icon={Trash2Icon} />
-                  Delete
+                  {t("common.delete")}
                 </Button>
                 <Button
                   type="button"
@@ -493,7 +507,7 @@ export function BookingDialog({
                   onClick={onEnterEdit}
                 >
                   <ActionIcon icon={PencilIcon} />
-                  Edit
+                  {t("common.edit")}
                 </Button>
               </DialogFooter>
             ) : null}
@@ -501,7 +515,7 @@ export function BookingDialog({
         ) : isViewMode && booking ? (
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
             <DialogHeader className="shrink-0">
-              <DialogTitle>Class details</DialogTitle>
+              <DialogTitle>{t("booking.viewClass")}</DialogTitle>
               <DialogDescription />
             </DialogHeader>
 
@@ -515,7 +529,7 @@ export function BookingDialog({
                   onSelectStudent
                     ? (studentId) => {
                         onSelectStudent(studentId)
-                        onOpenChange(false)
+                        handleOpenChange(false)
                       }
                     : undefined
                 }
@@ -533,7 +547,7 @@ export function BookingDialog({
                       onClick={onEnterEdit}
                     >
                       <ActionIcon icon={PencilIcon} />
-                      Edit
+                      {t("common.edit")}
                     </Button>
                   ) : null}
                   <Button
@@ -543,7 +557,7 @@ export function BookingDialog({
                     onClick={handleDelete}
                   >
                     <ActionIcon icon={Trash2Icon} />
-                    Delete
+                    {t("common.delete")}
                   </Button>
                 </div>
                 <div className="flex items-center gap-2">
@@ -557,7 +571,7 @@ export function BookingDialog({
                       disabled={(booking.status as string) === "completed"}
                     >
                       <ActionIcon icon={CheckIcon} />
-                      Completed
+                      {t("status.completed")}
                     </Button>
                   )}
                   {!booking.paid && (
@@ -570,7 +584,7 @@ export function BookingDialog({
                       disabled={booking.paid}
                     >
                       <ActionIcon icon={EuroIcon} />
-                      Paid
+                      {t("booking.paid")}
                     </Button>
                   )}
                 </div>
@@ -582,14 +596,14 @@ export function BookingDialog({
             <DialogHeader className="shrink-0">
               <DialogTitle>
                 {isEditMode
-                  ? "Edit class"
+                  ? t("booking.editClass")
                   : duplicateFrom
-                    ? "Duplicate class"
+                    ? t("booking.duplicate")
                     : bookingTypeTab === "vacation"
-                      ? "New vacation"
+                      ? t("vacation.newVacation")
                       : bookingTypeTab === "other"
-                        ? "New theory"
-                        : "New class"}
+                        ? t("bookingType.theory")
+                        : t("booking.newClass")}
               </DialogTitle>
               <DialogDescription className="h-4" />
             </DialogHeader>
@@ -619,11 +633,11 @@ export function BookingDialog({
                 }
                 onCreate={(payload) => {
                   onCreateVacation?.(payload)
-                  onOpenChange(false)
+                  handleOpenChange(false)
                 }}
                 onUpdate={(updated) => {
                   onUpdateVacation?.(updated)
-                  onOpenChange(false)
+                  handleOpenChange(false)
                 }}
                 onDelete={onDeleteVacation}
                 onCancel={onCancelEdit}
@@ -727,10 +741,10 @@ export function BookingDialog({
 
               {bookingTypeTab === "other" ? null : (
               <div className="grid gap-2">
-                <Label>Class type</Label>
+                <Label>{t("booking.classType")}</Label>
                 {licenseProgress && licenseProgress.totalMinimumHours > 0 && (
                   <div className="flex items-center justify-between text-xs text-muted-foreground px-2">
-                    <span>License requirements progress:</span>
+                    <span>{t("booking.licenseProgress")}</span>
                     <span className="font-medium">
                       {licenseProgress.totalCompletedHours.toFixed(1)}h / {licenseProgress.totalMinimumHours}h
                     </span>
@@ -771,7 +785,7 @@ export function BookingDialog({
               {bookingTypeTab === "other" ? null : (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label>Vehicle type</Label>
+                  <Label>{t("booking.vehicleType")}</Label>
                   <Select
                     value={form.vehicleType}
                     onValueChange={(value) =>
@@ -824,7 +838,7 @@ export function BookingDialog({
               )}
 
               <div className="grid gap-2">
-                <Label htmlFor="class-date">Date</Label>
+                <Label htmlFor="class-date">{t("booking.date")}</Label>
                 <Input
                   id="class-date"
                   type="date"
@@ -842,7 +856,7 @@ export function BookingDialog({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label htmlFor="class-start">Start time</Label>
+                  <Label htmlFor="class-start">{t("booking.startTime")}</Label>
                   <div className="flex gap-2">
                     <Input
                       id="class-start"
@@ -857,7 +871,7 @@ export function BookingDialog({
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="class-end">End time</Label>
+                  <Label htmlFor="class-end">{t("booking.endTime")}</Label>
                   <Input
                     id="class-end"
                     type="time"
@@ -936,7 +950,7 @@ export function BookingDialog({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label>Status</Label>
+                  <Label>{t("booking.status")}</Label>
                   <Select
                     value={form.status}
                     onValueChange={(value) =>
@@ -964,7 +978,7 @@ export function BookingDialog({
                 {bookingTypeTab === "other" ? null : (
                 <div className="grid gap-2">
                   <div className="flex items-center justify-center gap-2 pt-4">
-                    <Label htmlFor="paid-switch">Paid</Label>
+                    <Label htmlFor="paid-switch">{t("booking.paid")}</Label>
                     <Switch
                       id="paid-switch"
                       checked={form.paid}
@@ -1026,7 +1040,7 @@ export function BookingDialog({
                 </div>
 
                 <div className="grid gap-2">
-                  <Label>Color</Label>
+                  <Label>{t("booking.color")}</Label>
                   <div className="flex flex-wrap gap-2">
                     {POPULAR_BOOKING_COLORS.map((presetColor: string) => {
                       const isSelected =
@@ -1060,6 +1074,10 @@ export function BookingDialog({
               </CollapsibleSection>
             </div>
 
+            {submitError && (
+              <div className="text-sm text-destructive">{submitError}</div>
+            )}
+
             <DialogFooter className="w-full shrink-0 flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:justify-between">
               <div className="flex gap-2">
                 {isEditMode && canEdit ? (
@@ -1080,11 +1098,11 @@ export function BookingDialog({
                     variant="outline"
                     onClick={onCancelEdit}
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </Button>
                 ) : null}
                 <Button type="submit" className="w-full sm:w-auto">
-                  {isEditMode ? "Save changes" : "Create class"}
+                  {isEditMode ? t("common.save") : t("booking.newClass")}
                 </Button>
               </div>
             </DialogFooter>

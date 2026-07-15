@@ -17,6 +17,7 @@ import {
   CALENDAR_START_HOUR,
   formatHourValue,
 } from "@/lib/calendar"
+import { useTranslation } from "@/lib/i18n"
 import type { InstructorVacation } from "@/types/classes"
 import type { Instructor } from "@/types/people"
 
@@ -94,6 +95,7 @@ export function VacationForm({
   onCancel,
   submitLabel,
 }: VacationFormProps) {
+  const { t } = useTranslation()
   const [form, setForm] = useState<VacationForm>(() =>
     initialDraft
       ? createEmptyForm(initialDraft)
@@ -164,7 +166,7 @@ export function VacationForm({
       return
     }
 
-    if (!window.confirm("Delete this vacation? This action cannot be undone.")) {
+    if (!window.confirm(t("vacation.deleteConfirm"))) {
       return
     }
 
@@ -174,7 +176,7 @@ export function VacationForm({
   return (
     <form onSubmit={handleSubmit} className="grid min-h-0 flex-1 gap-4 overflow-y-auto py-4">
       <div className="grid gap-2">
-        <Label>Instructor</Label>
+        <Label>{t("vacation.instructor")}</Label>
         {lockedInstructorId ? (
           <Input
             value={
@@ -196,7 +198,7 @@ export function VacationForm({
             }
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select instructor">
+              <SelectValue placeholder={t("booking.selectInstructor")}>
                 {form.instructorId
                   ? instructors.find((i) => i.id === form.instructorId)
                       ?.firstName +
@@ -218,7 +220,7 @@ export function VacationForm({
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="vacation-date-range">Date range</Label>
+        <Label htmlFor="vacation-date-range">{t("vacation.startDate")}</Label>
         <DateRangePicker
           id="vacation-date-range"
           startDate={form.startDate}
@@ -235,13 +237,13 @@ export function VacationForm({
           onChange={(event) => handleAllDayChange(event.target.checked)}
           className="size-4 rounded border-input"
         />
-        All day (within calendar hours)
+        {t("vacation.allDay")}
       </label>
 
       {!form.allDay ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
-            <Label htmlFor="vacation-start-time">Start time</Label>
+            <Label htmlFor="vacation-start-time">{t("vacation.startTime")}</Label>
             <Input
               id="vacation-start-time"
               type="time"
@@ -257,7 +259,7 @@ export function VacationForm({
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="vacation-end-time">End time</Label>
+            <Label htmlFor="vacation-end-time">{t("vacation.endTime")}</Label>
             <Input
               id="vacation-end-time"
               type="time"
@@ -275,7 +277,7 @@ export function VacationForm({
       ) : null}
 
       <div className="grid gap-2">
-        <Label htmlFor="vacation-notes">Notes</Label>
+        <Label htmlFor="vacation-notes">{t("vacation.notes")}</Label>
         <Textarea
           id="vacation-notes"
           value={form.notes}
@@ -297,7 +299,7 @@ export function VacationForm({
             variant="destructive"
             onClick={handleDelete}
           >
-            Delete vacation
+            {t("common.delete")}
           </Button>
         ) : (
           <span />
@@ -305,11 +307,11 @@ export function VacationForm({
         <div className="flex gap-2">
           {onCancel ? (
             <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           ) : null}
           <Button type="submit">
-            {submitLabel || (isEditMode ? "Save changes" : "Add vacation")}
+            {submitLabel || (isEditMode ? t("common.save") : t("vacation.newVacation"))}
           </Button>
         </div>
       </div>

@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatRegistrationType, formatStatus } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import type {
   Instructor,
   LicenseTypeOption,
@@ -48,6 +48,7 @@ export function AddStudentDialog({
   licenseTypes,
   onAdd,
 }: AddStudentDialogProps) {
+  const { formatRegistrationType, formatStatus } = useFormat()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState(() => createEmptyForm(licenseTypes))
 

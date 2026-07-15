@@ -21,7 +21,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatLicenseType, formatRegistrationType } from "@/lib/format"
+import { formatLicenseType } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
+import { useTranslation } from "@/lib/i18n"
 import { ArrowUpDownIcon, Columns2Icon, SearchIcon } from "lucide-react"
 import type { Instructor, LicenseTypeOption, Student } from "@/types/people"
 
@@ -55,6 +57,8 @@ export function StudentsView({
   onUpdateStudent,
   onSelectStudent,
 }: StudentsViewProps) {
+  const { t } = useTranslation()
+  const { formatDate, formatRegistrationType } = useFormat()
   const [editingStudent, setEditingStudent] = useState<Student | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [sortField, setSortField] = useState<SortField>("registeredDate")
@@ -125,7 +129,7 @@ export function StudentsView({
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Students
+          {t("students.title")}
         </h1>
         {onAddStudent ? (
           <AddStudentDialog
@@ -140,7 +144,7 @@ export function StudentsView({
         <div className="relative flex-1 min-w-[200px]">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            placeholder="Search by name..."
+            placeholder={t("students.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9"
@@ -161,7 +165,7 @@ export function StudentsView({
               }
               className="capitalize"
             >
-              First name
+              {t("students.firstName")}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={columnVisibility.lastName}
@@ -170,7 +174,7 @@ export function StudentsView({
               }
               className="capitalize"
             >
-              Last name
+              {t("students.lastName")}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={columnVisibility.status}
@@ -179,7 +183,7 @@ export function StudentsView({
               }
               className="capitalize"
             >
-              Status
+              {t("students.status")}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={columnVisibility.registeredDate}
@@ -188,7 +192,7 @@ export function StudentsView({
               }
               className="capitalize"
             >
-              Registered date
+              {t("students.registeredDate")}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={columnVisibility.registrationType}
@@ -197,7 +201,7 @@ export function StudentsView({
               }
               className="capitalize"
             >
-              Registration type
+              {t("students.registrationType")}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={columnVisibility.licenseType}
@@ -206,7 +210,7 @@ export function StudentsView({
               }
               className="capitalize"
             >
-              License type
+              {t("students.licenseType")}
             </DropdownMenuCheckboxItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
@@ -224,7 +228,7 @@ export function StudentsView({
                     onClick={() => handleSort("firstName")}
                     className="flex items-center gap-1 hover:text-foreground/80"
                   >
-                    First name
+                    {t("students.firstName")}
                     {sortField === "firstName" && (
                       <ArrowUpDownIcon className="size-3" />
                     )}
@@ -238,7 +242,7 @@ export function StudentsView({
                     onClick={() => handleSort("lastName")}
                     className="flex items-center gap-1 hover:text-foreground/80"
                   >
-                    Last name
+                    {t("students.lastName")}
                     {sortField === "lastName" && (
                       <ArrowUpDownIcon className="size-3" />
                     )}
@@ -252,7 +256,7 @@ export function StudentsView({
                     onClick={() => handleSort("status")}
                     className="flex items-center gap-1 hover:text-foreground/80"
                   >
-                    Status
+                    {t("students.status")}
                     {sortField === "status" && (
                       <ArrowUpDownIcon className="size-3" />
                     )}
@@ -266,7 +270,7 @@ export function StudentsView({
                     onClick={() => handleSort("registeredDate")}
                     className="flex items-center gap-1 hover:text-foreground/80"
                   >
-                    Registered date
+                    {t("students.registeredDate")}
                     {sortField === "registeredDate" && (
                       <ArrowUpDownIcon className="size-3" />
                     )}
@@ -280,7 +284,7 @@ export function StudentsView({
                     onClick={() => handleSort("registrationType")}
                     className="flex items-center gap-1 hover:text-foreground/80"
                   >
-                    Registration type
+                    {t("students.registrationType")}
                     {sortField === "registrationType" && (
                       <ArrowUpDownIcon className="size-3" />
                     )}
@@ -294,7 +298,7 @@ export function StudentsView({
                     onClick={() => handleSort("licenseType")}
                     className="flex items-center gap-1 hover:text-foreground/80"
                   >
-                    License type
+                    {t("students.licenseType")}
                     {sortField === "licenseType" && (
                       <ArrowUpDownIcon className="size-3" />
                     )}
@@ -314,8 +318,8 @@ export function StudentsView({
                   className="h-24 text-center text-muted-foreground"
                 >
                   {searchQuery
-                    ? "No students match your search."
-                    : "No students yet. Add your first student to get started."}
+                    ? t("common.noResults")
+                    : t("students.noClasses")}
                 </TableCell>
               </TableRow>
             ) : (

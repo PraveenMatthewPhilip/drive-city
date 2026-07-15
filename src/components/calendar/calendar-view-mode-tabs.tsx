@@ -4,13 +4,10 @@ import {
   formatMonthLabel,
   formatWeekRange,
 } from "@/lib/calendar"
+import { useTranslation } from "@/lib/i18n"
 import type { CalendarViewMode } from "@/types/calendar"
 
-const viewTabs: { id: CalendarViewMode; label: string }[] = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
-]
+const viewTabIds: CalendarViewMode[] = ["day", "week", "month"]
 
 type CalendarViewModeTabsProps = {
   value: CalendarViewMode
@@ -21,21 +18,29 @@ export function CalendarViewModeTabs({
   value,
   onChange,
 }: CalendarViewModeTabsProps) {
+  const { t } = useTranslation()
+
+  const tabLabels: Record<CalendarViewMode, string> = {
+    day: t("calendar.day"),
+    week: t("calendar.week"),
+    month: t("calendar.month"),
+  }
+
   return (
     <div className="flex items-center gap-1 rounded-2xl border border-border p-0.5">
-      {viewTabs.map((tab) => (
+      {viewTabIds.map((id) => (
         <button
-          key={tab.id}
+          key={id}
           type="button"
-          onClick={() => onChange(tab.id)}
+          onClick={() => onChange(id)}
           className={cn(
             "h-7 rounded-xl px-3 text-sm font-medium transition-colors",
-            value === tab.id
+            value === id
               ? "bg-muted text-foreground"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           )}
         >
-          {tab.label}
+          {tabLabels[id]}
         </button>
       ))}
     </div>
@@ -45,14 +50,15 @@ export function CalendarViewModeTabs({
 export function getCalendarPeriodLabel(
   viewMode: CalendarViewMode,
   focusedDate: Date,
-  weekStart: Date
+  weekStart: Date,
+  locale = "de-DE"
 ) {
   switch (viewMode) {
     case "day":
-      return formatDayLabel(focusedDate)
+      return formatDayLabel(focusedDate, locale)
     case "week":
-      return formatWeekRange(weekStart)
+      return formatWeekRange(weekStart, locale)
     case "month":
-      return formatMonthLabel(focusedDate)
+      return formatMonthLabel(focusedDate, locale)
   }
 }

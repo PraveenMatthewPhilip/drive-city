@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -28,11 +29,7 @@ import { PlusIcon, MoreVerticalIcon, TrashIcon, PencilIcon } from "lucide-react"
 
 type SettingsTab = "exam-locations" | "license-types" | "vehicles"
 
-const settingsTabs: { id: SettingsTab; label: string }[] = [
-  { id: "exam-locations", label: "Exam Locations" },
-  { id: "license-types", label: "License Types" },
-  { id: "vehicles", label: "Vehicles" },
-]
+const settingsTabIds: SettingsTab[] = ["exam-locations", "license-types", "vehicles"]
 
 type ExamLocation = {
   id: string
@@ -65,6 +62,7 @@ export function SettingsView({
   vehicles,
   onVehiclesChange,
 }: SettingsViewProps) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<SettingsTab>("exam-locations")
   const [showAddDialog, setShowAddDialog] = useState(false)
   const [showEditDialog, setShowEditDialog] = useState(false)
@@ -288,23 +286,23 @@ export function SettingsView({
           ←
         </Button>
         <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Settings
+          {t("settings.title")}
         </h1>
       </div>
 
       <div className="flex items-center gap-1 rounded-2xl border border-border p-1 w-fit">
-        {settingsTabs.map((tab) => (
+        {settingsTabIds.map((id) => (
           <button
-            key={tab.id}
+            key={id}
             type="button"
-            onClick={() => setActiveTab(tab.id)}
+            onClick={() => setActiveTab(id)}
             className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
-              activeTab === tab.id
+              activeTab === id
                 ? "bg-muted text-foreground"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             }`}
           >
-            {tab.label}
+            {id === "exam-locations" ? t("settings.examLocations") : id === "license-types" ? t("settings.licenseTypes") : t("settings.vehicles")}
           </button>
         ))}
       </div>
@@ -312,10 +310,10 @@ export function SettingsView({
       {activeTab === "exam-locations" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-medium">Exam Locations</h2>
+            <h2 className="font-heading text-lg font-medium">{t("settings.examLocations")}</h2>
             <Button onClick={handleAddExamLocation} size="sm">
               <PlusIcon />
-              Add Location
+              {t("settings.addLocation")}
             </Button>
           </div>
 
@@ -335,7 +333,7 @@ export function SettingsView({
                       colSpan={3}
                       className="h-24 text-center text-muted-foreground"
                     >
-                      No exam locations added yet.
+                      {t("settings.noLocations")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -353,11 +351,11 @@ export function SettingsView({
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleEditExamLocation(location)}>
                               <PencilIcon />
-                              Edit
+                              {t("common.edit")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleDeleteExamLocation(location)}>
                               <TrashIcon />
-                              Delete
+                              {t("common.delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -374,10 +372,10 @@ export function SettingsView({
       {activeTab === "license-types" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-medium">License Types</h2>
+            <h2 className="font-heading text-lg font-medium">{t("settings.licenseTypes")}</h2>
             <Button onClick={handleAddLicenseType} size="sm">
               <PlusIcon />
-              Add License Type
+              {t("settings.addLicenseType")}
             </Button>
           </div>
 
@@ -396,7 +394,7 @@ export function SettingsView({
                       colSpan={2}
                       className="h-24 text-center text-muted-foreground"
                     >
-                      No license types added yet.
+                      {t("settings.noLicenseTypes")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -413,11 +411,11 @@ export function SettingsView({
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleEditLicenseType(licenseType)}>
                               <PencilIcon />
-                              Edit
+                              {t("common.edit")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleDeleteLicenseType(licenseType)}>
                               <TrashIcon />
-                              Delete
+                              {t("common.delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -434,10 +432,10 @@ export function SettingsView({
       {activeTab === "vehicles" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-medium">Vehicles</h2>
+            <h2 className="font-heading text-lg font-medium">{t("settings.vehicles")}</h2>
             <Button onClick={handleAddVehicle} size="sm">
               <PlusIcon />
-              Add Vehicle
+              {t("settings.addVehicle")}
             </Button>
           </div>
 
@@ -457,7 +455,7 @@ export function SettingsView({
                       colSpan={3}
                       className="h-24 text-center text-muted-foreground"
                     >
-                      No vehicles added yet.
+                      {t("settings.noVehicles")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -475,11 +473,11 @@ export function SettingsView({
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleEditVehicle(vehicle)}>
                               <PencilIcon />
-                              Edit
+                              {t("common.edit")}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleDeleteVehicle(vehicle)}>
                               <TrashIcon />
-                              Delete
+                              {t("common.delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -497,7 +495,7 @@ export function SettingsView({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {isExamLocationDialog ? "Add Exam Location" : isVehicleDialog ? "Add Vehicle" : "Add License Type"}
+              {isExamLocationDialog ? t("settings.addLocation") : isVehicleDialog ? t("settings.addVehicle") : t("settings.addLicenseType")}
             </DialogTitle>
           </DialogHeader>
           {isExamLocationDialog ? (
@@ -560,10 +558,10 @@ export function SettingsView({
               variant="outline"
               onClick={isExamLocationDialog ? handleCancelAddExamLocation : isVehicleDialog ? handleCancelAddVehicle : handleCancelAddLicenseType}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button onClick={isExamLocationDialog ? handleSaveExamLocation : isVehicleDialog ? handleSaveVehicle : handleSaveLicenseType}>
-              Save
+              {t("common.save")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -573,7 +571,7 @@ export function SettingsView({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editingLocation ? "Edit Exam Location" : editingVehicle ? "Edit Vehicle" : "Edit License Type"}
+              {editingLocation ? t("settings.editLocation") : editingVehicle ? t("settings.editVehicle") : t("settings.editLicenseType")}
             </DialogTitle>
           </DialogHeader>
           {editingLocation ? (
@@ -636,10 +634,10 @@ export function SettingsView({
               variant="outline"
               onClick={editingLocation ? handleCancelEditExamLocation : editingVehicle ? handleCancelEditVehicle : handleCancelEditLicenseType}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button onClick={editingLocation ? handleSaveEditExamLocation : editingVehicle ? handleSaveEditVehicle : handleSaveEditLicenseType}>
-              Save
+              {t("common.save")}
             </Button>
           </DialogFooter>
         </DialogContent>

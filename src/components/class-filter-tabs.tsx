@@ -1,19 +1,15 @@
 import { cn } from "@/lib/utils"
+import { useTranslation } from "@/lib/i18n"
+import { useFormat } from "@/lib/hooks/use-format"
 import type { ClassStatusFilter, LessonClassType } from "@/types/classes"
 
-const filterTabs: { id: ClassStatusFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "completed", label: "Completed" },
-  { id: "scheduled", label: "Scheduled" },
-]
-
-const classTypeTabs: { id: LessonClassType | "all"; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "nachfahrt", label: "Nachfahrt" },
-  { id: "autobahnfahrt", label: "Autobahnfahrt" },
-  { id: "uberlandfahrt", label: "Überlandfahrt" },
-  { id: "fahruebungsstunde", label: "Fahrübungstunde" },
-  { id: "manual", label: "Manual gear" },
+const classTypeTabIds: (LessonClassType | "all")[] = [
+  "all",
+  "nachfahrt",
+  "autobahnfahrt",
+  "uberlandfahrt",
+  "fahruebungsstunde",
+  "manual",
 ]
 
 type ClassFilterTabsProps = {
@@ -23,6 +19,15 @@ type ClassFilterTabsProps = {
 }
 
 export function ClassFilterTabs({ value, onChange, counts }: ClassFilterTabsProps) {
+  const { t } = useTranslation()
+  const { formatClassStatus } = useFormat()
+
+  const filterTabs: { id: ClassStatusFilter; label: string }[] = [
+    { id: "all", label: t("common.all") },
+    { id: "completed", label: formatClassStatus("completed") },
+    { id: "scheduled", label: formatClassStatus("scheduled") },
+  ]
+
   return (
     <div className="flex items-center gap-1 rounded-2xl border border-border p-1">
       {filterTabs.map((tab) => {
@@ -47,37 +52,32 @@ export function ClassFilterTabs({ value, onChange, counts }: ClassFilterTabsProp
   )
 }
 
-export function getClassFilterLabel(filter: ClassStatusFilter) {
-  return filterTabs.find((tab) => tab.id === filter)?.label ?? filter
-}
-
 type ClassTypeFilterTabsProps = {
   value: LessonClassType | "all"
   onChange: (value: LessonClassType | "all") => void
 }
 
 export function ClassTypeFilterTabs({ value, onChange }: ClassTypeFilterTabsProps) {
+  const { t } = useTranslation()
+  const { formatLessonClassType } = useFormat()
+
   return (
     <div className="flex items-center gap-1 rounded-2xl border border-border p-1 overflow-x-auto">
-      {classTypeTabs.map((tab) => (
+      {classTypeTabIds.map((id) => (
         <button
-          key={tab.id}
+          key={id}
           type="button"
-          onClick={() => onChange(tab.id)}
+          onClick={() => onChange(id)}
           className={cn(
             "rounded-xl px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
-            value === tab.id
+            value === id
               ? "bg-muted text-foreground"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           )}
         >
-          {tab.label}
+          {id === "all" ? t("common.all") : formatLessonClassType(id)}
         </button>
       ))}
     </div>
   )
-}
-
-export function getClassTypeLabel(filter: LessonClassType | "all") {
-  return classTypeTabs.find((tab) => tab.id === filter)?.label ?? filter
 }

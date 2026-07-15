@@ -21,13 +21,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import {
-  formatDate,
-  formatLessonClassType,
   formatLicenseType,
-  formatRegistrationType,
   formatTimeRange,
-  formatVehicleType,
 } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import { calculateProgress } from "@/lib/license-requirements"
 import { printBookedClasses } from "@/lib/print-booked-classes"
 import { cn } from "@/lib/utils"
@@ -82,6 +79,7 @@ export function StudentDetailView({
   onBack,
   onUpdateStudent,
 }: StudentDetailViewProps) {
+  const { formatDate, formatRegistrationType, formatLessonClassType, formatVehicleType } = useFormat()
   const [statusFilter, setStatusFilter] =
     useState<ClassStatusFilter>("scheduled")
   const [classTypeFilter, setClassTypeFilter] = useState<LessonClassType | "all">("all")

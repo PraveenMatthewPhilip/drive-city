@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useTranslation } from "@/lib/i18n"
 import type { Instructor } from "@/types/people"
 
 type InstructorsViewProps = {
@@ -29,6 +30,7 @@ export function InstructorsView({
   onSelectInstructor,
   embedded = false,
 }: InstructorsViewProps) {
+  const { t } = useTranslation()
   const [editingInstructor, setEditingInstructor] =
     useState<Instructor | null>(null)
 
@@ -38,10 +40,9 @@ export function InstructorsView({
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
-              Instructors
+              {t("instructors.title")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Manage instructors and their calendar colors.
             </p>
           </div>
           {onAddInstructor ? (
@@ -54,11 +55,11 @@ export function InstructorsView({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>First name</TableHead>
-              <TableHead>Last name</TableHead>
-              <TableHead>Login ID</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Default color</TableHead>
+              <TableHead>{t("instructors.firstName")}</TableHead>
+              <TableHead>{t("instructors.lastName")}</TableHead>
+              <TableHead>{t("instructors.loginId")}</TableHead>
+              <TableHead>{t("instructors.status")}</TableHead>
+              <TableHead>{t("instructors.color")}</TableHead>
               <TableHead className="w-12">
                 <span className="sr-only">Actions</span>
               </TableHead>

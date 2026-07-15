@@ -2,6 +2,7 @@ import { useCallback, useRef, useEffect } from "react"
 import { CalendarTimeGrid } from "@/components/calendar/calendar-time-grid"
 import type { ResolvedBooking } from "@/lib/calendar-bookings"
 import { addDays, isSameDay, toDateKey } from "@/lib/calendar"
+import { useLocale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type WeekCalendarProps = {
@@ -25,6 +26,8 @@ export function WeekCalendar({
   selectableMode = false,
   onSelectSlot,
 }: WeekCalendarProps) {
+  const locale = useLocale()
+  const intlLocale = locale === "de" ? "de-DE" : "en-US"
   const today = new Date()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const headerScrollRef = useRef<HTMLDivElement>(null)
@@ -81,7 +84,7 @@ export function WeekCalendar({
             )}
           >
             <p className="text-xs text-muted-foreground">
-              {new Intl.DateTimeFormat("en-US", {
+              {new Intl.DateTimeFormat(intlLocale, {
                 weekday: "short",
               }).format(day)}
             </p>

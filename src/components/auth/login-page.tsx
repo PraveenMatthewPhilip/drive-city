@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { DriveCityLogo } from "@/components/drive-city-logo"
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { LoginForm } from "@/components/auth/login-form"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { api } from "@/lib/api"
@@ -8,12 +9,14 @@ import {
   saveAuthSession,
   type AuthSession,
 } from "@/lib/auth"
+import { useTranslation } from "@/lib/i18n"
 
 type LoginPageProps = {
   onLogin: (session: AuthSession) => void
 }
 
 export function LoginPage({ onLogin }: LoginPageProps) {
+  const { t } = useTranslation()
   const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (loginId: string, password: string) => {
@@ -24,13 +27,14 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       saveAuthSession(session)
       onLogin(session)
     } catch {
-      setError("Invalid login ID or password.")
+      setError(t("auth.invalidCredentials"))
     }
   }
 
   return (
     <div className="relative grid min-h-svh w-full place-items-center bg-background p-6 md:p-10">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <LanguageSwitcher />
         <ThemeSwitcher />
       </div>
 

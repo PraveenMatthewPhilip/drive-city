@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { StatusBadge } from "@/components/status-badge"
 import { Image as ImageIcon, XIcon } from "lucide-react"
+import { useTranslation } from "@/lib/i18n"
 import type { AuthSession } from "@/lib/auth"
 
 type MyProfileViewProps = {
@@ -26,6 +27,7 @@ type MyProfileViewProps = {
 }
 
 export function MyProfileView({ session, onBack, onUpdatePassword, onUpdatePhoto }: MyProfileViewProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -66,27 +68,26 @@ export function MyProfileView({ session, onBack, onUpdatePassword, onUpdatePhoto
   return (
     <div className="space-y-8">
       <DetailPageHeader
-        title="My Profile"
-        description="Your account details and sign-in information."
+        title={t("profile.title")}
+        description=""
         onBack={onBack}
       />
 
       <DetailSection>
-        <DetailField label="First name" value={session.firstName} />
-        <DetailField label="Last name" value={session.lastName} />
-        <DetailField label="Login ID" value={session.loginId} />
+        <DetailField label={t("students.firstName")} value={session.firstName} />
+        <DetailField label={t("students.lastName")} value={session.lastName} />
+        <DetailField label={t("accounts.loginId")} value={session.loginId} />
         <DetailField
-          label="Account type"
-          value={session.accountType === "admin" ? "Admin" : "Instructor"}
+          label={t("profile.accountType")}
+          value={session.accountType === "admin" ? t("accounts.admins") : t("accounts.instructors")}
         />
-        <DetailField label="Status" value={<StatusBadge status="active" />} />
+        <DetailField label={t("students.status")} value={<StatusBadge status="active" />} />
       </DetailSection>
 
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-heading text-lg font-medium">Profile picture</h2>
+          <h2 className="font-heading text-lg font-medium">{t("profile.photo")}</h2>
           <p className="text-sm text-muted-foreground">
-            Upload a profile picture to personalize your account.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -127,7 +128,7 @@ export function MyProfileView({ session, onBack, onUpdatePassword, onUpdatePhoto
                 className="inline-flex items-center gap-2 rounded-md border px-3 py-1 text-sm font-semibold"
               >
                 <ImageIcon className="size-4" />
-                Upload
+                {t("profile.upload")}
               </button>
             </>
           )}
@@ -136,27 +137,24 @@ export function MyProfileView({ session, onBack, onUpdatePassword, onUpdatePhoto
 
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-heading text-lg font-medium">Password</h2>
+          <h2 className="font-heading text-lg font-medium">{t("profile.password")}</h2>
           <p className="text-sm text-muted-foreground">
-            Update your password to keep your account secure.
           </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button variant="outline">Change password</Button>}>
-            Change password
+          <DialogTrigger render={<Button variant="outline">{t("profile.changePassword")}</Button>}>
+            {t("profile.changePassword")}
           </DialogTrigger>
           <DialogContent>
             <form onSubmit={handleSubmit}>
               <DialogHeader>
-                <DialogTitle>Change password</DialogTitle>
-                <DialogDescription>
-                  Enter a new password to update your account.
-                </DialogDescription>
+                <DialogTitle>{t("profile.changePassword")}</DialogTitle>
+                <DialogDescription />
               </DialogHeader>
 
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="new-password">New password</Label>
+                  <Label htmlFor="new-password">{t("profile.newPassword")}</Label>
                   <Input
                     id="new-password"
                     type="password"
@@ -168,7 +166,7 @@ export function MyProfileView({ session, onBack, onUpdatePassword, onUpdatePhoto
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="confirm-password">Confirm new password</Label>
+                  <Label htmlFor="confirm-password">{t("profile.confirmPassword")}</Label>
                   <Input
                     id="confirm-password"
                     type="password"
@@ -181,7 +179,7 @@ export function MyProfileView({ session, onBack, onUpdatePassword, onUpdatePhoto
               </div>
 
               <DialogFooter>
-                <Button type="submit">Update password</Button>
+                <Button type="submit">{t("profile.updatePassword")}</Button>
               </DialogFooter>
             </form>
           </DialogContent>

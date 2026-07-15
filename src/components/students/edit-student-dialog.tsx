@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatRegistrationType, formatStatus } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import type {
   Instructor,
   LicenseTypeOption,
@@ -65,6 +65,7 @@ export function EditStudentDialog({
   onOpenChange,
   onSave,
 }: EditStudentDialogProps) {
+  const { formatRegistrationType, formatStatus } = useFormat()
   const [form, setForm] = useState<StudentForm>(() => formFromStudent(student))
   const selectableLicenseTypes = licenseTypes.some(
     (licenseType) => licenseType.id === form.licenseType

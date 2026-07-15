@@ -53,13 +53,13 @@ export function isSameDay(a: Date, b: Date) {
   return toDateKey(a) === toDateKey(b)
 }
 
-export function formatWeekRange(weekStart: Date) {
+export function formatWeekRange(weekStart: Date, locale = "de-DE") {
   const weekEnd = addDays(weekStart, 6)
-  const startLabel = new Intl.DateTimeFormat("en-US", {
+  const startLabel = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
   }).format(weekStart)
-  const endLabel = new Intl.DateTimeFormat("en-US", {
+  const endLabel = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -68,8 +68,8 @@ export function formatWeekRange(weekStart: Date) {
   return `${startLabel} – ${endLabel}`
 }
 
-export function formatDayLabel(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
+export function formatDayLabel(date: Date, locale = "de-DE") {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -77,8 +77,8 @@ export function formatDayLabel(date: Date) {
   }).format(date)
 }
 
-export function formatMonthLabel(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
+export function formatMonthLabel(date: Date, locale = "de-DE") {
+  return new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
   }).format(date)

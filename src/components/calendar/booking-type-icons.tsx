@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { formatLessonClassType, formatVehicleType } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import type { LessonClassType, VehicleType } from "@/types/classes"
 
 type LabIconNode = ComponentProps<typeof Icon>["iconNode"]
@@ -104,6 +104,7 @@ export function BookingTypeIcons({
   className,
   uniqueKey,
 }: BookingTypeIconsProps) {
+  const { formatLessonClassType, formatVehicleType } = useFormat()
   const badges = []
 
   const classTypeIcons: Record<LessonClassType, LucideIcon> = {

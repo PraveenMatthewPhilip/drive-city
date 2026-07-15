@@ -2,11 +2,9 @@ import { useState } from "react"
 
 import { ClassStatusBadge, PaidBadge } from "@/components/class-status-badge"
 import { ColoredIconBadge } from "@/components/calendar/booking-type-icons"
-import {
-  formatDate,
-  formatLessonClassType,
-  formatTimeRange,
-} from "@/lib/format"
+import { formatTimeRange } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
+import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
@@ -39,13 +37,15 @@ export function BookingDetailsPanel({
   examLocations = [],
   onSelectStudent,
 }: BookingDetailsPanelProps) {
+  const { formatDate, formatLessonClassType, formatVehicleType } = useFormat()
+  const { t } = useTranslation()
   const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
   const studentName = student
     ? `${student.firstName} ${student.lastName}`
-    : "Unknown student"
+    : t("booking.unknownStudent")
   const instructorName = instructor
     ? `${instructor.firstName} ${instructor.lastName}`
-    : "Unknown instructor"
+    : t("booking.unknownInstructor")
   const notes = booking.notes.trim()
   const classDisplayName =
     booking.classType === "theory"
@@ -113,11 +113,11 @@ export function BookingDetailsPanel({
         {booking.vehicleType === "manual" && (
           <>
             <ColoredIconBadge
-              label="Manual"
+              label={formatVehicleType("manual")}
               iconNode={gearbox}
               colorClassName="bg-violet-600 text-white"
             />
-            <span className="text-sm text-foreground/80">Manual</span>
+            <span className="text-sm text-foreground/80">{formatVehicleType("manual")}</span>
           </>
         )}
       </div>
@@ -157,7 +157,7 @@ export function BookingDetailsPanel({
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}
             >
-              Admin notes
+              {t("booking.adminNotes")}
             </button>
             {examNotes && (
               <button
@@ -170,7 +170,7 @@ export function BookingDetailsPanel({
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}
               >
-                Exam notes
+                {t("booking.examNotes")}
               </button>
             )}
           </div>

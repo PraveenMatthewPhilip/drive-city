@@ -1,8 +1,10 @@
 import { DriveCityLogo } from "@/components/drive-city-logo"
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { cn } from "@/lib/utils"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { UserMenu } from "@/components/user-menu"
 import type { AuthSession } from "@/lib/auth"
+import { useTranslation } from "@/lib/i18n"
 
 export type NavItem = "calendar" | "students"
 
@@ -32,6 +34,13 @@ export function AppNavbar({
   onSignOut,
   hideNavItems = false,
 }: AppNavbarProps) {
+  const { t } = useTranslation()
+
+  const navLabels: Record<NavItem, string> = {
+    calendar: t("nav.calendar"),
+    students: t("nav.students"),
+  }
+
   return (
     <header className="border-b border-border bg-background">
       <div className={cn(
@@ -58,13 +67,14 @@ export function AppNavbar({
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
-                {item.label}
+                {navLabels[item.id]}
               </button>
             ))}
           </nav>
         )}
 
         <div className={cn("flex items-center gap-2", hideNavItems ? "justify-self-end" : "justify-self-end")}>
+          <LanguageSwitcher />
           <ThemeSwitcher />
           <UserMenu
             session={session}

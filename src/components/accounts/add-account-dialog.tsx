@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatStatus } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import {
   POPULAR_INSTRUCTOR_COLORS,
   type InstructorColorSource,
@@ -64,6 +64,7 @@ export function AddAccountDialog({
   onAddInstructor,
   onAddAdmin,
 }: AddAccountDialogProps) {
+  const { formatStatus } = useFormat()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<AccountForm>(emptyForm)
 

@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useTranslation } from "@/lib/i18n"
 import type { Admin } from "@/types/people"
 
 type AdminsViewProps = {
@@ -19,6 +20,7 @@ type AdminsViewProps = {
 }
 
 export function AdminsView({ admins, onUpdateAdmin }: AdminsViewProps) {
+  const { t } = useTranslation()
   const [editingAdmin, setEditingAdmin] = useState<Admin | null>(null)
 
   return (
@@ -26,10 +28,10 @@ export function AdminsView({ admins, onUpdateAdmin }: AdminsViewProps) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>First name</TableHead>
-            <TableHead>Last name</TableHead>
-            <TableHead>Login ID</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{t("accounts.firstName")}</TableHead>
+            <TableHead>{t("accounts.lastName")}</TableHead>
+            <TableHead>{t("accounts.loginId")}</TableHead>
+            <TableHead>{t("accounts.status")}</TableHead>
             <TableHead className="w-12">
               <span className="sr-only">Actions</span>
             </TableHead>

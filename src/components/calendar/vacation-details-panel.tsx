@@ -4,7 +4,9 @@ import {
   instructorBorderColor,
 } from "@/lib/calendar"
 import { isAllDayVacation } from "@/lib/calendar-vacations"
-import { formatDateRange, formatTimeRange } from "@/lib/format"
+import { formatTimeRange } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
+import { useTranslation } from "@/lib/i18n"
 import type { InstructorVacation } from "@/types/classes"
 import type { Instructor } from "@/types/people"
 import { TreePalmIcon } from "lucide-react"
@@ -21,13 +23,15 @@ export function VacationDetailsPanel({
   vacation,
   instructor,
 }: VacationDetailsPanelProps) {
+  const { formatDateRange } = useFormat()
+  const { t } = useTranslation()
   const accentColor = instructor?.defaultColor ?? "#d4d4d8"
   const instructorName = instructor
     ? `${instructor.firstName} ${instructor.lastName}`
-    : "Unknown instructor"
+    : t("booking.unknownInstructor")
   const allDay = isAllDayVacation(vacation.startTime, vacation.endTime)
   const timeLabel = allDay
-    ? "All day"
+    ? t("vacation.allDay")
     : formatTimeRange(vacation.startTime, vacation.endTime)
   const notes = vacation.notes.trim()
 
@@ -48,7 +52,7 @@ export function VacationDetailsPanel({
             </h3>
             <Badge variant="secondary" className="gap-1">
               <TreePalmIcon className="size-3" />
-              Vacation
+              {t("vacation.title")}
             </Badge>
           </div>
           <p className="text-sm text-foreground/75">

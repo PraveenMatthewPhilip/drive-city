@@ -11,6 +11,7 @@ import {
 import type { ResolvedBooking } from "@/lib/calendar-bookings"
 import { getClassesForDate } from "@/lib/calendar-bookings"
 import { layoutVacationSpans } from "@/lib/calendar-vacations"
+import { useLocale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 type MonthCalendarProps = {
@@ -22,7 +23,14 @@ type MonthCalendarProps = {
   onSlotClick?: (dateKey: string, startTime: string) => void
 }
 
-const weekdayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+function getWeekdayLabels(locale: string) {
+  const base = new Date(2024, 0, 1) // Monday
+  return Array.from({ length: 7 }, (_, i) =>
+    new Intl.DateTimeFormat(locale, { weekday: "short" }).format(
+      new Date(base.getTime() + i * 86400000)
+    )
+  )
+}
 
 export function MonthCalendar({
   monthDate,
@@ -32,6 +40,9 @@ export function MonthCalendar({
   onBookingDuplicate,
   onSlotClick,
 }: MonthCalendarProps) {
+  const locale = useLocale()
+  const intlLocale = locale === "de" ? "de-DE" : "en-US"
+  const weekdayLabels = getWeekdayLabels(intlLocale)
   const today = new Date()
   const days = getMonthCalendarDays(monthDate)
   const weeks = Array.from({ length: 6 }, (_, index) =>

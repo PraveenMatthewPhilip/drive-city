@@ -5,6 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useTranslation } from "@/lib/i18n"
 import { EllipsisIcon, PencilIcon } from "lucide-react"
 
 type RowActionsMenuProps = {
@@ -13,6 +14,8 @@ type RowActionsMenuProps = {
 }
 
 export function RowActionsMenu({ label, onEdit }: RowActionsMenuProps) {
+  const { t } = useTranslation()
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -29,7 +32,7 @@ export function RowActionsMenu({ label, onEdit }: RowActionsMenuProps) {
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={onEdit}>
           <PencilIcon />
-          Edit
+          {t("common.edit")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

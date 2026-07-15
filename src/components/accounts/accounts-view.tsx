@@ -8,6 +8,7 @@ import { AddAccountDialog } from "@/components/accounts/add-account-dialog"
 import { AdminsView } from "@/components/accounts/admins-view"
 import { DetailPageHeader } from "@/components/detail-page-header"
 import { InstructorsView } from "@/components/instructors/instructors-view"
+import { useTranslation } from "@/lib/i18n"
 import type { Admin, Instructor } from "@/types/people"
 
 type AccountsViewProps = {
@@ -31,14 +32,15 @@ export function AccountsView({
   onSelectInstructor,
   onBack,
 }: AccountsViewProps) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<AccountTab>("instructors")
 
   return (
     <div className="space-y-8">
       <div className="space-y-6">
         <DetailPageHeader
-          title="Accounts"
-          description="Manage instructor and admin sign-in accounts."
+          title={t("accounts.title")}
+          description=""
           onBack={onBack}
         />
 

@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatStatus } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import type { Admin, PersonStatus } from "@/types/people"
 
 type EditAdminDialogProps = {
@@ -51,6 +51,7 @@ export function EditAdminDialog({
   onOpenChange,
   onSave,
 }: EditAdminDialogProps) {
+  const { formatStatus } = useFormat()
   const [form, setForm] = useState<AdminForm>(() => formFromAdmin(admin))
 
   useEffect(() => {

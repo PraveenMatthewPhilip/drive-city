@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { parseDateKey, toDateKey } from "@/lib/calendar"
-import { formatDateRange } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import { cn } from "@/lib/utils"
 
 type DateRangePickerProps = {
@@ -34,6 +34,7 @@ export function DateRangePicker({
   id,
   placeholder = "Pick a date range",
 }: DateRangePickerProps) {
+  const { formatDateRange } = useFormat()
   const [open, setOpen] = useState(false)
 
   const selectedRange = useMemo((): DateRange | undefined => {

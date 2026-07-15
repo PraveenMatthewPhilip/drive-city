@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge"
-import { formatClassStatus } from "@/lib/format"
+import { useFormat } from "@/lib/hooks/use-format"
 import { cn } from "@/lib/utils"
 import type { ClassStatus } from "@/types/classes"
 import { CheckIcon, EuroIcon, XIcon, type LucideIcon } from "lucide-react"
@@ -50,6 +50,7 @@ type ClassStatusBadgeProps = {
 }
 
 export function ClassStatusBadge({ status, iconOnly = false }: ClassStatusBadgeProps) {
+  const { formatClassStatus } = useFormat()
   if (iconOnly && status === "completed") {
     return (
       <Badge
