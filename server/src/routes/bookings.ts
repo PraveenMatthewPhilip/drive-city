@@ -9,6 +9,32 @@ function timeToMinutes(time: string): number {
   return hours * 60 + minutes
 }
 
+function minutesToTime(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+  return `${String(hours).padStart(2, "0")}:${String(remainingMinutes).padStart(2, "0")}`
+}
+
+function toDateKey(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
+function addDays(date: Date, days: number): Date {
+  const result = new Date(date)
+  result.setDate(result.getDate() + days)
+  return result
+}
+
+function isVacationOnDate(
+  vacation: (typeof db.instructorVacations)[number],
+  date: string
+): boolean {
+  return vacation.startDate <= date && date <= vacation.endDate
+}
+
 function findConflict(
   booking: Omit<BookedClass, "id">,
   excludeId?: string
@@ -43,8 +69,94 @@ function findConflict(
   return null
 }
 
+router.get("/availability/:instructorId", (req, res) => {
+  const instructor = db.instructors.find(
+    (item) => item.id === req.params.instructorId
+  )
+  const duration = Number(req.query.duration)
+
+  if (!instructor) {
+    res.status(404).json({ error: "Instructor not found" })
+    return
+  }
+
+  if (!Number.isInteger(duration) || duration <= 0 || duration > 600) {
+    res.status(400).json({ error: "Duration must be between 1 and 600 minutes" })
+    return
+  }
+
+  const businessStart = 8 * 60
+  const businessEnd = 18 * 60
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  for (let offset = 0; offset < 90; offset += 1) {
+    const day = addDays(today, offset)
+    if (day.getDay() === 0 || day.getDay() === 6) continue
+
+    const date = toDateKey(day)
+    const occupiedIntervals = [
+      ...db.bookedClasses
+        .filter(
+          (booking) =>
+            booking.instructorId === instructor.id &&
+            booking.date === date &&
+            booking.status !== "cancelled"
+        )
+        .map((booking) => ({
+          start: timeToMinutes(booking.startTime),
+          end: timeToMinutes(booking.endTime),
+        })),
+      ...db.instructorVacations
+        .filter(
+          (vacation) =>
+            vacation.instructorId === instructor.id &&
+            isVacationOnDate(vacation, date)
+        )
+        .map((vacation) => ({
+          start: timeToMinutes(vacation.startTime),
+          end: timeToMinutes(vacation.endTime),
+        })),
+    ].sort((a, b) => a.start - b.start)
+
+    let start = businessStart
+    for (const interval of occupiedIntervals) {
+      if (interval.end <= start) continue
+      if (start + duration <= interval.start) break
+      start = Math.max(start, interval.end)
+    }
+
+    if (start + duration <= businessEnd) {
+      res.json({
+        available: true,
+        date,
+        startTime: minutesToTime(start),
+        endTime: minutesToTime(start + duration),
+      })
+      return
+    }
+  }
+
+  res.json({ available: false })
+})
+
 router.get("/", (_req, res) => {
   res.json(db.bookedClasses)
+})
+
+router.post("/validate", (req, res) => {
+  const { booking, excludeId } = req.body as {
+    booking: Omit<BookedClass, "id">
+    excludeId?: string
+  }
+
+  if (!booking?.instructorId || !booking.date || !booking.startTime || !booking.endTime) {
+    res.status(400).json({ error: "Instructor, date, start time, and end time are required" })
+    return
+  }
+
+  const conflict = findConflict(booking, excludeId)
+  res.json(conflict ? { conflict: true, message: conflict } : { conflict: false })
 })
 
 router.post("/", (req, res) => {

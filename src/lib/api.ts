@@ -1,4 +1,4 @@
-import type { BookedClass, InstructorVacation } from "@/types/classes"
+import type { BookedClass, InstructorVacation, VehicleType } from "@/types/classes"
 import type { Admin, Instructor, LicenseTypeOption, Student } from "@/types/people"
 
 const BASE = "/api"
@@ -26,6 +26,21 @@ export type AuthSessionResponse = {
   instructorId?: string
   photoUrl?: string
 }
+
+export type InstructorAvailability =
+  | {
+      available: true
+      date: string
+      startTime: string
+      endTime: string
+    }
+  | {
+      available: false
+    }
+
+export type BookingConflictValidation =
+  | { conflict: true; message: string }
+  | { conflict: false }
 
 export const api = {
   // Auth
@@ -76,6 +91,15 @@ export const api = {
 
   // Bookings
   getBookings: () => request<BookedClass[]>("/bookings"),
+  getInstructorAvailability: (instructorId: string, duration: number) =>
+    request<InstructorAvailability>(
+      `/bookings/availability/${instructorId}?duration=${duration}`
+    ),
+  validateBooking: (booking: Omit<BookedClass, "id">, excludeId?: string) =>
+    request<BookingConflictValidation>("/bookings/validate", {
+      method: "POST",
+      body: JSON.stringify({ booking, excludeId }),
+    }),
   createBooking: (booking: Omit<BookedClass, "id">) =>
     request<BookedClass>("/bookings", {
       method: "POST",
@@ -125,13 +149,13 @@ export const api = {
     ),
 
   getVehicles: () =>
-    request<{ id: string; name: string; licensePlate: string }[]>(
+    request<{ id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]>(
       "/settings/vehicles"
     ),
   updateVehicles: (
-    vehicles: { id: string; name: string; licensePlate: string }[]
+    vehicles: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
   ) =>
-    request<{ id: string; name: string; licensePlate: string }[]>(
+    request<{ id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]>(
       "/settings/vehicles",
       { method: "PUT", body: JSON.stringify(vehicles) }
     ),

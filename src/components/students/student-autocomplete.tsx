@@ -1,4 +1,5 @@
 import { PersonAutocomplete } from "@/components/person-autocomplete"
+import { useTranslation } from "@/lib/i18n"
 import type { Student } from "@/types/people"
 
 type StudentAutocompleteProps = {
@@ -14,15 +15,17 @@ export function StudentAutocomplete({
   onChange,
   required,
 }: StudentAutocompleteProps) {
+  const { t } = useTranslation()
+
   return (
     <PersonAutocomplete
       items={students}
       value={value}
       onChange={onChange}
-      label="Student"
+      label={t("booking.student")}
       inputId="class-student"
-      placeholder="Search students..."
-      emptyMessage="No students found."
+      placeholder={t("students.searchPlaceholder")}
+      emptyMessage={t("students.noStudentsFound")}
       required={required}
       clearQueryOnOpen
       inputWrapperClassName="w-full"

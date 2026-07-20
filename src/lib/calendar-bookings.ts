@@ -125,8 +125,8 @@ export function resolveBookings(
         endTime: booking.endTime,
         date: booking.date,
         status: booking.status,
-        backgroundColor: instructorBackgroundColor(instructor.defaultColor),
-        accentColor: instructorBorderColor(instructor.defaultColor),
+        backgroundColor: instructorBackgroundColor(booking.classType === "pruefung" ? "#15803d" : instructor.defaultColor),
+        accentColor: instructorBorderColor(booking.classType === "pruefung" ? "#15803d" : instructor.defaultColor),
       },
     ]
   })

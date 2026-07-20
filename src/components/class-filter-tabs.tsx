@@ -5,11 +5,11 @@ import type { ClassStatusFilter, LessonClassType } from "@/types/classes"
 
 const classTypeTabIds: (LessonClassType | "all")[] = [
   "all",
+  "manual",
   "nachfahrt",
   "autobahnfahrt",
   "uberlandfahrt",
   "fahruebungsstunde",
-  "manual",
 ]
 
 type ClassFilterTabsProps = {
@@ -55,15 +55,23 @@ export function ClassFilterTabs({ value, onChange, counts }: ClassFilterTabsProp
 type ClassTypeFilterTabsProps = {
   value: LessonClassType | "all"
   onChange: (value: LessonClassType | "all") => void
+  licenseType?: string
 }
 
-export function ClassTypeFilterTabs({ value, onChange }: ClassTypeFilterTabsProps) {
+export function ClassTypeFilterTabs({ value, onChange, licenseType }: ClassTypeFilterTabsProps) {
   const { t } = useTranslation()
   const { formatLessonClassType } = useFormat()
 
+  const visibleTabIds = classTypeTabIds.filter((id) => {
+    if (id === "manual") {
+      return licenseType === "class-b197"
+    }
+    return true
+  })
+
   return (
     <div className="flex items-center gap-1 rounded-2xl border border-border p-1 overflow-x-auto">
-      {classTypeTabIds.map((id) => (
+      {visibleTabIds.map((id) => (
         <button
           key={id}
           type="button"

@@ -25,12 +25,13 @@ import {
   formatTimeRange,
 } from "@/lib/format"
 import { useFormat } from "@/lib/hooks/use-format"
+import { useTranslation } from "@/lib/i18n"
 import { calculateProgress } from "@/lib/license-requirements"
 import { printBookedClasses } from "@/lib/print-booked-classes"
 import { cn } from "@/lib/utils"
 import type { BookedClass, ClassStatusFilter, LessonClassType } from "@/types/classes"
 import type { Instructor, LicenseTypeOption, Student } from "@/types/people"
-import { CheckIcon, EuroIcon, PrinterIcon } from "lucide-react"
+import { EuroIcon, PrinterIcon } from "lucide-react"
 
 function calculateClassHours(startTime: string, endTime: string): number {
   const [startHours, startMinutes] = startTime.split(':').map(Number)
@@ -46,7 +47,7 @@ type StudentDetailViewProps = {
   instructors: Instructor[]
   licenseTypes: LicenseTypeOption[]
   onBack: () => void
-  onUpdateStudent: (student: Student) => void
+  onUpdateStudent?: (student: Student) => void
 }
 
 function filterBookedClasses(
@@ -79,6 +80,7 @@ export function StudentDetailView({
   onBack,
   onUpdateStudent,
 }: StudentDetailViewProps) {
+  const { t } = useTranslation()
   const { formatDate, formatRegistrationType, formatLessonClassType, formatVehicleType } = useFormat()
   const [statusFilter, setStatusFilter] =
     useState<ClassStatusFilter>("scheduled")
@@ -156,17 +158,31 @@ export function StudentDetailView({
     return Math.min((filteredCompletedHours / filteredRequiredHours) * 100, 100)
   }, [filteredCompletedHours, filteredRequiredHours])
 
-  const filteredIsComplete = filteredCompletedHours >= filteredRequiredHours
+  const progressPercentage = useMemo(() => {
+    if (filteredRequiredHours > 0) {
+      return filteredOverallProgress
+    }
+
+    const totalHours = hoursProgress.completed + hoursProgress.planned
+    if (totalHours === 0) {
+      return 0
+    }
+
+    return (hoursProgress.completed / totalHours) * 100
+  }, [filteredOverallProgress, filteredRequiredHours, hoursProgress])
+
+  const isProgressComplete =
+    filteredRequiredHours > 0 && filteredCompletedHours >= filteredRequiredHours
 
   const instructorName = (instructorId: string | null) => {
     if (!instructorId) {
-      return "None"
+      return t("common.none")
     }
 
     const instructor = instructors.find((item) => item.id === instructorId)
     return instructor
       ? `${instructor.firstName} ${instructor.lastName}`
-      : "Unknown instructor"
+      : t("booking.unknownInstructor")
   }
 
   const handlePrint = () => {
@@ -189,30 +205,32 @@ export function StudentDetailView({
         >
           <StatusBadge status={student.status} />
         </DetailPageHeader>
-        <RowActionsMenu
-          label={`${student.firstName} ${student.lastName}`}
-          onEdit={() => setEditOpen(true)}
-        />
+        {onUpdateStudent && (
+          <RowActionsMenu
+            label={`${student.firstName} ${student.lastName}`}
+            onEdit={() => setEditOpen(true)}
+          />
+        )}
       </div>
 
       {contentOpen && (
         <DetailSection>
-          <DetailField label="First name" value={student.firstName} />
-          <DetailField label="Last name" value={student.lastName} />
+          <DetailField label={t("students.firstName")} value={student.firstName} />
+          <DetailField label={t("students.lastName")} value={student.lastName} />
           <DetailField
-            label="Registered date"
+            label={t("students.registeredDate")}
             value={formatDate(student.registeredDate)}
           />
           <DetailField
-            label="Registration type"
+            label={t("students.registrationType")}
             value={formatRegistrationType(student.registrationType)}
           />
           <DetailField
-            label="License type"
+            label={t("students.licenseType")}
             value={formatLicenseType(student.licenseType, licenseTypes)}
           />
           <DetailField
-            label="Instructor"
+            label={t("students.defaultInstructor")}
             value={instructorName(student.defaultInstructorId)}
           />
         </DetailSection>
@@ -222,120 +240,66 @@ export function StudentDetailView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-lg font-medium">
             {licenseProgress.totalMinimumHours > 0
-              ? "Hours & license requirements"
-              : "Hours progress"}
+              ? t("students.hoursAndRequirements")
+              : t("students.hoursProgress")}
           </h2>
-          <ClassTypeFilterTabs value={classTypeFilter} onChange={setClassTypeFilter} />
+          <ClassTypeFilterTabs value={classTypeFilter} onChange={setClassTypeFilter} licenseType={student.licenseType} />
         </div>
         <div className="rounded-2xl border border-border bg-muted/20 p-4">
           <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Completed</p>
+              <p className="text-sm text-muted-foreground">{t("students.completed")}</p>
               <p className="text-2xl font-semibold">
                 {hoursProgress.completed.toFixed(1)}h
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Planned</p>
+              <p className="text-sm text-muted-foreground">{t("students.planned")}</p>
               <p className="text-2xl font-semibold">
                 {hoursProgress.planned.toFixed(1)}h
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Required</p>
+              <p className="text-sm text-muted-foreground">{t("students.required")}</p>
               <p className="text-2xl font-semibold">
                 {filteredRequiredHours}h
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Remaining</p>
+              <p className="text-sm text-muted-foreground">{t("students.remaining")}</p>
               <p className="text-2xl font-semibold">
                 {filteredRemainingHours.toFixed(1)}h
               </p>
             </div>
           </div>
 
-          {filteredRequirements.length > 0 ? (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Overall progress</span>
-                <span className="font-medium">
-                  {filteredOverallProgress.toFixed(0)}%
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-border">
-                <div
-                  className={cn(
-                    "h-full transition-all",
-                    filteredIsComplete ? "bg-emerald-600" : "bg-primary"
-                  )}
-                  style={{ width: `${filteredOverallProgress}%` }}
-                />
-              </div>
-              {classTypeFilter !== "all" && (
-                <div className="mt-4 space-y-3">
-                  {filteredRequirements.map((req) => (
-                    <div key={req.classType} className="space-y-2">
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-2">
-                          {req.isComplete && (
-                            <CheckIcon className="size-4 text-emerald-600" />
-                          )}
-                          <span className={cn(req.isComplete && "text-emerald-600")}>
-                            {req.description}
-                          </span>
-                        </div>
-                        <span className="text-muted-foreground">
-                          {req.completedHours.toFixed(1)}h / {req.minimumHours}h
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
-                        <div
-                          className={cn(
-                            "h-full transition-all",
-                            req.isComplete ? "bg-emerald-600" : "bg-primary"
-                          )}
-                          style={{ width: `${req.progressPercentage}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+          <div className="space-y-2">
+            <div className="flex justify-end text-sm">
+              <span className="font-medium">{progressPercentage.toFixed(0)}%</span>
             </div>
-          ) : (
-            hoursProgress.completed + hoursProgress.planned > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Total progress</span>
-                  <span className="font-medium">
-                    {((hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100).toFixed(0)}%
-                  </span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-border">
-                  <div
-                    className="h-full bg-primary transition-all"
-                    style={{
-                      width: `${(hoursProgress.completed / (hoursProgress.completed + hoursProgress.planned)) * 100}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            )
-          )}
+            <div className="h-2 w-full overflow-hidden rounded-full bg-border">
+              <div
+                className={cn(
+                  "h-full transition-all",
+                  isProgressComplete ? "bg-emerald-600" : "bg-primary"
+                )}
+                style={{ width: `${progressPercentage}%` }}
+              />
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-heading text-lg font-medium">Booked classes</h2>
+          <h2 className="font-heading text-lg font-medium">{t("students.bookedClasses")}</h2>
           <div className="flex items-center gap-2">
             <ClassFilterTabs value={statusFilter} onChange={setStatusFilter} counts={statusCounts} />
             <Button
               variant="outline"
               size="icon-sm"
               onClick={handlePrint}
-              aria-label="Print booked classes"
+              aria-label={t("students.printBookedClasses")}
             >
               <PrinterIcon />
             </Button>
@@ -346,13 +310,13 @@ export function StudentDetailView({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Instructor</TableHead>
-                <TableHead>Class type</TableHead>
-                <TableHead>Vehicle</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-center">Payment</TableHead>
+                <TableHead>{t("students.date")}</TableHead>
+                <TableHead>{t("students.time")}</TableHead>
+                <TableHead>{t("students.instructor")}</TableHead>
+                <TableHead>{t("students.classType")}</TableHead>
+                <TableHead>{t("students.vehicle")}</TableHead>
+                <TableHead>{t("students.status")}</TableHead>
+                <TableHead className="text-center">{t("students.payment")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -363,8 +327,8 @@ export function StudentDetailView({
                     className="h-24 text-center text-muted-foreground"
                   >
                     {bookedClasses.length === 0
-                      ? "No classes booked yet."
-                      : "No classes match the selected filter."}
+                      ? t("students.noClassesBooked")
+                      : t("students.noClassesMatchFilter")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -410,14 +374,16 @@ export function StudentDetailView({
         </div>
       </section>
 
-      <EditStudentDialog
-        student={student}
-        instructors={instructors}
-        licenseTypes={licenseTypes}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        onSave={onUpdateStudent}
-      />
+      {onUpdateStudent && (
+        <EditStudentDialog
+          student={student}
+          instructors={instructors}
+          licenseTypes={licenseTypes}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          onSave={onUpdateStudent}
+        />
+      )}
     </div>
   )
 }

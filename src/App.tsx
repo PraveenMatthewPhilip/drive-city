@@ -18,7 +18,7 @@ import {
   saveAuthSession,
   type AuthSession,
 } from "@/lib/auth"
-import type { BookedClass, InstructorVacation } from "@/types/classes"
+import type { BookedClass, InstructorVacation, VehicleType } from "@/types/classes"
 import type { Admin, Instructor, LicenseTypeOption, Student } from "@/types/people"
 
 type UserPanel = "profile" | "accounts" | "settings" | null
@@ -46,7 +46,7 @@ function DriveCityApp({
   >([])
   const [licenseTypes, setLicenseTypes] = useState<LicenseTypeOption[]>([])
   const [vehicles, setVehicles] = useState<
-    { id: string; name: string; licensePlate: string }[]
+    { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
   >([])
   const [loading, setLoading] = useState(true)
 
@@ -307,15 +307,24 @@ function DriveCityApp({
                   bookedClasses={studentBookings}
                   instructors={instructors}
                   licenseTypes={licenseTypes}
-                  onBack={() => setSelectedStudentId(null)}
-                  onUpdateStudent={async (student) => {
-                    const updated = await api.updateStudent(student)
-                    setStudents((current) =>
-                      current.map((item) =>
-                        item.id === updated.id ? updated : item
-                      )
-                    )
+                  onBack={() => {
+                    setSelectedStudentId(null)
+                    if (!isAdmin) {
+                      setActiveItem("calendar")
+                    }
                   }}
+                  onUpdateStudent={
+                    isAdmin
+                      ? async (student) => {
+                          const updated = await api.updateStudent(student)
+                          setStudents((current) =>
+                            current.map((item) =>
+                              item.id === updated.id ? updated : item
+                            )
+                          )
+                        }
+                      : undefined
+                  }
                 />
               )
             }
@@ -333,14 +342,18 @@ function DriveCityApp({
                       }
                     : undefined
                 }
-                onUpdateStudent={async (student) => {
-                  const updated = await api.updateStudent(student)
-                  setStudents((current) =>
-                    current.map((item) =>
-                      item.id === updated.id ? updated : item
-                    )
-                  )
-                }}
+                onUpdateStudent={
+                  isAdmin
+                    ? async (student) => {
+                        const updated = await api.updateStudent(student)
+                        setStudents((current) =>
+                          current.map((item) =>
+                            item.id === updated.id ? updated : item
+                          )
+                        )
+                      }
+                    : undefined
+                }
                 onSelectStudent={setSelectedStudentId}
               />
             )

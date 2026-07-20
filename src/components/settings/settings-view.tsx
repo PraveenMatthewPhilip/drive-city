@@ -10,6 +10,14 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import type { VehicleType } from "@/types/classes"
 import type { LicenseTypeOption } from "@/types/people"
 import {
   DropdownMenu,
@@ -41,6 +49,7 @@ type Vehicle = {
   id: string
   name: string
   licensePlate: string
+  vehicleType: VehicleType
 }
 
 type SettingsViewProps = {
@@ -49,8 +58,10 @@ type SettingsViewProps = {
   onExamLocationsChange: (locations: { id: string; name: string; address: string }[]) => void
   licenseTypes: LicenseTypeOption[]
   onLicenseTypesChange: (licenseTypes: LicenseTypeOption[]) => void
-  vehicles: { id: string; name: string; licensePlate: string }[]
-  onVehiclesChange: (vehicles: { id: string; name: string; licensePlate: string }[]) => void
+  vehicles: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
+  onVehiclesChange: (
+    vehicles: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
+  ) => void
 }
 
 export function SettingsView({
@@ -74,6 +85,7 @@ export function SettingsView({
   const [newLicenseTypeLabel, setNewLicenseTypeLabel] = useState("")
   const [newVehicleName, setNewVehicleName] = useState("")
   const [newVehicleLicensePlate, setNewVehicleLicensePlate] = useState("")
+  const [newVehicleType, setNewVehicleType] = useState<VehicleType>("automatic")
 
   const resetLocationForm = () => {
     setNewLocationName("")
@@ -87,6 +99,7 @@ export function SettingsView({
   const resetVehicleForm = () => {
     setNewVehicleName("")
     setNewVehicleLicensePlate("")
+    setNewVehicleType("automatic")
   }
 
   const licenseTypeIdFromLabel = (label: string) =>
@@ -152,6 +165,7 @@ export function SettingsView({
         id: crypto.randomUUID(),
         name: newVehicleName,
         licensePlate: newVehicleLicensePlate,
+        vehicleType: newVehicleType,
       }
       onVehiclesChange([...vehicles, newVehicle])
       resetVehicleForm()
@@ -196,6 +210,7 @@ export function SettingsView({
     setEditingLicenseType(null)
     setNewVehicleName(vehicle.name)
     setNewVehicleLicensePlate(vehicle.licensePlate)
+    setNewVehicleType(vehicle.vehicleType)
     setShowEditDialog(true)
   }
 
@@ -236,7 +251,12 @@ export function SettingsView({
       onVehiclesChange(
         vehicles.map((vehicle) =>
           vehicle.id === editingVehicle.id
-            ? { ...vehicle, name: newVehicleName, licensePlate: newVehicleLicensePlate }
+            ? {
+                ...vehicle,
+                name: newVehicleName,
+                licensePlate: newVehicleLicensePlate,
+                vehicleType: newVehicleType,
+              }
             : vehicle
         )
       )
@@ -445,6 +465,7 @@ export function SettingsView({
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>License Plate</TableHead>
+                  <TableHead>{t("booking.vehicleType")}</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -452,7 +473,7 @@ export function SettingsView({
                 {vehicles.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={3}
+                      colSpan={4}
                       className="h-24 text-center text-muted-foreground"
                     >
                       {t("settings.noVehicles")}
@@ -463,6 +484,7 @@ export function SettingsView({
                     <TableRow key={vehicle.id}>
                       <TableCell>{vehicle.name}</TableCell>
                       <TableCell>{vehicle.licensePlate}</TableCell>
+                      <TableCell>{t(`vehicleType.${vehicle.vehicleType}`)}</TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger>
@@ -539,6 +561,21 @@ export function SettingsView({
                   placeholder="Enter license plate"
                 />
               </div>
+              <div className="grid gap-2">
+                <Label>{t("booking.vehicleType")}</Label>
+                <Select
+                  value={newVehicleType}
+                  onValueChange={(value) => setNewVehicleType(value as VehicleType)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue>{t(`vehicleType.${newVehicleType}`)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="automatic">{t("vehicleType.automatic")}</SelectItem>
+                    <SelectItem value="manual">{t("vehicleType.manual")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           ) : (
             <div className="grid gap-4 py-4">
@@ -614,6 +651,21 @@ export function SettingsView({
                   onChange={(e) => setNewVehicleLicensePlate(e.target.value)}
                   placeholder="Enter license plate"
                 />
+              </div>
+              <div className="grid gap-2">
+                <Label>{t("booking.vehicleType")}</Label>
+                <Select
+                  value={newVehicleType}
+                  onValueChange={(value) => setNewVehicleType(value as VehicleType)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue>{t(`vehicleType.${newVehicleType}`)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="automatic">{t("vehicleType.automatic")}</SelectItem>
+                    <SelectItem value="manual">{t("vehicleType.manual")}</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           ) : (

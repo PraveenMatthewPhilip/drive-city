@@ -38,7 +38,7 @@ import {
   startOfWeek,
   toDateKey,
 } from "@/lib/calendar"
-import type { BookedClass, InstructorVacation } from "@/types/classes"
+import type { BookedClass, InstructorVacation, VehicleType } from "@/types/classes"
 import type { CalendarViewMode } from "@/types/calendar"
 import { useTranslation, useLocale } from "@/lib/i18n"
 import type { Instructor, Student } from "@/types/people"
@@ -50,7 +50,7 @@ type CalendarViewProps = {
   students: Student[]
   instructors: Instructor[]
   examLocations?: { id: string; name: string; address: string }[]
-  vehicles?: { id: string; name: string; licensePlate: string }[]
+  vehicles?: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
   scopedInstructorId?: string | null
   onAddBooking?: (booking: Omit<BookedClass, "id">) => void
   onAddVacation?: (vacation: Omit<InstructorVacation, "id">) => void
@@ -61,9 +61,19 @@ type CalendarViewProps = {
   onSelectStudent?: (studentId: string) => void
 }
 
+function getNextQuarterHourTime(): string {
+  const now = new Date()
+  const minutes = now.getHours() * 60 + now.getMinutes()
+  const rounded = Math.ceil(minutes / 15) * 15
+  const h = Math.floor(rounded / 60)
+  const m = rounded % 60
+  if (h >= 24) return "00:00"
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`
+}
+
 function createDefaultDraft(date: Date, studentId?: string, instructorId?: string): BookingDraft {
   const dateKey = toDateKey(date)
-  const startTime = "09:00"
+  const startTime = getNextQuarterHourTime()
 
   return {
     date: dateKey,
@@ -80,6 +90,7 @@ type BookingDialogState =
       type: "create"
       draft: BookingDraft
       duplicateFrom: BookedClass | null
+      origin: "toolbar" | "calendar"
     }
   | { type: "view"; booking: BookedClass }
   | { type: "edit"; booking: BookedClass }
@@ -202,7 +213,10 @@ export function CalendarView({
     }
   }
 
-  const openCreateDialog = (draft: BookingDraft) => {
+  const openCreateDialog = (
+    draft: BookingDraft,
+    origin: "toolbar" | "calendar" = "calendar"
+  ) => {
     if (!canAddClass) {
       return
     }
@@ -211,6 +225,7 @@ export function CalendarView({
       type: "create",
       draft,
       duplicateFrom: null,
+      origin,
     })
   }
 
@@ -264,6 +279,7 @@ export function CalendarView({
       type: "create",
       draft: { date: "", startTime: "", endTime: "" },
       duplicateFrom: booking,
+      origin: "calendar",
     })
   }
 
@@ -347,7 +363,7 @@ export function CalendarView({
   return (
     <>
       <div className="space-y-6">
-        <div className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-4 bg-background py-2">
+        <div className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-4 bg-background pt-2 pb-6">
           <div className="space-y-1 min-h-[3.5rem]">
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
               {t("calendar.title")}
@@ -397,7 +413,10 @@ export function CalendarView({
                     const studentId = calendarFilters.studentId !== CALENDAR_FILTER_ALL ? calendarFilters.studentId : undefined
                     const student = studentId ? students.find(s => s.id === studentId) : null
                     const instructorId = student?.defaultInstructorId || undefined
-                    openCreateDialog(createDefaultDraft(focusedDate, studentId, instructorId))
+                    openCreateDialog(
+                      createDefaultDraft(focusedDate, studentId, instructorId),
+                      "toolbar"
+                    )
                   }}
                 >
                   <PlusIcon />
@@ -496,6 +515,9 @@ export function CalendarView({
         allBookings={bookedClasses}
         duplicateFrom={
           bookingDialog.type === "create" ? bookingDialog.duplicateFrom : null
+        }
+        creationOrigin={
+          bookingDialog.type === "create" ? bookingDialog.origin : null
         }
         initialDraft={
           bookingDialog.type === "create"

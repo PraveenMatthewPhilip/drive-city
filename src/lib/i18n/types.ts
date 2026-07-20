@@ -109,6 +109,22 @@ export type TranslationKeys = {
   "booking.adminNotes": string
   "booking.unknownStudent": string
   "booking.unknownInstructor": string
+  "booking.className": string
+  "booking.enterClassName": string
+  "booking.scheduleConflict": string
+  "booking.instructorConflict": string
+  "booking.studentConflict": string
+  "booking.vehicleConflict": string
+  "booking.findingAvailability": string
+  "booking.nextAvailableTime": string
+  "booking.useSuggestion": string
+  "booking.noAvailability": string
+  "booking.classDuration": string
+  "booking.minutes": string
+  "booking.togglePaid": string
+  "booking.notesAndColor": string
+  "booking.selectColor": string
+  "booking.saveError": string
 
   // Booking type tabs
   "bookingType.class": string
@@ -128,6 +144,8 @@ export type TranslationKeys = {
   "vacation.instructor": string
   "vacation.allDay": string
   "vacation.deleteConfirm": string
+  "vacation.details": string
+  "vacation.selectDates": string
 
   // Students
   "students.title": string
@@ -144,6 +162,23 @@ export type TranslationKeys = {
   "students.noClasses": string
   "students.searchPlaceholder": string
   "students.deleteConfirm": string
+  "students.noStudentsFound": string
+  "students.hoursAndRequirements": string
+  "students.hoursProgress": string
+  "students.completed": string
+  "students.planned": string
+  "students.required": string
+  "students.remaining": string
+  "students.bookedClasses": string
+  "students.date": string
+  "students.time": string
+  "students.instructor": string
+  "students.classType": string
+  "students.vehicle": string
+  "students.payment": string
+  "students.printBookedClasses": string
+  "students.noClassesBooked": string
+  "students.noClassesMatchFilter": string
 
   // Instructors
   "instructors.title": string

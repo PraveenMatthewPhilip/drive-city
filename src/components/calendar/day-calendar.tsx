@@ -25,8 +25,8 @@ export function DayCalendar({
   const today = new Date()
 
   return (
-    <div className="rounded-2xl border border-border bg-background">
-      <div className="sticky top-[4.5rem] z-30 rounded-t-2xl border-b border-border bg-background px-4 py-3 text-center">
+    <div className="bg-background">
+      <div className="sticky top-[5.5rem] z-30 rounded-t-2xl border border-border bg-background px-4 py-3 text-center">
         <p className="text-xs text-muted-foreground">
           {new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(date)}
         </p>
@@ -41,6 +41,7 @@ export function DayCalendar({
         </p>
       </div>
 
+      <div className="rounded-b-2xl border-x border-b border-border">
       <CalendarTimeGrid
         dateKeys={[dateKey]}
         bookings={bookings}
@@ -51,6 +52,7 @@ export function DayCalendar({
         selectableMode={selectableMode}
         onSelectSlot={onSelectSlot}
       />
+      </div>
     </div>
   )
 }

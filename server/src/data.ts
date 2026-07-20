@@ -92,6 +92,7 @@ export interface Vehicle {
   id: string
   name: string
   licensePlate: string
+  vehicleType: VehicleType
 }
 
 // ── Seed data ──
@@ -99,8 +100,8 @@ export interface Vehicle {
 const students: Student[] = [
   {
     id: "1",
-    firstName: "Emma",
-    lastName: "Johnson",
+    firstName: "Student",
+    lastName: "1",
     status: "active",
     registeredDate: "2026-01-12",
     registrationType: "new",
@@ -109,8 +110,8 @@ const students: Student[] = [
   },
   {
     id: "2",
-    firstName: "Liam",
-    lastName: "Chen",
+    firstName: "Student",
+    lastName: "2",
     status: "passed",
     registeredDate: "2026-02-03",
     registrationType: "conversion",
@@ -119,21 +120,31 @@ const students: Student[] = [
   },
   {
     id: "3",
-    firstName: "Sophia",
-    lastName: "Martinez",
+    firstName: "Student",
+    lastName: "3",
     status: "inactive",
     registeredDate: "2025-11-20",
     registrationType: "new",
     licenseType: "class-b",
     defaultInstructorId: "1",
   },
+  {
+    id: "4",
+    firstName: "Student",
+    lastName: "4",
+    status: "active",
+    registeredDate: "2026-03-08",
+    registrationType: "new",
+    licenseType: "class-b78",
+    defaultInstructorId: "2",
+  },
 ]
 
 const instructors: Instructor[] = [
   {
     id: "1",
-    firstName: "Michael",
-    lastName: "Brooks",
+    firstName: "Instructor",
+    lastName: "1",
     status: "active",
     defaultColor: "#6366f1",
     loginId: "mbrooks",
@@ -141,17 +152,17 @@ const instructors: Instructor[] = [
   },
   {
     id: "2",
-    firstName: "Sarah",
-    lastName: "Patel",
+    firstName: "Instructor",
+    lastName: "2",
     status: "active",
-    defaultColor: "#10b981",
+    defaultColor: "#f43f5e",
     loginId: "spatel",
     password: "drive2026",
   },
   {
     id: "3",
-    firstName: "David",
-    lastName: "Nguyen",
+    firstName: "Instructor",
+    lastName: "3",
     status: "inactive",
     defaultColor: "#f59e0b",
     loginId: "dnguyen",
@@ -179,6 +190,7 @@ const admins: Admin[] = [
 ]
 
 const bookedClasses: BookedClass[] = [
+  // Current week only: 2026-07-13 (Mon) - 2026-07-19 (Sun)
   {
     id: "c1",
     studentId: "1",
@@ -194,17 +206,31 @@ const bookedClasses: BookedClass[] = [
     color: "#6366f1",
   },
   {
-    id: "c6",
+    id: "c2",
     studentId: "2",
     instructorId: "1",
     date: "2026-07-14",
-    startTime: "06:00",
-    endTime: "07:30",
+    startTime: "08:00",
+    endTime: "09:30",
     status: "scheduled",
     paid: false,
     vehicleType: "automatic",
     classType: "autobahnfahrt",
     notes: "First motorway lesson",
+    color: "#6366f1",
+  },
+  {
+    id: "c3",
+    studentId: "1",
+    instructorId: "1",
+    date: "2026-07-15",
+    startTime: "10:00",
+    endTime: "11:30",
+    status: "scheduled",
+    paid: false,
+    vehicleType: "manual",
+    classType: "fahruebungsstunde",
+    notes: "Parallel parking practice",
     color: "#6366f1",
   },
   {
@@ -219,38 +245,10 @@ const bookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "uberlandfahrt",
     notes: "Mock test route",
-    color: "#10b981",
+    color: "#f43f5e",
   },
   {
-    id: "c9",
-    studentId: "1",
-    instructorId: "1",
-    date: "2026-07-15",
-    startTime: "10:00",
-    endTime: "11:30",
-    status: "scheduled",
-    paid: false,
-    vehicleType: "automatic",
-    classType: "fahruebungsstunde",
-    notes: "Parallel parking practice",
-    color: "#6366f1",
-  },
-  {
-    id: "c10",
-    studentId: "3",
-    instructorId: "3",
-    date: "2026-07-15",
-    startTime: "10:00",
-    endTime: "11:00",
-    status: "scheduled",
-    paid: false,
-    vehicleType: "manual",
-    classType: "nachfahrt",
-    notes: "",
-    color: "#f59e0b",
-  },
-  {
-    id: "c7",
+    id: "c5",
     studentId: "3",
     instructorId: "2",
     date: "2026-07-16",
@@ -261,10 +259,10 @@ const bookedClasses: BookedClass[] = [
     vehicleType: "automatic",
     classType: "fahruebungsstunde",
     notes: "",
-    color: "#10b981",
+    color: "#f43f5e",
   },
   {
-    id: "c2",
+    id: "c6",
     studentId: "1",
     instructorId: "2",
     date: "2026-07-17",
@@ -275,10 +273,10 @@ const bookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "uberlandfahrt",
     notes: "",
-    color: "#10b981",
+    color: "#f43f5e",
   },
   {
-    id: "c8",
+    id: "c7",
     studentId: "1",
     instructorId: "1",
     date: "2026-07-18",
@@ -292,21 +290,7 @@ const bookedClasses: BookedClass[] = [
     color: "#6366f1",
   },
   {
-    id: "c3",
-    studentId: "1",
-    instructorId: "1",
-    date: "2026-07-15",
-    startTime: "11:00",
-    endTime: "12:30",
-    status: "scheduled",
-    paid: false,
-    vehicleType: "automatic",
-    classType: "autobahnfahrt",
-    notes: "Final route prep",
-    color: "#6366f1",
-  },
-  {
-    id: "c5",
+    id: "c8",
     studentId: "3",
     instructorId: "1",
     date: "2026-07-19",
@@ -319,19 +303,23 @@ const bookedClasses: BookedClass[] = [
     notes: "Cancelled by student",
     color: "#6366f1",
   },
-]
-
-const instructorVacations: InstructorVacation[] = [
   {
-    id: "v1",
+    id: "c9",
+    studentId: "4",
     instructorId: "2",
-    startDate: "2026-05-24",
-    endDate: "2026-05-26",
-    startTime: "06:00",
-    endTime: "20:00",
-    notes: "Family trip",
+    date: "2026-07-20",
+    startTime: "09:00",
+    endTime: "10:30",
+    status: "scheduled",
+    paid: true,
+    vehicleType: "automatic",
+    classType: "fahruebungsstunde",
+    notes: "Automatic transmission lesson",
+    color: "#f43f5e",
   },
 ]
+
+const instructorVacations: InstructorVacation[] = []
 
 const licenseTypes: LicenseTypeOption[] = [
   { id: "class-b", label: "Class B" },
@@ -339,8 +327,17 @@ const licenseTypes: LicenseTypeOption[] = [
   { id: "class-b78", label: "Class B78" },
 ]
 
-const examLocations: ExamLocation[] = []
-const vehicles: Vehicle[] = []
+const examLocations: ExamLocation[] = [
+  { id: "el1", name: "DEKRA Berlin 1", address: "Mollstraße 1, 10178 Berlin" },
+  { id: "el2", name: "DEKRA Berlin 2", address: "Landsberger Allee 376, 12681 Berlin" },
+  { id: "el3", name: "DEKRA Berlin 3", address: "Germaniastraße 18, 12099 Berlin" },
+]
+
+const vehicles: Vehicle[] = [
+  { id: "v1", name: "BMW 1", licensePlate: "B-DC 101", vehicleType: "manual" },
+  { id: "v2", name: "BMW 2", licensePlate: "B-DC 102", vehicleType: "automatic" },
+  { id: "v3", name: "BMW 3", licensePlate: "B-DC 103", vehicleType: "automatic" },
+]
 
 // ── Exported store ──
 

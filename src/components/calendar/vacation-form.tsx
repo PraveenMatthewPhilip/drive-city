@@ -226,7 +226,7 @@ export function VacationForm({
           startDate={form.startDate}
           endDate={form.endDate}
           onChange={handleDateRangeChange}
-          placeholder="Select vacation dates"
+          placeholder={t("vacation.selectDates")}
         />
       </div>
 
@@ -287,7 +287,7 @@ export function VacationForm({
               notes: event.target.value,
             }))
           }
-          placeholder="Notes"
+          placeholder={t("vacation.notes")}
           rows={3}
         />
       </div>

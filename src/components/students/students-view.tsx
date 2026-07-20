@@ -32,7 +32,7 @@ type StudentsViewProps = {
   instructors: Instructor[]
   licenseTypes: LicenseTypeOption[]
   onAddStudent?: (student: Student) => void
-  onUpdateStudent: (student: Student) => void
+  onUpdateStudent?: (student: Student) => void
   onSelectStudent: (studentId: string) => void
 }
 
@@ -362,16 +362,20 @@ export function StudentsView({
                       {formatLicenseType(student.licenseType, licenseTypes)}
                     </TableCell>
                   )}
-                  <TableCell
-                    className="w-12"
-                    onClick={(event) => event.stopPropagation()}
-                    onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    <RowActionsMenu
-                      label={`${student.firstName} ${student.lastName}`}
-                      onEdit={() => setEditingStudent(student)}
-                    />
-                  </TableCell>
+                  {onUpdateStudent ? (
+                    <TableCell
+                      className="w-12"
+                      onClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
+                    >
+                      <RowActionsMenu
+                        label={`${student.firstName} ${student.lastName}`}
+                        onEdit={() => setEditingStudent(student)}
+                      />
+                    </TableCell>
+                  ) : (
+                    <TableCell className="w-12" />
+                  )}
                 </TableRow>
               ))
             )}
@@ -379,7 +383,7 @@ export function StudentsView({
         </Table>
       </div>
 
-      {editingStudent ? (
+      {editingStudent && onUpdateStudent ? (
         <EditStudentDialog
           student={editingStudent}
           instructors={instructors}

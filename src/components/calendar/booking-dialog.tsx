@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { BookingDetailsPanel } from "@/components/calendar/booking-details-panel"
 import { BookingTypeTabs, type BookingTypeTab } from "@/components/calendar/booking-type-tabs"
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { addMinutesToTime, timeToMinutes } from "@/lib/calendar"
+import { api, type InstructorAvailability } from "@/lib/api"
 import { createDuplicateBookingForm } from "@/lib/duplicate-booking"
 import { calculateProgress } from "@/lib/license-requirements"
 import { useFormat } from "@/lib/hooks/use-format"
@@ -62,7 +63,7 @@ function CollapsibleSection({ title, children }: { title: string; children: Reac
 const POPULAR_BOOKING_COLORS = [
   "#ef4444",
   "#f59e0b",
-  "#22c55e",
+  "#ec4899",
   "#06b6d4",
   "#3b82f6",
   "#a855f7",
@@ -87,10 +88,11 @@ type BookingDialogProps = {
   students: Student[]
   instructors: Instructor[]
   examLocations?: { id: string; name: string; address: string }[]
-  vehicles?: { id: string; name: string; licensePlate: string }[]
+  vehicles?: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
   lockedInstructorId?: string | null
   booking?: BookedClass | null
   duplicateFrom?: BookedClass | null
+  creationOrigin?: "toolbar" | "calendar" | null
   initialDraft?: BookingDraft
   allBookings?: BookedClass[]
   vacation?: InstructorVacation | null
@@ -231,6 +233,7 @@ export function BookingDialog({
   lockedInstructorId = null,
   booking,
   duplicateFrom,
+  creationOrigin = null,
   initialDraft,
   allBookings = [],
   vacation,
@@ -307,6 +310,170 @@ export function BookingDialog({
   const isEditMode = mode === "edit"
   const [notesTab, setNotesTab] = useState<"admin" | "exam">("admin")
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [availability, setAvailability] = useState<InstructorAvailability | null>(null)
+  const [isAvailabilityLoading, setIsAvailabilityLoading] = useState(false)
+  const [conflictMessage, setConflictMessage] = useState<string | null>(null)
+  const [conflictRequestKey, setConflictRequestKey] = useState<string | null>(null)
+
+  const duration = getClassDuration(form.startTime, form.endTime)
+  const shouldSuggestAvailability =
+    mode === "create" &&
+    creationOrigin === "toolbar" &&
+    bookingTypeTab !== "vacation" &&
+    Boolean(form.instructorId)
+
+  useEffect(() => {
+    if (!shouldSuggestAvailability || !form.instructorId) {
+      return
+    }
+
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) {
+        setIsAvailabilityLoading(true)
+        setAvailability(null)
+      }
+    })
+
+    void api
+      .getInstructorAvailability(form.instructorId, duration)
+      .then((result) => {
+        if (!cancelled) {
+          setAvailability(result)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAvailability(null)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsAvailabilityLoading(false)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [duration, form.instructorId, shouldSuggestAvailability])
+
+  const shouldValidateConflict =
+    mode !== "view" &&
+    bookingTypeTab !== "vacation" &&
+    Boolean(form.instructorId && form.date && form.startTime && form.endTime)
+  const conflictValidationKey = [
+    form.studentId,
+    form.instructorId,
+    form.date,
+    form.startTime,
+    form.endTime,
+    form.vehicleId ?? "",
+    form.classType,
+  ].join("|")
+  const localConflictMessage = useMemo(() => {
+    if (!shouldValidateConflict) {
+      return null
+    }
+
+    const start = timeToMinutes(form.startTime)
+    const end = timeToMinutes(form.endTime)
+    const studentId = bookingTypeTab === "class" ? form.studentId : ""
+    const conflict = allBookings.find((existing) => {
+      if (existing.status === "cancelled") return false
+      if (isEditMode && existing.id === booking?.id) return false
+      if (existing.date !== form.date) return false
+
+      const existingStart = timeToMinutes(existing.startTime)
+      const existingEnd = timeToMinutes(existing.endTime)
+      if (start >= existingEnd || end <= existingStart) return false
+
+      return (
+        existing.instructorId === (lockedInstructorId ?? form.instructorId) ||
+        existing.studentId === studentId ||
+        Boolean(form.vehicleId && existing.vehicleId === form.vehicleId)
+      )
+    })
+
+    if (!conflict) return null
+    if (conflict.instructorId === (lockedInstructorId ?? form.instructorId)) {
+      return t("booking.instructorConflict")
+    }
+    if (conflict.studentId === studentId) {
+      return t("booking.studentConflict")
+    }
+    return t("booking.vehicleConflict")
+  }, [
+    allBookings,
+    booking?.id,
+    bookingTypeTab,
+    form.date,
+    form.endTime,
+    form.instructorId,
+    form.startTime,
+    form.studentId,
+    form.vehicleId,
+    isEditMode,
+    lockedInstructorId,
+    shouldValidateConflict,
+    t,
+  ])
+  const displayedConflictMessage =
+    localConflictMessage ??
+    (conflictRequestKey === conflictValidationKey ? conflictMessage : null)
+
+  useEffect(() => {
+    if (!shouldValidateConflict) {
+      return
+    }
+
+    let cancelled = false
+    void api
+      .validateBooking(
+        {
+          studentId: bookingTypeTab === "class" ? form.studentId : "",
+          instructorId: lockedInstructorId ?? form.instructorId,
+          date: form.date,
+          startTime: form.startTime,
+          endTime: form.endTime,
+          status: form.status,
+          paid: form.paid,
+          vehicleType: form.vehicleType,
+          vehicleId: form.vehicleId,
+          classType: form.classType,
+          examLocationId: form.examLocationId,
+          className: form.className.trim() || undefined,
+          notes: form.notes.trim(),
+          examNotes: form.examNotes.trim(),
+          color: form.color,
+        },
+        isEditMode ? booking?.id : undefined
+      )
+      .then((result) => {
+        if (!cancelled) {
+          setConflictMessage(result.conflict ? result.message : null)
+          setConflictRequestKey(conflictValidationKey)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setConflictMessage(null)
+          setConflictRequestKey(conflictValidationKey)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [
+    booking?.id,
+    bookingTypeTab,
+    conflictValidationKey,
+    form,
+    isEditMode,
+    lockedInstructorId,
+    shouldValidateConflict,
+  ])
 
   const handleOpenChange = (value: boolean) => {
     setSubmitError(null)
@@ -428,7 +595,7 @@ export function BookingDialog({
       }
       handleOpenChange(false)
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : "Failed to save booking")
+      setSubmitError(error instanceof Error ? error.message : t("booking.saveError"))
     }
   }
 
@@ -470,7 +637,7 @@ export function BookingDialog({
         {isViewMode && vacation ? (
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
             <DialogHeader className="shrink-0">
-              <DialogTitle>Vacation details</DialogTitle>
+              <DialogTitle>{t("vacation.details")}</DialogTitle>
               <DialogDescription />
             </DialogHeader>
 
@@ -537,8 +704,8 @@ export function BookingDialog({
             </div>
 
             {canEdit && !lockedInstructorId ? (
-              <DialogFooter className="!justify-between w-full shrink-0 items-center border-t border-border pt-4">
-                <div className="flex items-center gap-2">
+              <DialogFooter className="!justify-between w-full shrink-0 flex-wrap items-center border-t border-border pt-4">
+                <div className="flex flex-wrap items-center gap-2">
                   {onEnterEdit ? (
                     <Button
                       type="button"
@@ -560,7 +727,7 @@ export function BookingDialog({
                     {t("common.delete")}
                   </Button>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {booking.status !== "completed" && (
                     <Button
                       type="button"
@@ -658,7 +825,7 @@ export function BookingDialog({
               ) : null}
 
               <div className="grid gap-2">
-                <Label>Instructor</Label>
+                <Label>{t("booking.instructor")}</Label>
                 {lockedInstructorId ? (
                   <Input
                     value={
@@ -675,7 +842,7 @@ export function BookingDialog({
                     onValueChange={handleInstructorChange}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select instructor">
+                      <SelectValue placeholder={t("booking.selectInstructor")}>
                         {form.instructorId
                           ? instructors.find((i) => i.id === form.instructorId)
                               ?.firstName +
@@ -699,7 +866,7 @@ export function BookingDialog({
               {bookingTypeTab !== "class" ? (
                 <>
                   <div className="grid gap-2">
-                    <Label>Class type</Label>
+                    <Label>{t("booking.classType")}</Label>
                     <Select
                       value={otherClassType}
                       onValueChange={(value) => {
@@ -712,17 +879,19 @@ export function BookingDialog({
                     >
                       <SelectTrigger className="w-full">
                         <SelectValue>
-                          {otherClassType === "theory" ? "Theory" : "Custom"}
+                          {otherClassType === "theory"
+                            ? t("classType.theory")
+                            : t("classType.custom")}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="theory">Theory</SelectItem>
-                        <SelectItem value="custom">Custom</SelectItem>
+                        <SelectItem value="theory">{t("classType.theory")}</SelectItem>
+                        <SelectItem value="custom">{t("classType.custom")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="class-name">Class Name</Label>
+                    <Label htmlFor="class-name">{t("booking.className")}</Label>
                     <Input
                       id="class-name"
                       value={form.className}
@@ -732,7 +901,7 @@ export function BookingDialog({
                           className: event.target.value,
                         }))
                       }
-                      placeholder="Enter class name"
+                      placeholder={t("booking.enterClassName")}
                       required
                     />
                   </div>
@@ -751,7 +920,14 @@ export function BookingDialog({
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-2">
-                  {(["fahruebungsstunde", "nachfahrt", "autobahnfahrt", "uberlandfahrt", "pruefung"] as LessonClassType[]).map((classType) => (
+                  {([
+                    "fahruebungsstunde",
+                    "nachfahrt",
+                    "autobahnfahrt",
+                    "uberlandfahrt",
+                    ...(selectedStudent?.licenseType === "class-b197" ? ["manual" as LessonClassType] : []),
+                    "pruefung",
+                  ] as LessonClassType[]).map((classType) => (
                     <button
                       key={classType}
                       type="button"
@@ -796,7 +972,7 @@ export function BookingDialog({
                     }
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select vehicle type">
+                      <SelectValue placeholder={t("booking.vehicleType")}>
                         {form.vehicleType && formatVehicleType(form.vehicleType)}
                       </SelectValue>
                     </SelectTrigger>
@@ -808,25 +984,29 @@ export function BookingDialog({
                 </div>
 
                 <div className="grid gap-2">
-                  <Label>Vehicle</Label>
+                  <Label>{t("booking.vehicle")}</Label>
                   <Select
                     value={form.vehicleId || ""}
-                    onValueChange={(value) =>
+                    onValueChange={(value) => {
+                      const vehicle = vehicles.find((item) => item.id === value)
                       setForm((current) => ({
                         ...current,
                         vehicleId: value || undefined,
+                        vehicleType: vehicle?.vehicleType ?? current.vehicleType,
                       }))
-                    }
+                    }}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select vehicle">
+                      <SelectValue placeholder={t("booking.selectVehicle")}>
                         {form.vehicleId
                           ? vehicles.find((v) => v.id === form.vehicleId)?.name
                           : ""}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {vehicles.map((vehicle) => (
+                      {vehicles
+                        .filter((vehicle) => vehicle.vehicleType === form.vehicleType)
+                        .map((vehicle) => (
                         <SelectItem key={vehicle.id} value={vehicle.id}>
                           {vehicle.name} ({vehicle.licensePlate})
                         </SelectItem>
@@ -887,9 +1067,54 @@ export function BookingDialog({
                 </div>
               </div>
 
+              {displayedConflictMessage ? (
+                <>
+                  <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    {t("booking.scheduleConflict")}: {displayedConflictMessage}
+                  </div>
+                  {shouldSuggestAvailability ? (
+                    <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
+                      {isAvailabilityLoading ? (
+                        <p className="text-sm text-muted-foreground">
+                          {t("booking.findingAvailability")}
+                        </p>
+                      ) : availability?.available ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="text-sm font-medium">{t("booking.nextAvailableTime")}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {availability.date} · {availability.startTime}–{availability.endTime}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              setForm((current) => ({
+                                ...current,
+                                date: availability.date,
+                                startTime: availability.startTime,
+                                endTime: availability.endTime,
+                              }))
+                            }
+                          >
+                            {t("booking.useSuggestion")}
+                          </Button>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          {t("booking.noAvailability")}
+                        </p>
+                      )}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+
               {bookingTypeTab === "other" ? null : (
               <div className="grid gap-2">
-                <Label>Class duration</Label>
+                <Label>{t("booking.classDuration")}</Label>
                 <div className="grid grid-cols-4 gap-2">
                   {CLASS_DURATION_OPTIONS.map((duration) => {
                     const isSelected =
@@ -908,7 +1133,7 @@ export function BookingDialog({
                             : "bg-background text-foreground hover:bg-muted"
                         )}
                       >
-                        {duration} min
+                        {duration} {t("booking.minutes")}
                       </button>
                     )
                   })}
@@ -919,7 +1144,7 @@ export function BookingDialog({
 
               {form.classType === "pruefung" && (
                 <div className="grid gap-2">
-                  <Label>Location</Label>
+                  <Label>{t("booking.examLocation")}</Label>
                   <Select
                     value={form.examLocationId || ""}
                     onValueChange={(value) =>
@@ -931,7 +1156,7 @@ export function BookingDialog({
                     required
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select exam location">
+                      <SelectValue placeholder={t("booking.selectExamLocation")}>
                         {form.examLocationId
                           ? examLocations.find((loc) => loc.id === form.examLocationId)?.name
                           : ""}
@@ -963,15 +1188,15 @@ export function BookingDialog({
                   >
                     <SelectTrigger className="w-full text-sm">
                       <SelectValue>
-                        {form.status === "scheduled" && "Scheduled"}
-                        {form.status === "completed" && "Completed"}
-                        {form.status === "cancelled" && "Cancelled"}
+                        {form.status === "scheduled" && t("status.scheduled")}
+                        {form.status === "completed" && t("status.completed")}
+                        {form.status === "cancelled" && t("status.cancelled")}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="scheduled">Scheduled</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                      <SelectItem value="scheduled">{t("status.scheduled")}</SelectItem>
+                      <SelectItem value="completed">{t("status.completed")}</SelectItem>
+                      <SelectItem value="cancelled">{t("status.cancelled")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -988,14 +1213,14 @@ export function BookingDialog({
                           paid: checked,
                         }))
                       }
-                      aria-label="Toggle paid status"
+                      aria-label={t("booking.togglePaid")}
                     />
                   </div>
                 </div>
                 )}
               </div>
 
-              <CollapsibleSection title="Notes & Color">
+              <CollapsibleSection title={t("booking.notesAndColor")}>
                 <div className="grid gap-2">
                   <div className="flex items-center gap-1 rounded-lg border border-border p-0.5 w-fit">
                     <button
@@ -1008,7 +1233,7 @@ export function BookingDialog({
                           : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                       )}
                     >
-                      Admin notes
+                      {t("booking.adminNotes")}
                     </button>
                     {form.classType === "pruefung" && (
                       <button
@@ -1021,7 +1246,7 @@ export function BookingDialog({
                             : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                         )}
                       >
-                        Exam notes
+                        {t("booking.examNotes")}
                       </button>
                     )}
                   </div>
@@ -1034,7 +1259,7 @@ export function BookingDialog({
                         ...(notesTab === "admin" ? { notes: event.target.value } : { examNotes: event.target.value }),
                       }))
                     }
-                    placeholder={notesTab === "admin" ? "Admin notes" : "Exam notes"}
+                    placeholder={notesTab === "admin" ? t("booking.adminNotes") : t("booking.examNotes")}
                     rows={3}
                   />
                 </div>
@@ -1050,7 +1275,7 @@ export function BookingDialog({
                         <button
                           key={presetColor}
                           type="button"
-                          aria-label={`Select ${presetColor}`}
+                          aria-label={`${t("booking.selectColor")}: ${presetColor}`}
                           aria-pressed={isSelected}
                           className={cn(
                             "size-8 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-background transition-shadow",
@@ -1087,7 +1312,7 @@ export function BookingDialog({
                     onClick={handleDelete}
                   >
                     <ActionIcon icon={Trash2Icon} />
-                    Delete
+                    {t("common.delete")}
                   </Button>
                 ) : null}
               </div>

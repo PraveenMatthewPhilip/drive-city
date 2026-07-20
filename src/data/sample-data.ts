@@ -10,8 +10,8 @@ const bookingDefaults = {
 export const sampleStudents: Student[] = [
   {
     id: "1",
-    firstName: "Emma",
-    lastName: "Johnson",
+    firstName: "Student",
+    lastName: "1",
     status: "active",
     registeredDate: "2026-01-12",
     registrationType: "new",
@@ -20,8 +20,8 @@ export const sampleStudents: Student[] = [
   },
   {
     id: "2",
-    firstName: "Liam",
-    lastName: "Chen",
+    firstName: "Student",
+    lastName: "2",
     status: "passed",
     registeredDate: "2026-02-03",
     registrationType: "conversion",
@@ -30,21 +30,31 @@ export const sampleStudents: Student[] = [
   },
   {
     id: "3",
-    firstName: "Sophia",
-    lastName: "Martinez",
+    firstName: "Student",
+    lastName: "3",
     status: "inactive",
     registeredDate: "2025-11-20",
     registrationType: "new",
     licenseType: "class-b",
     defaultInstructorId: "1",
   },
+  {
+    id: "4",
+    firstName: "Student",
+    lastName: "4",
+    status: "active",
+    registeredDate: "2026-03-08",
+    registrationType: "new",
+    licenseType: "class-b78",
+    defaultInstructorId: "2",
+  },
 ]
 
 export const sampleInstructors: Instructor[] = [
   {
     id: "1",
-    firstName: "Michael",
-    lastName: "Brooks",
+    firstName: "Instructor",
+    lastName: "1",
     status: "active",
     defaultColor: "#6366f1",
     loginId: "mbrooks",
@@ -52,17 +62,17 @@ export const sampleInstructors: Instructor[] = [
   },
   {
     id: "2",
-    firstName: "Sarah",
-    lastName: "Patel",
+    firstName: "Instructor",
+    lastName: "2",
     status: "active",
-    defaultColor: "#10b981",
+    defaultColor: "#f43f5e",
     loginId: "spatel",
     password: "drive2026",
   },
   {
     id: "3",
-    firstName: "David",
-    lastName: "Nguyen",
+    firstName: "Instructor",
+    lastName: "3",
     status: "inactive",
     defaultColor: "#f59e0b",
     loginId: "dnguyen",
@@ -130,7 +140,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "uberlandfahrt",
     notes: "Mock test route",
-    color: "#10b981",
+    color: "#f43f5e",
   },
   {
     id: "c9",
@@ -172,7 +182,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "automatic",
     classType: "fahruebungsstunde",
     notes: "",
-    color: "#10b981",
+    color: "#f43f5e",
   },
   {
     id: "c2",
@@ -186,7 +196,7 @@ export const sampleBookedClasses: BookedClass[] = [
     vehicleType: "manual",
     classType: "uberlandfahrt",
     notes: "",
-    color: "#10b981",
+    color: "#f43f5e",
   },
   {
     id: "c8",
@@ -229,6 +239,20 @@ export const sampleBookedClasses: BookedClass[] = [
     classType: "fahruebungsstunde",
     notes: "Cancelled by student",
     color: "#6366f1",
+  },
+  {
+    id: "c11",
+    studentId: "4",
+    instructorId: "2",
+    date: "2026-07-20",
+    startTime: "09:00",
+    endTime: "10:30",
+    status: "scheduled",
+    paid: true,
+    vehicleType: "automatic",
+    classType: "fahruebungsstunde",
+    notes: "Automatic transmission lesson",
+    color: "#f43f5e",
   },
 ]
 

@@ -50,8 +50,8 @@ export function MonthCalendar({
   )
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-background">
-      <div className="grid grid-cols-7 border-b border-border">
+    <div className="bg-background">
+      <div className="sticky top-[5.5rem] z-30 grid grid-cols-7 rounded-t-2xl border border-border bg-background">
         {weekdayLabels.map((label) => (
           <div
             key={label}
@@ -62,6 +62,7 @@ export function MonthCalendar({
         ))}
       </div>
 
+      <div className="rounded-b-2xl border-x border-b border-border">
       {weeks.map((weekDays, weekIndex) => {
         const weekDateKeys = weekDays.map((day) => toDateKey(day))
         const vacationSpans = layoutVacationSpans(bookings, weekDateKeys)
@@ -186,6 +187,7 @@ export function MonthCalendar({
           </Fragment>
         )
       })}
+      </div>
     </div>
   )
 }
