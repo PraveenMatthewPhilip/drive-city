@@ -105,12 +105,14 @@ export function WeekCalendar({
 
   return (
     <div className="bg-background">
-      <div className="sticky top-[5.5rem] z-30 rounded-t-2xl border border-border bg-background">
-        <div
-          ref={headerScrollRef}
-          className="overflow-x-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          <div className="min-w-[900px]">{headerGrid}</div>
+      <div className="sticky top-[5.5rem] z-30 bg-background">
+        <div className="rounded-t-2xl border border-border bg-background">
+          <div
+            ref={headerScrollRef}
+            className="overflow-x-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <div className="min-w-[900px]">{headerGrid}</div>
+          </div>
         </div>
       </div>
       <div ref={scrollContainerRef} className="overflow-x-auto overscroll-contain rounded-b-2xl border-x border-b border-border" onScroll={syncHeaderScroll}>

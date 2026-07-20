@@ -26,19 +26,21 @@ export function DayCalendar({
 
   return (
     <div className="bg-background">
-      <div className="sticky top-[5.5rem] z-30 rounded-t-2xl border border-border bg-background px-4 py-3 text-center">
-        <p className="text-xs text-muted-foreground">
-          {new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(date)}
-        </p>
-        <p
-          className={
-            isSameDay(date, today)
-              ? "mx-auto mt-1 flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
-              : "mt-1 text-lg font-semibold"
-          }
-        >
-          {date.getDate()}
-        </p>
+      <div className="sticky top-[5.5rem] z-30 bg-background">
+        <div className="rounded-t-2xl border border-border bg-background px-4 py-3 text-center">
+          <p className="text-xs text-muted-foreground">
+            {new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(date)}
+          </p>
+          <p
+            className={
+              isSameDay(date, today)
+                ? "mx-auto mt-1 flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                : "mt-1 text-lg font-semibold"
+            }
+          >
+            {date.getDate()}
+          </p>
+        </div>
       </div>
 
       <div className="rounded-b-2xl border-x border-b border-border">

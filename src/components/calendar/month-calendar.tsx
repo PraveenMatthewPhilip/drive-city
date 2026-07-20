@@ -51,15 +51,17 @@ export function MonthCalendar({
 
   return (
     <div className="bg-background">
-      <div className="sticky top-[5.5rem] z-30 grid grid-cols-7 rounded-t-2xl border border-border bg-background">
-        {weekdayLabels.map((label) => (
+      <div className="sticky top-[5.5rem] z-30 bg-background">
+        <div className="grid grid-cols-7 rounded-t-2xl border border-border bg-background">
+          {weekdayLabels.map((label) => (
           <div
             key={label}
             className="border-r border-border px-2 py-3 text-center text-xs font-medium text-muted-foreground last:border-r-0"
           >
             {label}
           </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       <div className="rounded-b-2xl border-x border-b border-border">
