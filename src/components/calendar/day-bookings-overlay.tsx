@@ -10,7 +10,7 @@ type DayBookingsOverlayProps = {
   wrapContent?: boolean
   onBookingClick?: (bookingId: string) => void
   onBookingDuplicate?: (bookingId: string) => void
-  view?: 'day' | 'week' | 'month'
+  view?: "day" | "week" | "month"
 }
 
 export function DayBookingsOverlay({
@@ -18,14 +18,14 @@ export function DayBookingsOverlay({
   wrapContent = false,
   onBookingClick,
   onBookingDuplicate,
-  view = 'day',
+  view = "day",
 }: DayBookingsOverlayProps) {
   const layouts = useMemo(() => layoutDayBookings(bookings), [bookings])
   const gridHeight = getCalendarGridHeight()
 
   return (
     <div
-      className="relative pointer-events-none"
+      className="pointer-events-none relative"
       style={{ height: gridHeight }}
     >
       {bookings.map((booking) => {
@@ -49,7 +49,7 @@ export function DayBookingsOverlay({
             startTime={booking.startTime}
             endTime={booking.endTime}
             status={booking.status}
-            backgroundColor={booking.backgroundColor}
+            paid={booking.paid}
             accentColor={booking.accentColor}
             style={layout}
             compact={layout.columns > 1}

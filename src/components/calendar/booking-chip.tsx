@@ -1,5 +1,6 @@
 import { useState, type MouseEvent, useRef, useEffect } from "react"
 
+import { CheckIcon, EuroIcon, XIcon } from "lucide-react"
 import { BookingContextMenu } from "@/components/calendar/booking-context-menu"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import { cn } from "@/lib/utils"
@@ -20,9 +21,9 @@ type BookingChipProps = {
   vehicleType: VehicleType
   startTime: string
   endTime: string
-  backgroundColor: string
   accentColor: string
   status: ClassStatus
+  paid: boolean
   isVacation?: boolean
   onClick?: () => void
   onDuplicate?: () => void
@@ -36,9 +37,9 @@ export function BookingChip({
   vehicleType,
   startTime,
   endTime,
-  backgroundColor,
   accentColor,
   status,
+  paid,
   isVacation = false,
   onClick,
   onDuplicate,
@@ -49,8 +50,8 @@ export function BookingChip({
   const touchStartY = useRef<number>(0)
   const chipRef = useRef<HTMLDivElement>(null)
   const chipStyle = {
-    backgroundColor,
-    borderColor: accentColor,
+    backgroundColor: "var(--card)",
+    borderLeftColor: accentColor,
     ...(isVacation
       ? {
           backgroundImage:
@@ -106,20 +107,33 @@ export function BookingChip({
     const chip = chipRef.current
     if (!chip) return
 
-    chip.addEventListener('touchstart', handleTouchStart, { passive: false, capture: true })
-    chip.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true })
-    chip.addEventListener('touchend', handleTouchEnd, { passive: false, capture: true })
+    chip.addEventListener("touchstart", handleTouchStart, {
+      passive: false,
+      capture: true,
+    })
+    chip.addEventListener("touchmove", handleTouchMove, {
+      passive: false,
+      capture: true,
+    })
+    chip.addEventListener("touchend", handleTouchEnd, {
+      passive: false,
+      capture: true,
+    })
 
     return () => {
-      chip.removeEventListener('touchstart', handleTouchStart, true)
-      chip.removeEventListener('touchmove', handleTouchMove, true)
-      chip.removeEventListener('touchend', handleTouchEnd, true)
+      chip.removeEventListener("touchstart", handleTouchStart, true)
+      chip.removeEventListener("touchmove", handleTouchMove, true)
+      chip.removeEventListener("touchend", handleTouchEnd, true)
     }
   }, [])
 
   useEffect(() => {
     const handleClickOutside = (event: globalThis.MouseEvent) => {
-      if (chipRef.current && !chipRef.current.contains(event.target as Node) && isHovered) {
+      if (
+        chipRef.current &&
+        !chipRef.current.contains(event.target as Node) &&
+        isHovered
+      ) {
         event.stopPropagation()
         event.preventDefault()
         setIsHovered(false)
@@ -127,18 +141,22 @@ export function BookingChip({
     }
 
     const handleContextMenu = (event: globalThis.MouseEvent) => {
-      if (chipRef.current && !chipRef.current.contains(event.target as Node) && isHovered) {
+      if (
+        chipRef.current &&
+        !chipRef.current.contains(event.target as Node) &&
+        isHovered
+      ) {
         event.stopPropagation()
         event.preventDefault()
         setIsHovered(false)
       }
     }
 
-    document.addEventListener('click', handleClickOutside, true)
-    document.addEventListener('contextmenu', handleContextMenu, true)
+    document.addEventListener("click", handleClickOutside, true)
+    document.addEventListener("contextmenu", handleContextMenu, true)
     return () => {
-      document.removeEventListener('click', handleClickOutside, true)
-      document.removeEventListener('contextmenu', handleContextMenu, true)
+      document.removeEventListener("click", handleClickOutside, true)
+      document.removeEventListener("contextmenu", handleContextMenu, true)
     }
   }, [isHovered])
 
@@ -150,26 +168,29 @@ export function BookingChip({
   }
 
   const chipSurfaceClassName = cn(
-    "flex w-full items-center gap-1 rounded-md border px-1.5 py-1 text-left leading-tight",
+    "flex w-full items-center gap-1 rounded-md border border-l-[3px] px-1.5 py-1 text-left leading-tight shadow-sm",
     CALENDAR_CARD_NAME_TEXT_CLASS,
     hoverTransitionClassName,
-    isHovered ? "opacity-0" : "truncate hover:shadow-md",
-    !isHovered && status === "completed" && "opacity-70"
+    isHovered ? "opacity-0" : "truncate hover:border-border/80 hover:shadow-md",
+    !isHovered && status === "completed" && "opacity-80",
+    !isHovered &&
+      status === "cancelled" &&
+      "line-through decoration-foreground/40 opacity-50"
   )
   const expandedSurfaceClassName = cn(
-    "absolute top-0 left-0 min-w-[180px] rounded-md p-2 text-left leading-snug",
+    "absolute top-0 left-0 min-w-[180px] rounded-md border border-l-[3px] p-2 text-left leading-snug shadow-xl",
     CALENDAR_CARD_NAME_TEXT_CLASS,
     hoverTransitionClassName,
     "origin-top-left",
     isHovered
-      ? "pointer-events-auto z-50 scale-100 border opacity-100 shadow-lg cursor-pointer"
-      : "pointer-events-none z-0 scale-[0.98] border opacity-0 shadow-sm"
+      ? "pointer-events-auto z-50 scale-100 cursor-pointer opacity-100"
+      : "pointer-events-none z-0 scale-[0.98] opacity-0 shadow-sm"
   )
 
   const chip = (
     <div
       ref={chipRef}
-      className="relative booking-chip"
+      className="booking-chip relative"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -177,20 +198,60 @@ export function BookingChip({
         <button
           type="button"
           onClick={handleBookingClick}
-          className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left hover:shadow-md"
+          className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left"
         >
-          {/* First line: Time */}
-          {!isVacation ? (
-            <span className="text-foreground/80">
-              {formatCalendarTime(startTime, endTime)}
-            </span>
-          ) : (
-            <span className="text-foreground/80">{instructorName}</span>
-          )}
+          {/* First line: Time + status */}
+          <div className="flex w-full min-w-0 items-center justify-between gap-1">
+            {!isVacation ? (
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {formatCalendarTime(startTime, endTime)}
+              </span>
+            ) : (
+              <span className="text-[10px] font-medium text-muted-foreground">
+                {instructorName}
+              </span>
+            )}
+            {!isVacation && (
+              <span className="flex shrink-0 items-center gap-0.5">
+                {status === "completed" && (
+                  <span
+                    className="inline-flex size-4 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"
+                    title="Completed"
+                  >
+                    <CheckIcon className="size-3" />
+                  </span>
+                )}
+                {status === "cancelled" && (
+                  <span
+                    className="inline-flex size-4 items-center justify-center rounded-full bg-destructive/15 text-destructive"
+                    title="Cancelled"
+                  >
+                    <XIcon className="size-3" />
+                  </span>
+                )}
+                {paid && (
+                  <span
+                    className="inline-flex size-4 items-center justify-center rounded-full bg-amber-500/15 text-amber-600"
+                    title="Paid"
+                  >
+                    <EuroIcon className="size-2.5" />
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
 
           {/* Second line: Student name and class icons */}
           <div className="flex w-full min-w-0 items-center gap-1">
-            <span className="font-medium truncate">{studentName}</span>
+            <span
+              className={cn(
+                "truncate font-semibold text-foreground",
+                status === "cancelled" &&
+                  "line-through decoration-foreground/30"
+              )}
+            >
+              {studentName}
+            </span>
             {!isVacation ? (
               <BookingTypeIcons
                 classType={classType}
@@ -204,7 +265,9 @@ export function BookingChip({
 
           {/* Third line: Instructor name */}
           {!isVacation && (
-            <span className="text-foreground/70 truncate">{instructorName}</span>
+            <span className="truncate text-[10px] text-muted-foreground">
+              {instructorName}
+            </span>
           )}
         </button>
       </div>
@@ -215,19 +278,59 @@ export function BookingChip({
         style={chipStyle}
         onClick={handleBookingClick}
       >
-        <div className="min-w-0 flex flex-col items-start gap-0.5">
-          {/* First line: Time */}
-          {!isVacation ? (
-            <span className="text-foreground/80">
-              {formatCalendarTime(startTime, endTime)}
-            </span>
-          ) : (
-            <span className="text-foreground/80">{instructorName}</span>
-          )}
+        <div className="flex min-w-0 flex-col items-start gap-0.5">
+          {/* First line: Time + status */}
+          <div className="flex w-full min-w-0 items-center justify-between gap-1">
+            {!isVacation ? (
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {formatCalendarTime(startTime, endTime)}
+              </span>
+            ) : (
+              <span className="text-[10px] font-medium text-muted-foreground">
+                {instructorName}
+              </span>
+            )}
+            {!isVacation && (
+              <span className="flex shrink-0 items-center gap-0.5">
+                {status === "completed" && (
+                  <span
+                    className="inline-flex size-4 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"
+                    title="Completed"
+                  >
+                    <CheckIcon className="size-3" />
+                  </span>
+                )}
+                {status === "cancelled" && (
+                  <span
+                    className="inline-flex size-4 items-center justify-center rounded-full bg-destructive/15 text-destructive"
+                    title="Cancelled"
+                  >
+                    <XIcon className="size-3" />
+                  </span>
+                )}
+                {paid && (
+                  <span
+                    className="inline-flex size-4 items-center justify-center rounded-full bg-amber-500/15 text-amber-600"
+                    title="Paid"
+                  >
+                    <EuroIcon className="size-2.5" />
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
 
           {/* Second line: Student name and class icons */}
           <div className="flex w-full min-w-0 items-center gap-1">
-            <span className="font-semibold whitespace-normal">{studentName}</span>
+            <span
+              className={cn(
+                "font-semibold whitespace-normal text-foreground",
+                status === "cancelled" &&
+                  "line-through decoration-foreground/30"
+              )}
+            >
+              {studentName}
+            </span>
             {!isVacation ? (
               <BookingTypeIcons
                 classType={classType}
@@ -240,7 +343,9 @@ export function BookingChip({
 
           {/* Third line: Instructor name */}
           {!isVacation && (
-            <span className="text-foreground/70 truncate">{instructorName}</span>
+            <span className="truncate text-[10px] text-muted-foreground">
+              {instructorName}
+            </span>
           )}
         </div>
       </div>

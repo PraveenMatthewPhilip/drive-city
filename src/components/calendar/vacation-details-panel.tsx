@@ -1,8 +1,4 @@
 import { Badge } from "@/components/ui/badge"
-import {
-  instructorBackgroundColor,
-  instructorBorderColor,
-} from "@/lib/calendar"
 import { isAllDayVacation } from "@/lib/calendar-vacations"
 import { formatTimeRange } from "@/lib/format"
 import { useFormat } from "@/lib/hooks/use-format"
@@ -15,9 +11,6 @@ type VacationDetailsPanelProps = {
   vacation: InstructorVacation
   instructor?: Instructor
 }
-
-const vacationStripeBackground =
-  "repeating-linear-gradient(-45deg, transparent, transparent 6px, color-mix(in srgb, var(--foreground) 6%, transparent) 6px, color-mix(in srgb, var(--foreground) 6%, transparent) 7px)"
 
 export function VacationDetailsPanel({
   vacation,
@@ -38,12 +31,8 @@ export function VacationDetailsPanel({
   return (
     <div className="max-h-[70vh] space-y-4 overflow-y-auto py-1">
       <div
-        className="rounded-2xl border p-4 shadow-sm"
-        style={{
-          backgroundColor: instructorBackgroundColor(accentColor),
-          borderColor: instructorBorderColor(accentColor),
-          backgroundImage: vacationStripeBackground,
-        }}
+        className="rounded-lg border border-l-[3px] bg-card p-4 shadow-sm"
+        style={{ borderLeftColor: accentColor }}
       >
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">

@@ -1,7 +1,6 @@
 import { getInitials } from "@/lib/avatars"
 import {
   formatHourValue,
-  instructorBackgroundColor,
   instructorBorderColor,
   CALENDAR_END_HOUR,
   CALENDAR_START_HOUR,
@@ -74,7 +73,7 @@ export function resolveVacations(
         endTime: vacation.endTime,
         date: vacation.startDate,
         status: "scheduled" as const,
-        backgroundColor: instructorBackgroundColor(instructor.defaultColor),
+        paid: false,
         accentColor: instructorBorderColor(instructor.defaultColor),
       },
     ]
@@ -195,8 +194,14 @@ export function parseVacationCalendarEntryId(entryId: string) {
 }
 
 export function isAllDayVacation(startTime: string, endTime: string) {
-  const defaultAllDayStart = formatHourValue({ hour: CALENDAR_START_HOUR, minute: 0 })
-  const defaultAllDayEnd = formatHourValue({ hour: CALENDAR_END_HOUR, minute: 0 })
+  const defaultAllDayStart = formatHourValue({
+    hour: CALENDAR_START_HOUR,
+    minute: 0,
+  })
+  const defaultAllDayEnd = formatHourValue({
+    hour: CALENDAR_END_HOUR,
+    minute: 0,
+  })
 
   return startTime === defaultAllDayStart && endTime === defaultAllDayEnd
 }

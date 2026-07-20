@@ -1,7 +1,11 @@
 import { useState } from "react"
 
 import { ClassStatusBadge, PaidBadge } from "@/components/class-status-badge"
-import { ColoredIconBadge } from "@/components/calendar/booking-type-icons"
+import {
+  ColoredIconBadge,
+  classTypeColors,
+  manualVehicleColor,
+} from "@/components/calendar/booking-type-icons"
 import { formatTimeRange } from "@/lib/format"
 import { useFormat } from "@/lib/hooks/use-format"
 import { useTranslation } from "@/lib/i18n"
@@ -64,67 +68,89 @@ export function BookingDetailsPanel({
     theory: BookOpenIcon,
   }
   const ClassTypeIcon = classTypeIcons[booking.classType] || CarFrontIcon
+  const accentColor = instructor?.defaultColor ?? "#d4d4d8"
 
   return (
     <div className="space-y-4 py-1">
-      {/* Student name */}
-      <div className="flex items-start gap-2">
-        <div className="flex flex-col gap-0.5 min-w-0">
-          {classDisplayName ? (
-            <h3 className="text-lg font-semibold">{classDisplayName}</h3>
-          ) : student && onSelectStudent ? (
-            <button
-              type="button"
-              onClick={() => onSelectStudent(booking.studentId)}
-              className="text-lg font-semibold hover:underline focus-visible:underline focus-visible:outline-none text-left"
-            >
-              {studentName}
-            </button>
-          ) : (
-            <h3 className="text-lg font-semibold">{studentName}</h3>
-          )}
-        </div>
-        <div className="flex items-center gap-1 pt-1">
-          {booking.paid ? <PaidBadge /> : null}
-          <ClassStatusBadge status={booking.status} iconOnly />
+      {/* Header card */}
+      <div
+        className="rounded-lg border border-l-[3px] bg-card p-4 shadow-sm"
+        style={{ borderLeftColor: accentColor }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            {classDisplayName ? (
+              <h3 className="text-lg leading-tight font-semibold">
+                {classDisplayName}
+              </h3>
+            ) : student && onSelectStudent ? (
+              <button
+                type="button"
+                onClick={() => onSelectStudent(booking.studentId)}
+                className="text-left text-lg leading-tight font-semibold hover:underline focus-visible:underline focus-visible:outline-none"
+              >
+                {studentName}
+              </button>
+            ) : (
+              <h3 className="text-lg leading-tight font-semibold">
+                {studentName}
+              </h3>
+            )}
+            <p className="text-sm text-muted-foreground">
+              {formatLessonClassType(booking.classType)}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1 pt-0.5">
+            {booking.paid ? <PaidBadge /> : null}
+            <ClassStatusBadge status={booking.status} iconOnly />
+          </div>
         </div>
       </div>
 
       {/* Date and Time */}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
-          <CalendarDaysIcon className="size-4 text-foreground/70" />
-          <span className="text-sm text-foreground/80">{formatDate(booking.date)}</span>
+          <CalendarDaysIcon className="size-4 text-muted-foreground" />
+          <span className="text-sm text-foreground/80">
+            {formatDate(booking.date)}
+          </span>
         </div>
         <div className="flex items-center gap-2">
-          <ClockIcon className="size-4 text-foreground/70" />
-          <span className="text-sm text-foreground/80">{formatTimeRange(booking.startTime, booking.endTime)}</span>
+          <ClockIcon className="size-4 text-muted-foreground" />
+          <span className="text-sm text-foreground/80">
+            {formatTimeRange(booking.startTime, booking.endTime)}
+          </span>
         </div>
       </div>
 
-      {/* Class Type */}
-      <div className="flex items-center gap-2">
+      {/* Class Type & Vehicle */}
+      <div className="flex flex-wrap items-center gap-2">
         <ColoredIconBadge
           label={formatLessonClassType(booking.classType)}
           icon={ClassTypeIcon}
-          colorClassName="bg-amber-600 text-white"
+          colorClassName={classTypeColors[booking.classType]}
         />
-        <span className="text-sm text-foreground/80">{formatLessonClassType(booking.classType)}</span>
+        <span className="text-sm text-foreground/80">
+          {formatLessonClassType(booking.classType)}
+        </span>
         {booking.vehicleType === "manual" && (
           <>
+            <span className="text-foreground/30">·</span>
             <ColoredIconBadge
               label={formatVehicleType("manual")}
               iconNode={gearbox}
-              colorClassName="bg-violet-600 text-white"
+              colorClassName={manualVehicleColor}
             />
-            <span className="text-sm text-foreground/80">{formatVehicleType("manual")}</span>
+            <span className="text-sm text-foreground/80">
+              {formatVehicleType("manual")}
+            </span>
           </>
         )}
       </div>
 
       {/* Instructor name */}
       <div className="flex items-center gap-2">
-        <CarFrontIcon className="size-4 text-foreground/70" />
+        <CarFrontIcon className="size-4 text-muted-foreground" />
         <span className="text-sm text-foreground/80">{instructorName}</span>
       </div>
 
@@ -135,8 +161,12 @@ export function BookingDetailsPanel({
           <span className="text-sm text-foreground/80">
             {booking.examLocationId
               ? (() => {
-                  const loc = examLocations.find((loc) => loc.id === booking.examLocationId)
-                  return loc ? `${loc.name}, ${loc.address}` : "Fahrschule DriveCity"
+                  const loc = examLocations.find(
+                    (loc) => loc.id === booking.examLocationId
+                  )
+                  return loc
+                    ? `${loc.name}, ${loc.address}`
+                    : "Fahrschule DriveCity"
                 })()
               : "Fahrschule DriveCity"}
           </span>
@@ -146,7 +176,7 @@ export function BookingDetailsPanel({
       {/* Notes */}
       {(notes || examNotes) && (
         <div className="mt-12 grid gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-border p-0.5 w-fit">
+          <div className="flex w-fit items-center gap-1 rounded-lg border border-border p-0.5">
             <button
               type="button"
               onClick={() => setNotesTab("admin")}

@@ -1,8 +1,5 @@
 import { getInitials } from "@/lib/avatars"
-import {
-  instructorBackgroundColor,
-  instructorBorderColor,
-} from "@/lib/calendar"
+import { instructorBorderColor } from "@/lib/calendar"
 import { formatLessonClassType } from "@/lib/format"
 import type { BookedClass } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
@@ -25,7 +22,7 @@ export type ResolvedBooking = {
   endTime: string
   date: string
   status: BookedClass["status"]
-  backgroundColor: string
+  paid: BookedClass["paid"]
   accentColor: string
 }
 
@@ -125,8 +122,10 @@ export function resolveBookings(
         endTime: booking.endTime,
         date: booking.date,
         status: booking.status,
-        backgroundColor: instructorBackgroundColor(booking.classType === "pruefung" ? "#15803d" : instructor.defaultColor),
-        accentColor: instructorBorderColor(booking.classType === "pruefung" ? "#15803d" : instructor.defaultColor),
+        paid: booking.paid,
+        accentColor: instructorBorderColor(
+          booking.classType === "pruefung" ? "#15803d" : instructor.defaultColor
+        ),
       },
     ]
   })
@@ -162,7 +161,8 @@ export function getVacationsForDate(
 ) {
   return bookings
     .filter(
-      (booking) => booking.kind === "vacation" && vacationIncludesDate(booking, dateKey)
+      (booking) =>
+        booking.kind === "vacation" && vacationIncludesDate(booking, dateKey)
     )
     .sort((a, b) => a.instructorName.localeCompare(b.instructorName))
 }

@@ -1,5 +1,12 @@
-import { useState, type KeyboardEvent, type MouseEvent, useRef, useEffect } from "react"
+import {
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  useRef,
+  useEffect,
+} from "react"
 
+import { CheckIcon, EuroIcon, XIcon } from "lucide-react"
 import { BookingContextMenu } from "@/components/calendar/booking-context-menu"
 import { BookingTypeIcons } from "@/components/calendar/booking-type-icons"
 import {
@@ -23,7 +30,7 @@ type BookingCardProps = {
   startTime: string
   endTime: string
   status: ClassStatus
-  backgroundColor: string
+  paid: boolean
   accentColor: string
   style: BookingLayout
   compact?: boolean
@@ -31,7 +38,7 @@ type BookingCardProps = {
   onClick?: () => void
   onDuplicate?: () => void
   isVacation?: boolean
-  view?: 'day' | 'week' | 'month'
+  view?: "day" | "week" | "month"
 }
 
 function getExpandedPosition(column: number, columns: number) {
@@ -59,6 +66,8 @@ type BookingCardContentProps = {
   compact: boolean
   wrapContent: boolean
   expanded: boolean
+  status: ClassStatus
+  paid: boolean
   isVacation?: boolean
 }
 
@@ -74,6 +83,61 @@ function getWrapHoverExpandedStyle(column: number, columns: number) {
   }
 }
 
+function StatusBadges({
+  status,
+  paid,
+  compact = false,
+}: {
+  status: ClassStatus
+  paid: boolean
+  compact?: boolean
+}) {
+  if (status === "scheduled" && !paid) return null
+
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 items-center gap-0.5",
+        compact ? "gap-0.5" : "gap-1"
+      )}
+    >
+      {status === "completed" && (
+        <span
+          className={cn(
+            "inline-flex items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600",
+            compact ? "size-4" : "size-5"
+          )}
+          title="Completed"
+        >
+          <CheckIcon className={compact ? "size-3" : "size-3.5"} />
+        </span>
+      )}
+      {status === "cancelled" && (
+        <span
+          className={cn(
+            "inline-flex items-center justify-center rounded-full bg-destructive/15 text-destructive",
+            compact ? "size-4" : "size-5"
+          )}
+          title="Cancelled"
+        >
+          <XIcon className={compact ? "size-3" : "size-3.5"} />
+        </span>
+      )}
+      {paid && (
+        <span
+          className={cn(
+            "inline-flex items-center justify-center rounded-full bg-amber-500/15 text-amber-600",
+            compact ? "size-4" : "size-5"
+          )}
+          title="Paid"
+        >
+          <EuroIcon className={compact ? "size-3" : "size-3.5"} />
+        </span>
+      )}
+    </div>
+  )
+}
+
 function WrapHoverBookingContent({
   studentName,
   instructorId,
@@ -82,6 +146,8 @@ function WrapHoverBookingContent({
   vehicleType,
   startTime,
   endTime,
+  status,
+  paid,
   isVacation = false,
 }: Omit<BookingCardContentProps, "compact" | "expanded" | "wrapContent">) {
   return (
@@ -93,9 +159,12 @@ function WrapHoverBookingContent({
       vehicleType={vehicleType}
       startTime={startTime}
       endTime={endTime}
+      status={status}
+      paid={paid}
       isVacation={isVacation}
       iconsCompact={false}
       showInstructor={true}
+      showStatus={true}
     />
   )
 }
@@ -108,6 +177,7 @@ type StackedBookingContentProps = Omit<
   verticalName?: boolean
   moreThanTwoItems?: boolean
   showInstructor?: boolean
+  showStatus?: boolean
 }
 
 function StackedBookingContent({
@@ -118,53 +188,66 @@ function StackedBookingContent({
   vehicleType,
   startTime,
   endTime,
+  status,
+  paid,
   isVacation = false,
   iconsCompact = true,
   verticalName = false,
   moreThanTwoItems = false,
   showInstructor = true,
+  showStatus = false,
 }: StackedBookingContentProps) {
   const nameTitle = isVacation
     ? `${studentName} · ${instructorName}`
     : studentName
   const timeText = formatCalendarTime(startTime, endTime)
-  const displayName = moreThanTwoItems ? studentName.split(/\s+/)[0] : studentName
+  const displayName = moreThanTwoItems
+    ? studentName.split(/\s+/)[0]
+    : studentName
 
   return (
     <div className="@container flex min-h-0 w-full flex-col items-start gap-0.5">
-      {/* First line: Time */}
-      {!isVacation ? (
-        <p
-          className={cn(
-            "min-w-0 truncate leading-none text-foreground/80",
-            CALENDAR_CARD_NAME_TEXT_CLASS
-          )}
-          title={timeText}
-        >
-          {timeText}
-        </p>
-      ) : (
-        <p
-          className={cn(
-            "min-w-0 truncate leading-none text-foreground/80",
-            CALENDAR_CARD_NAME_TEXT_CLASS
-          )}
-          title={instructorName}
-        >
-          {instructorName}
-        </p>
-      )}
+      {/* First line: Time + status */}
+      <div className="flex w-full min-w-0 items-center justify-between gap-1">
+        {!isVacation ? (
+          <p
+            className={cn(
+              "min-w-0 truncate font-mono text-[10px] leading-none font-medium text-muted-foreground tabular-nums",
+              CALENDAR_CARD_NAME_TEXT_CLASS
+            )}
+            title={timeText}
+          >
+            {timeText}
+          </p>
+        ) : (
+          <p
+            className={cn(
+              "min-w-0 truncate text-[10px] leading-none font-medium text-muted-foreground",
+              CALENDAR_CARD_NAME_TEXT_CLASS
+            )}
+            title={instructorName}
+          >
+            {instructorName}
+          </p>
+        )}
+        {showStatus && !isVacation && (
+          <StatusBadges status={status} paid={paid} compact={iconsCompact} />
+        )}
+      </div>
 
       {/* Second line: Student name and class icons */}
-      <div className={cn(
-        "flex w-full min-w-0 items-center gap-1.5",
-        moreThanTwoItems ? "flex-col items-center" : ""
-      )}>
+      <div
+        className={cn(
+          "flex w-full min-w-0 items-center gap-1.5",
+          moreThanTwoItems ? "flex-col items-center" : ""
+        )}
+      >
         <h3
           className={cn(
-            "min-w-0 text-left font-semibold leading-tight",
+            "min-w-0 text-left leading-tight font-semibold text-foreground",
             verticalName ? "line-clamp-2" : "truncate",
-            CALENDAR_CARD_NAME_TEXT_CLASS
+            CALENDAR_CARD_NAME_TEXT_CLASS,
+            status === "cancelled" && "line-through decoration-foreground/30"
           )}
           title={nameTitle}
         >
@@ -175,7 +258,10 @@ function StackedBookingContent({
             classType={classType}
             vehicleType={vehicleType}
             compact={iconsCompact}
-            className={cn("shrink-0", moreThanTwoItems ? "flex flex-col gap-0.5" : "")}
+            className={cn(
+              "shrink-0",
+              moreThanTwoItems ? "flex flex-col gap-0.5" : ""
+            )}
             uniqueKey={`${instructorId}-${studentName}`}
           />
         ) : null}
@@ -185,7 +271,7 @@ function StackedBookingContent({
       {!isVacation && showInstructor && (
         <p
           className={cn(
-            "min-w-0 truncate leading-none text-foreground/70",
+            "min-w-0 truncate text-[10px] leading-none text-muted-foreground",
             CALENDAR_CARD_NAME_TEXT_CLASS
           )}
           title={instructorName}
@@ -208,6 +294,8 @@ function BookingCardContent({
   compact = false,
   expanded = false,
   wrapContent = false,
+  status,
+  paid,
   isVacation = false,
   verticalName = false,
   moreThanTwoItems = false,
@@ -227,6 +315,8 @@ function BookingCardContent({
         vehicleType={vehicleType}
         startTime={startTime}
         endTime={endTime}
+        status={status}
+        paid={paid}
         isVacation={isVacation}
       />
     )
@@ -242,11 +332,14 @@ function BookingCardContent({
         vehicleType={vehicleType}
         startTime={startTime}
         endTime={endTime}
+        status={status}
+        paid={paid}
         isVacation={isVacation}
         iconsCompact={compact || wrapContent}
         verticalName={verticalName}
         moreThanTwoItems={moreThanTwoItems}
         showInstructor={!isShortBooking}
+        showStatus={!compact && !wrapContent}
       />
     )
   }
@@ -260,11 +353,14 @@ function BookingCardContent({
       vehicleType={vehicleType}
       startTime={startTime}
       endTime={endTime}
+      status={status}
+      paid={paid}
       isVacation={isVacation}
       iconsCompact={compact}
       verticalName={false}
       moreThanTwoItems={false}
       showInstructor={true}
+      showStatus={true}
     />
   )
 }
@@ -278,7 +374,7 @@ export function BookingCard({
   startTime,
   endTime,
   status,
-  backgroundColor,
+  paid,
   accentColor,
   style,
   compact = false,
@@ -286,7 +382,7 @@ export function BookingCard({
   onClick,
   onDuplicate,
   isVacation = false,
-  view = 'day',
+  view = "day",
 }: BookingCardProps) {
   const [isHovered, setIsHovered] = useState(false)
   const isHoveredRef = useRef(isHovered)
@@ -347,20 +443,33 @@ export function BookingCard({
     const card = cardRef.current
     if (!card) return
 
-    card.addEventListener('touchstart', handleTouchStart, { passive: false, capture: true })
-    card.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true })
-    card.addEventListener('touchend', handleTouchEnd, { passive: false, capture: true })
+    card.addEventListener("touchstart", handleTouchStart, {
+      passive: false,
+      capture: true,
+    })
+    card.addEventListener("touchmove", handleTouchMove, {
+      passive: false,
+      capture: true,
+    })
+    card.addEventListener("touchend", handleTouchEnd, {
+      passive: false,
+      capture: true,
+    })
 
     return () => {
-      card.removeEventListener('touchstart', handleTouchStart, true)
-      card.removeEventListener('touchmove', handleTouchMove, true)
-      card.removeEventListener('touchend', handleTouchEnd, true)
+      card.removeEventListener("touchstart", handleTouchStart, true)
+      card.removeEventListener("touchmove", handleTouchMove, true)
+      card.removeEventListener("touchend", handleTouchEnd, true)
     }
   }, [])
 
   useEffect(() => {
     const handleClickOutside = (event: globalThis.MouseEvent) => {
-      if (cardRef.current && !cardRef.current.contains(event.target as Node) && isHovered) {
+      if (
+        cardRef.current &&
+        !cardRef.current.contains(event.target as Node) &&
+        isHovered
+      ) {
         event.stopPropagation()
         event.preventDefault()
         setIsHovered(false)
@@ -368,31 +477,36 @@ export function BookingCard({
     }
 
     const handleContextMenu = (event: globalThis.MouseEvent) => {
-      if (cardRef.current && !cardRef.current.contains(event.target as Node) && isHovered) {
+      if (
+        cardRef.current &&
+        !cardRef.current.contains(event.target as Node) &&
+        isHovered
+      ) {
         event.stopPropagation()
         event.preventDefault()
         setIsHovered(false)
       }
     }
 
-    document.addEventListener('click', handleClickOutside, true)
-    document.addEventListener('contextmenu', handleContextMenu, true)
+    document.addEventListener("click", handleClickOutside, true)
+    document.addEventListener("contextmenu", handleContextMenu, true)
     return () => {
-      document.removeEventListener('click', handleClickOutside, true)
-      document.removeEventListener('contextmenu', handleContextMenu, true)
+      document.removeEventListener("click", handleClickOutside, true)
+      document.removeEventListener("contextmenu", handleContextMenu, true)
     }
   }, [isHovered])
   // Calculate booking duration in minutes from HH:MM format
   const parseTimeToMinutes = (time: string) => {
-    const [hours, minutes] = time.split(':').map(Number)
+    const [hours, minutes] = time.split(":").map(Number)
     return hours * 60 + minutes
   }
-  const durationMinutes = parseTimeToMinutes(endTime) - parseTimeToMinutes(startTime)
+  const durationMinutes =
+    parseTimeToMinutes(endTime) - parseTimeToMinutes(startTime)
   const isShortBooking = durationMinutes < 60
 
   const cardStyle = {
-    backgroundColor,
-    borderColor: accentColor,
+    backgroundColor: "var(--card)",
+    borderLeftColor: accentColor,
     ...(isVacation
       ? {
           backgroundImage:
@@ -409,7 +523,7 @@ export function BookingCard({
 
   const articleClassName = (expanded: boolean) =>
     cn(
-      "@container box-border flex h-full w-full flex-col rounded-lg border-0 shadow-sm",
+      "@container box-border flex h-full w-full flex-col rounded-lg border border-l-[3px] shadow-sm",
       expanded
         ? "overflow-visible"
         : useWrapLayout
@@ -417,22 +531,23 @@ export function BookingCard({
           : "overflow-hidden",
       hoverTransitionClassName,
       expanded
-        ? "gap-2 p-2.5"
+        ? "gap-2 p-3"
         : useWrapLayout
-          ? "gap-0.5 p-2"
+          ? "gap-1 p-2"
           : compact
-            ? "gap-1 p-3.5"
-            : "gap-2 p-5",
+            ? "gap-1 p-2.5"
+            : "gap-1.5 p-3",
       expanded
         ? isHovered
-          ? "pointer-events-auto absolute top-0 z-50 scale-100 opacity-100 shadow-lg"
+          ? "pointer-events-auto absolute top-0 z-50 scale-100 opacity-100 shadow-xl"
           : "pointer-events-none absolute top-0 z-0 scale-[0.98] opacity-0 shadow-sm"
         : isHovered
           ? "pointer-events-none opacity-0"
           : cn(
-              status === "completed" && "opacity-70",
-              status === "cancelled" && "opacity-50",
-              onClick && "hover:shadow-md"
+              status === "completed" && "opacity-80",
+              status === "cancelled" &&
+                "line-through decoration-foreground/40 opacity-50",
+              onClick && "hover:border-border/80 hover:shadow-md"
             )
     )
 
@@ -440,7 +555,7 @@ export function BookingCard({
     <div
       ref={cardRef}
       className={cn(
-        "pointer-events-auto absolute booking-card",
+        "booking-card pointer-events-auto absolute",
         isHovered ? "z-50 overflow-visible" : "z-10"
       )}
       style={{
@@ -481,9 +596,11 @@ export function BookingCard({
           compact={compact}
           wrapContent={wrapContent}
           expanded={false}
+          status={status}
+          paid={paid}
           isVacation={isVacation}
-          verticalName={view === 'week' && style.columns > 2}
-          moreThanTwoItems={view === 'week' && style.columns > 2}
+          verticalName={view === "week" && style.columns > 2}
+          moreThanTwoItems={view === "week" && style.columns > 2}
           isShortBooking={isShortBooking}
         />
       </article>
@@ -515,7 +632,10 @@ export function BookingCard({
               ? wrapHoverExpandedStyle.width
               : expandedPosition.width
             : "100%",
-          minWidth: isHovered && wrapContent ? wrapHoverExpandedStyle.minWidth : undefined,
+          minWidth:
+            isHovered && wrapContent
+              ? wrapHoverExpandedStyle.minWidth
+              : undefined,
           minHeight: "100%",
           height: isHovered ? "auto" : "100%",
           ...cardStyle,
@@ -532,6 +652,8 @@ export function BookingCard({
           compact={compact}
           wrapContent={wrapContent}
           expanded={true}
+          status={status}
+          paid={paid}
           isVacation={isVacation}
           verticalName={false}
           moreThanTwoItems={false}

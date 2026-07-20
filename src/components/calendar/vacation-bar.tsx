@@ -29,8 +29,8 @@ export function VacationBarChip({
   style,
 }: VacationBarChipProps) {
   const chipStyle = {
-    backgroundColor: vacation.backgroundColor,
-    borderColor: vacation.accentColor,
+    backgroundColor: "var(--card)",
+    borderLeftColor: vacation.accentColor,
     backgroundImage:
       "repeating-linear-gradient(-45deg, transparent, transparent 6px, color-mix(in srgb, var(--foreground) 6%, transparent) 6px, color-mix(in srgb, var(--foreground) 6%, transparent) 7px)",
     ...style,
@@ -45,9 +45,9 @@ export function VacationBarChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center rounded-md border px-2 py-1 text-left leading-tight",
+        "flex w-full items-center rounded-md border border-l-[3px] px-2 py-1 text-left leading-tight shadow-sm",
         CALENDAR_CARD_NAME_TEXT_CLASS,
-        onClick && "cursor-pointer hover:shadow-md",
+        onClick && "cursor-pointer hover:border-border/80 hover:shadow-md",
         className
       )}
       style={chipStyle}
