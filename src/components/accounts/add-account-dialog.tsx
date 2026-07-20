@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useTranslation } from "@/lib/i18n"
 import { useFormat } from "@/lib/hooks/use-format"
 import {
   POPULAR_INSTRUCTOR_COLORS,
@@ -64,6 +65,7 @@ export function AddAccountDialog({
   onAddInstructor,
   onAddAdmin,
 }: AddAccountDialogProps) {
+  const { t } = useTranslation()
   const { formatStatus } = useFormat()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState<AccountForm>(emptyForm)
@@ -118,17 +120,17 @@ export function AddAccountDialog({
     >
       <DialogTrigger render={<Button />}>
         <PlusIcon />
-        New account
+        {t("accounts.addAccount")}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>New Account</DialogTitle>
+            <DialogTitle>{t("accounts.addAccount")}</DialogTitle>
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Account Type</Label>
+              <Label>{t("profile.accountType")}</Label>
               <Select
                 value={form.accountType}
                 onValueChange={(value) =>
@@ -151,7 +153,7 @@ export function AddAccountDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="account-first-name">First Name</Label>
+              <Label htmlFor="account-first-name">{t("accounts.firstName")}</Label>
               <Input
                 id="account-first-name"
                 value={form.firstName}
@@ -166,7 +168,7 @@ export function AddAccountDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="account-last-name">Last Name</Label>
+              <Label htmlFor="account-last-name">{t("accounts.lastName")}</Label>
               <Input
                 id="account-last-name"
                 value={form.lastName}
@@ -181,7 +183,7 @@ export function AddAccountDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="account-login-id">Login ID</Label>
+              <Label htmlFor="account-login-id">{t("accounts.loginId")}</Label>
               <Input
                 id="account-login-id"
                 value={form.loginId}
@@ -197,7 +199,7 @@ export function AddAccountDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="account-password">Password</Label>
+              <Label htmlFor="account-password">{t("accounts.password")}</Label>
               <Input
                 id="account-password"
                 type="password"
@@ -214,7 +216,7 @@ export function AddAccountDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label>Status</Label>
+              <Label>{t("accounts.status")}</Label>
               <Select
                 value={form.status}
                 onValueChange={(value) =>
@@ -253,7 +255,7 @@ export function AddAccountDialog({
           </div>
 
           <DialogFooter className="pt-2">
-            <Button type="submit">Create account</Button>
+            <Button type="submit">{t("accounts.addAccount")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

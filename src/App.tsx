@@ -48,7 +48,7 @@ function DriveCityApp({
   const [vehicles, setVehicles] = useState<
     { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
   >([])
-  const [loading, setLoading] = useState(true)
+  const [, setLoading] = useState(true)
 
   useEffect(() => {
     Promise.all([

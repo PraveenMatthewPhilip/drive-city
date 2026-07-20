@@ -1,5 +1,7 @@
 import cors from "cors"
 import express from "express"
+import path from "path"
+import { fileURLToPath } from "url"
 import authRoutes from "./routes/auth.js"
 import studentsRoutes from "./routes/students.js"
 import instructorsRoutes from "./routes/instructors.js"
@@ -10,6 +12,10 @@ import settingsRoutes from "./routes/settings.js"
 
 const app = express()
 const PORT = process.env.PORT || 3001
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+const staticDir = path.resolve(__dirname, "../../dist")
 
 app.use(cors())
 app.use(express.json())
@@ -26,6 +32,14 @@ app.use("/api/settings", settingsRoutes)
 // ── Health check ──
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" })
+})
+
+// ── Built frontend ──
+app.use(express.static(staticDir))
+
+// Fallback for React Router / client-side routes
+app.get(/.*/, (_req, res) => {
+  res.sendFile(path.join(staticDir, "index.html"))
 })
 
 app.listen(PORT, () => {
