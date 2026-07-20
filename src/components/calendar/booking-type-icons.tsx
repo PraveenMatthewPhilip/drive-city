@@ -68,7 +68,7 @@ export function ColoredIconBadge({
   colorClassName,
   compact = false,
 }: ColoredIconBadgeProps) {
-  const iconSize = compact ? 11 : 14
+  const iconSize = compact ? 13 : 16
 
   return (
     <span
@@ -88,7 +88,7 @@ export function ColoredIconBadge({
         />
       ) : LucideIconComponent ? (
         <LucideIconComponent
-          className={compact ? "size-3" : "size-3.5"}
+          className={compact ? "size-3.5" : "size-4"}
           aria-hidden
           strokeWidth={2.5}
         />

@@ -104,6 +104,7 @@ export type TranslationKeys = {
   "booking.selectInstructor": string
   "booking.selectVehicle": string
   "booking.selectExamLocation": string
+  "booking.vehicleRequired": string
   "booking.noVehicle": string
   "booking.noExamLocation": string
   "booking.adminNotes": string
@@ -215,6 +216,14 @@ export type TranslationKeys = {
   "settings.addLicenseType": string
   "settings.editLicenseType": string
   "settings.licenseTypeLabel": string
+  "settings.licenseTypeRequirements": string
+  "settings.licenseTypeNew": string
+  "settings.licenseTypeConversion": string
+  "settings.licenseTypeClassType": string
+  "settings.licenseTypeMinimumHours": string
+  "settings.licenseTypeDescription": string
+  "settings.addRequirement": string
+  "settings.removeRequirement": string
   "settings.addVehicle": string
   "settings.editVehicle": string
   "settings.vehicleName": string

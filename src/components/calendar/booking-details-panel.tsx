@@ -10,7 +10,7 @@ import { formatTimeRange } from "@/lib/format"
 import { useFormat } from "@/lib/hooks/use-format"
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { BookedClass } from "@/types/classes"
+import type { BookedClass, VehicleType } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 import { gearbox } from "@lucide/lab"
 import {
@@ -31,6 +31,7 @@ type BookingDetailsPanelProps = {
   student?: Student
   instructor?: Instructor
   examLocations?: { id: string; name: string; address: string }[]
+  vehicles?: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
   onSelectStudent?: (studentId: string) => void
 }
 
@@ -38,6 +39,7 @@ export function BookingDetailsPanel({
   booking,
   student,
   instructor,
+  vehicles = [],
   examLocations = [],
   onSelectStudent,
 }: BookingDetailsPanelProps) {
@@ -69,6 +71,7 @@ export function BookingDetailsPanel({
   }
   const ClassTypeIcon = classTypeIcons[booking.classType] || CarFrontIcon
   const accentColor = instructor?.defaultColor ?? "#d4d4d8"
+  const vehicle = vehicles.find((v) => v.id === booking.vehicleId)
 
   return (
     <div className="space-y-4 py-1">
@@ -153,6 +156,16 @@ export function BookingDetailsPanel({
         <CarFrontIcon className="size-4 text-muted-foreground" />
         <span className="text-sm text-foreground/80">{instructorName}</span>
       </div>
+
+      {/* Vehicle */}
+      {vehicle && (
+        <div className="flex items-center gap-2">
+          <CarFrontIcon className="size-4 text-muted-foreground" />
+          <span className="text-sm text-foreground/80">
+            {vehicle.name} ({vehicle.licensePlate})
+          </span>
+        </div>
+      )}
 
       {/* Location - only for exams */}
       {booking.classType === "pruefung" && (

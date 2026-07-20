@@ -107,7 +107,7 @@ export function EditInstructorDialog({
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="edit-instructor-first-name">First name</Label>
+              <Label htmlFor="edit-instructor-first-name">First Name</Label>
               <Input
                 id="edit-instructor-first-name"
                 value={form.firstName}
@@ -122,7 +122,7 @@ export function EditInstructorDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="edit-instructor-last-name">Last name</Label>
+              <Label htmlFor="edit-instructor-last-name">Last Name</Label>
               <Input
                 id="edit-instructor-last-name"
                 value={form.lastName}

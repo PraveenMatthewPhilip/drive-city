@@ -17,8 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { VehicleType } from "@/types/classes"
-import type { LicenseTypeOption } from "@/types/people"
+import type { LessonClassType, VehicleType } from "@/types/classes"
+import type { ClassRequirement, LicenseTypeOption, RegistrationType } from "@/types/people"
+import { useFormat } from "@/lib/hooks/use-format"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +53,138 @@ type Vehicle = {
   vehicleType: VehicleType
 }
 
+type LicenseRequirementsForm = Partial<Record<RegistrationType, ClassRequirement[]>>
+
+const CLASS_TYPE_OPTIONS: LessonClassType[] = [
+  "fahruebungsstunde",
+  "nachfahrt",
+  "autobahnfahrt",
+  "uberlandfahrt",
+  "manual",
+  "pruefung",
+  "theory",
+  "custom",
+]
+
+function LicenseRequirementsEditor({
+  requirements,
+  onChange,
+}: {
+  requirements: LicenseRequirementsForm
+  onChange: (requirements: LicenseRequirementsForm) => void
+}) {
+  const { t } = useTranslation()
+  const { formatLessonClassType } = useFormat()
+
+  const updateRequirements = (
+    registrationType: RegistrationType,
+    updater: (reqs: ClassRequirement[]) => ClassRequirement[]
+  ) => {
+    const current = requirements[registrationType] ?? []
+    onChange({ ...requirements, [registrationType]: updater(current) })
+  }
+
+  return (
+    <div className="grid gap-4">
+      <Label>{t("settings.licenseTypeRequirements")}</Label>
+      {(["new", "conversion"] as RegistrationType[]).map((registrationType) => (
+        <div key={registrationType} className="grid gap-2 rounded-lg border border-border p-3">
+          <p className="text-sm font-medium">
+            {registrationType === "new"
+              ? t("settings.licenseTypeNew")
+              : t("settings.licenseTypeConversion")}
+          </p>
+          <div className="grid gap-2">
+            {(requirements[registrationType] ?? []).map((req, index) => (
+              <div key={index} className="grid grid-cols-[1fr,auto,1fr,auto] items-center gap-2">
+                <Select
+                  value={req.classType}
+                  onValueChange={(value) =>
+                    updateRequirements(registrationType, (reqs) =>
+                      reqs.map((r, i) =>
+                        i === index ? { ...r, classType: value || "" } : r
+                      )
+                    )
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder={t("settings.licenseTypeClassType")}>
+                      {req.classType
+                        ? formatLessonClassType(req.classType as LessonClassType)
+                        : ""}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CLASS_TYPE_OPTIONS.map((classType) => (
+                      <SelectItem key={classType} value={classType}>
+                        {formatLessonClassType(classType)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={req.minimumHours}
+                  onChange={(e) =>
+                    updateRequirements(registrationType, (reqs) =>
+                      reqs.map((r, i) =>
+                        i === index
+                          ? { ...r, minimumHours: Number(e.target.value) }
+                          : r
+                      )
+                    )
+                  }
+                  className="w-24"
+                  placeholder={t("settings.licenseTypeMinimumHours")}
+                />
+                <Input
+                  value={req.description}
+                  onChange={(e) =>
+                    updateRequirements(registrationType, (reqs) =>
+                      reqs.map((r, i) =>
+                        i === index ? { ...r, description: e.target.value } : r
+                      )
+                    )
+                  }
+                  placeholder={t("settings.licenseTypeDescription")}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() =>
+                    updateRequirements(registrationType, (reqs) =>
+                      reqs.filter((_, i) => i !== index)
+                    )
+                  }
+                >
+                  <TrashIcon className="size-4" />
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                updateRequirements(registrationType, (reqs) => [
+                  ...reqs,
+                  { classType: "uberlandfahrt", minimumHours: 0, description: "" },
+                ])
+              }
+            >
+              <PlusIcon className="size-4" />
+              {t("settings.addRequirement")}
+            </Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 type SettingsViewProps = {
   onBack: () => void
   examLocations: { id: string; name: string; address: string }[]
@@ -83,6 +216,8 @@ export function SettingsView({
   const [newLocationName, setNewLocationName] = useState("")
   const [newLocationAddress, setNewLocationAddress] = useState("")
   const [newLicenseTypeLabel, setNewLicenseTypeLabel] = useState("")
+  const [newLicenseTypeRequirements, setNewLicenseTypeRequirements] =
+    useState<LicenseRequirementsForm>({ new: [], conversion: [] })
   const [newVehicleName, setNewVehicleName] = useState("")
   const [newVehicleLicensePlate, setNewVehicleLicensePlate] = useState("")
   const [newVehicleType, setNewVehicleType] = useState<VehicleType>("automatic")
@@ -94,6 +229,7 @@ export function SettingsView({
 
   const resetLicenseTypeForm = () => {
     setNewLicenseTypeLabel("")
+    setNewLicenseTypeRequirements({ new: [], conversion: [] })
   }
 
   const resetVehicleForm = () => {
@@ -153,7 +289,10 @@ export function SettingsView({
         suffix += 1
       }
 
-      onLicenseTypesChange([...licenseTypes, { id, label }])
+      onLicenseTypesChange([
+        ...licenseTypes,
+        { id, label, requirements: newLicenseTypeRequirements },
+      ])
       resetLicenseTypeForm()
       setShowAddDialog(false)
     }
@@ -201,6 +340,10 @@ export function SettingsView({
     setEditingLocation(null)
     setEditingVehicle(null)
     setNewLicenseTypeLabel(licenseType.label)
+    setNewLicenseTypeRequirements({
+      new: licenseType.requirements?.new ?? [],
+      conversion: licenseType.requirements?.conversion ?? [],
+    })
     setShowEditDialog(true)
   }
 
@@ -236,7 +379,7 @@ export function SettingsView({
       onLicenseTypesChange(
         licenseTypes.map((licenseType) =>
           licenseType.id === editingLicenseType.id
-            ? { ...licenseType, label }
+            ? { ...licenseType, label, requirements: newLicenseTypeRequirements }
             : licenseType
         )
       )
@@ -514,7 +657,7 @@ export function SettingsView({
       )}
 
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-        <DialogContent>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {isExamLocationDialog ? t("settings.addLocation") : isVehicleDialog ? t("settings.addVehicle") : t("settings.addLicenseType")}
@@ -588,6 +731,10 @@ export function SettingsView({
                   placeholder="Enter license type"
                 />
               </div>
+              <LicenseRequirementsEditor
+                requirements={newLicenseTypeRequirements}
+                onChange={setNewLicenseTypeRequirements}
+              />
             </div>
           )}
           <DialogFooter>
@@ -605,7 +752,7 @@ export function SettingsView({
       </Dialog>
 
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingLocation ? t("settings.editLocation") : editingVehicle ? t("settings.editVehicle") : t("settings.editLicenseType")}
@@ -679,6 +826,10 @@ export function SettingsView({
                   placeholder="Enter license type"
                 />
               </div>
+              <LicenseRequirementsEditor
+                requirements={newLicenseTypeRequirements}
+                onChange={setNewLicenseTypeRequirements}
+              />
             </div>
           )}
           <DialogFooter>

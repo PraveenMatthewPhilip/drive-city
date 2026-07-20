@@ -130,9 +130,10 @@ export function StudentDetailView({
     return calculateProgress(
       student.licenseType,
       student.registrationType,
-      completedClasses
+      completedClasses,
+      licenseTypes
     )
-  }, [bookedClasses, student.licenseType, student.registrationType])
+  }, [bookedClasses, student.licenseType, student.registrationType, licenseTypes])
 
   const filteredRequirements = useMemo(() => {
     if (classTypeFilter === "all") {

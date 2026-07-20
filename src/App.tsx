@@ -367,6 +367,7 @@ function DriveCityApp({
                 instructors={calendarInstructors}
                 examLocations={examLocations}
                 vehicles={vehicles}
+                licenseTypes={licenseTypes}
                 scopedInstructorId={sessionInstructorId}
                 onAddBooking={
                   isAdmin

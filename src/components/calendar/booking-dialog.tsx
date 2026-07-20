@@ -39,7 +39,7 @@ import type {
   LessonClassType,
   VehicleType,
 } from "@/types/classes"
-import type { Instructor, Student } from "@/types/people"
+import type { Instructor, LicenseTypeOption, Student } from "@/types/people"
 import { ActionIcon, classActionStyles } from "@/components/class-status-badge"
 import { CheckIcon, ChevronDownIcon, EuroIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
@@ -89,6 +89,7 @@ type BookingDialogProps = {
   instructors: Instructor[]
   examLocations?: { id: string; name: string; address: string }[]
   vehicles?: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
+  licenseTypes?: LicenseTypeOption[]
   lockedInstructorId?: string | null
   booking?: BookedClass | null
   duplicateFrom?: BookedClass | null
@@ -230,6 +231,7 @@ export function BookingDialog({
   instructors,
   examLocations = [],
   vehicles = [],
+  licenseTypes = [],
   lockedInstructorId = null,
   booking,
   duplicateFrom,
@@ -496,9 +498,10 @@ export function BookingDialog({
     return calculateProgress(
       selectedStudent.licenseType,
       selectedStudent.registrationType,
-      completedClasses
+      completedClasses,
+      licenseTypes
     )
-  }, [selectedStudent, allBookings])
+  }, [selectedStudent, allBookings, licenseTypes])
 
   const getPendingHours = (classType: LessonClassType) => {
     if (!licenseProgress) return null
@@ -562,6 +565,11 @@ export function BookingDialog({
     }
 
     if (!form.instructorId) {
+      return
+    }
+
+    if (bookingTypeTab === "class" && !form.vehicleId) {
+      setSubmitError(t("booking.vehicleRequired"))
       return
     }
 
@@ -692,6 +700,7 @@ export function BookingDialog({
                 student={viewStudent}
                 instructor={viewInstructor}
                 examLocations={examLocations}
+                vehicles={vehicles}
                 onSelectStudent={
                   onSelectStudent
                     ? (studentId) => {
@@ -947,11 +956,18 @@ export function BookingDialog({
                       <span className="text-sm font-medium">
                         {formatLessonClassType(classType)}
                       </span>
-                      {getPendingHours(classType) !== null && (
-                        <span className="text-xs text-muted-foreground">
-                          {getPendingHours(classType)!.completed.toFixed(1)}h
-                        </span>
-                      )}
+                      {(() => {
+                        const pending = getPendingHours(classType)
+                        if (pending === null) return null
+                        if (pending.completed >= pending.minimum) {
+                          return <CheckIcon className="size-4 text-green-500" />
+                        }
+                        return (
+                          <span className="text-xs text-muted-foreground">
+                            {pending.completed.toFixed(1)}h / {pending.minimum}h
+                          </span>
+                        )
+                      })()}
                     </button>
                   ))}
                 </div>

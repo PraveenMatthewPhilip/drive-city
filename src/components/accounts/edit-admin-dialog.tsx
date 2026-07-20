@@ -93,7 +93,7 @@ export function EditAdminDialog({
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="edit-admin-first-name">First name</Label>
+              <Label htmlFor="edit-admin-first-name">First Name</Label>
               <Input
                 id="edit-admin-first-name"
                 value={form.firstName}
@@ -108,7 +108,7 @@ export function EditAdminDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="edit-admin-last-name">Last name</Label>
+              <Label htmlFor="edit-admin-last-name">Last Name</Label>
               <Input
                 id="edit-admin-last-name"
                 value={form.lastName}
@@ -167,7 +167,7 @@ export function EditAdminDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select status">
+                  <SelectValue placeholder="Select Status">
                     {form.status && formatStatus(form.status)}
                   </SelectValue>
                 </SelectTrigger>

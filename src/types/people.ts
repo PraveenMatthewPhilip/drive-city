@@ -6,9 +6,16 @@ export type RegistrationType = "new" | "conversion"
 
 export type LicenseType = string
 
+export type ClassRequirement = {
+  classType: string
+  minimumHours: number
+  description: string
+}
+
 export type LicenseTypeOption = {
   id: LicenseType
   label: string
+  requirements?: Partial<Record<RegistrationType, ClassRequirement[]>>
 }
 
 export type Student = {

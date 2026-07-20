@@ -46,6 +46,7 @@ export function DayBookingsOverlay({
             instructorName={booking.instructorName}
             classType={booking.classType}
             vehicleType={booking.vehicleType}
+            vehicleName={booking.vehicleName}
             startTime={booking.startTime}
             endTime={booking.endTime}
             status={booking.status}

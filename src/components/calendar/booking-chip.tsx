@@ -19,6 +19,7 @@ type BookingChipProps = {
   instructorName: string
   classType: LessonClassType
   vehicleType: VehicleType
+  vehicleName?: string
   startTime: string
   endTime: string
   accentColor: string
@@ -35,6 +36,7 @@ export function BookingChip({
   instructorName,
   classType,
   vehicleType,
+  vehicleName,
   startTime,
   endTime,
   accentColor,
@@ -269,6 +271,11 @@ export function BookingChip({
               {instructorName}
             </span>
           )}
+          {!isVacation && vehicleName && (
+            <span className="truncate text-[10px] text-muted-foreground">
+              {vehicleName}
+            </span>
+          )}
         </button>
       </div>
 
@@ -345,6 +352,11 @@ export function BookingChip({
           {!isVacation && (
             <span className="truncate text-[10px] text-muted-foreground">
               {instructorName}
+            </span>
+          )}
+          {!isVacation && vehicleName && (
+            <span className="truncate text-[10px] text-muted-foreground">
+              {vehicleName}
             </span>
           )}
         </div>

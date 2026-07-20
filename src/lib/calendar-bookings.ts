@@ -1,7 +1,7 @@
 import { getInitials } from "@/lib/avatars"
 import { instructorBorderColor } from "@/lib/calendar"
 import { formatLessonClassType } from "@/lib/format"
-import type { BookedClass } from "@/types/classes"
+import type { BookedClass, VehicleType } from "@/types/classes"
 import type { Instructor, Student } from "@/types/people"
 
 export type ResolvedBooking = {
@@ -18,6 +18,7 @@ export type ResolvedBooking = {
   instructorPhotoUrl?: string
   classType: BookedClass["classType"]
   vehicleType: BookedClass["vehicleType"]
+  vehicleName: string
   startTime: string
   endTime: string
   date: string
@@ -74,7 +75,8 @@ export function filterBookedClasses(
 export function resolveBookings(
   bookedClasses: BookedClass[],
   students: Student[],
-  instructors: Instructor[]
+  instructors: Instructor[],
+  vehicles: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[] = []
 ): ResolvedBooking[] {
   return bookedClasses.flatMap((booking) => {
     if (booking.status === "cancelled") {
@@ -87,6 +89,9 @@ export function resolveBookings(
     const instructor = instructors.find(
       (item) => item.id === booking.instructorId
     )
+    const vehicle = booking.vehicleId
+      ? vehicles.find((item) => item.id === booking.vehicleId)
+      : undefined
 
     if (!instructor) {
       return []
@@ -118,6 +123,7 @@ export function resolveBookings(
         instructorPhotoUrl: instructor.photoUrl,
         classType: booking.classType,
         vehicleType: booking.vehicleType,
+        vehicleName: vehicle?.name ?? "",
         startTime: booking.startTime,
         endTime: booking.endTime,
         date: booking.date,

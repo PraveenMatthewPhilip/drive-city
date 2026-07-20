@@ -69,6 +69,7 @@ export function resolveVacations(
         ),
         classType: "fahruebungsstunde" as const,
         vehicleType: "manual" as const,
+        vehicleName: "",
         startTime: vacation.startTime,
         endTime: vacation.endTime,
         date: vacation.startDate,

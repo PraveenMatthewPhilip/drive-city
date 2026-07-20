@@ -89,6 +89,7 @@ router.get("/availability/:instructorId", (req, res) => {
   const businessEnd = 18 * 60
   const today = new Date()
   today.setHours(0, 0, 0, 0)
+  const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes()
 
   for (let offset = 0; offset < 90; offset += 1) {
     const day = addDays(today, offset)
@@ -119,7 +120,7 @@ router.get("/availability/:instructorId", (req, res) => {
         })),
     ].sort((a, b) => a.start - b.start)
 
-    let start = businessStart
+    let start = offset === 0 ? Math.max(businessStart, nowMinutes) : businessStart
     for (const interval of occupiedIntervals) {
       if (interval.end <= start) continue
       if (start + duration <= interval.start) break

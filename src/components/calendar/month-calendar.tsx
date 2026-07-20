@@ -164,6 +164,7 @@ export function MonthCalendar({
                               instructorName={booking.instructorName}
                               classType={booking.classType}
                               vehicleType={booking.vehicleType}
+                              vehicleName={booking.vehicleName}
                               startTime={booking.startTime}
                               endTime={booking.endTime}
                               accentColor={booking.accentColor}

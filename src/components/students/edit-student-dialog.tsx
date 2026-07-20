@@ -114,7 +114,7 @@ export function EditStudentDialog({
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="edit-student-first-name">First name</Label>
+              <Label htmlFor="edit-student-first-name">First Name</Label>
               <Input
                 id="edit-student-first-name"
                 value={form.firstName}
@@ -129,7 +129,7 @@ export function EditStudentDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="edit-student-last-name">Last name</Label>
+              <Label htmlFor="edit-student-last-name">Last Name</Label>
               <Input
                 id="edit-student-last-name"
                 value={form.lastName}
@@ -145,7 +145,7 @@ export function EditStudentDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="edit-student-registered-date">
-                Registered date
+                Registered Date
               </Label>
               <Input
                 id="edit-student-registered-date"
@@ -173,7 +173,7 @@ export function EditStudentDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select status">
+                  <SelectValue placeholder="Select Status">
                     {form.status && formatStatus(form.status)}
                   </SelectValue>
                 </SelectTrigger>
@@ -186,7 +186,7 @@ export function EditStudentDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label>Registration type</Label>
+              <Label>Registration Type</Label>
               <Select
                 value={form.registrationType}
                 onValueChange={(value) =>
@@ -197,7 +197,7 @@ export function EditStudentDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select registration type">
+                  <SelectValue placeholder="Select Registration Type">
                     {form.registrationType && formatRegistrationType(form.registrationType)}
                   </SelectValue>
                 </SelectTrigger>
@@ -209,7 +209,7 @@ export function EditStudentDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label>License type</Label>
+              <Label>License Type</Label>
               <Select
                 value={form.licenseType}
                 onValueChange={(value) =>
@@ -220,7 +220,7 @@ export function EditStudentDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select license type">
+                  <SelectValue placeholder="Select License Type">
                     {selectableLicenseTypes.find(
                       (licenseType) => licenseType.id === form.licenseType
                     )?.label}
@@ -248,7 +248,7 @@ export function EditStudentDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select instructor">
+                  <SelectValue placeholder="Select Instructor">
                     {form.defaultInstructorId
                       ? instructors.find((i) => i.id === form.defaultInstructorId)
                           ?.firstName +

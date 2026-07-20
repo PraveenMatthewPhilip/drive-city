@@ -77,9 +77,16 @@ export interface Admin {
   password: string
 }
 
+export interface ClassRequirement {
+  classType: string
+  minimumHours: number
+  description: string
+}
+
 export interface LicenseTypeOption {
   id: string
   label: string
+  requirements?: Partial<Record<RegistrationType, ClassRequirement[]>>
 }
 
 export interface ExamLocation {
@@ -322,9 +329,49 @@ const bookedClasses: BookedClass[] = [
 const instructorVacations: InstructorVacation[] = []
 
 const licenseTypes: LicenseTypeOption[] = [
-  { id: "class-b", label: "Class B" },
-  { id: "class-b197", label: "Class B197" },
-  { id: "class-b78", label: "Class B78" },
+  {
+    id: "class-b",
+    label: "Class B",
+    requirements: {
+      new: [
+        { classType: "uberlandfahrt", minimumHours: 5, description: "Cross-country driving" },
+        { classType: "autobahnfahrt", minimumHours: 4, description: "Autobahn/motorway driving" },
+        { classType: "nachfahrt", minimumHours: 3, description: "Night/dusk driving" },
+      ],
+      conversion: [
+        { classType: "uberlandfahrt", minimumHours: 5, description: "Cross-country driving" },
+        { classType: "autobahnfahrt", minimumHours: 4, description: "Autobahn/motorway driving" },
+        { classType: "nachfahrt", minimumHours: 3, description: "Night/dusk driving" },
+      ],
+    },
+  },
+  {
+    id: "class-b197",
+    label: "Class B197",
+    requirements: {
+      new: [
+        { classType: "uberlandfahrt", minimumHours: 5, description: "Cross-country driving" },
+        { classType: "autobahnfahrt", minimumHours: 4, description: "Autobahn/motorway driving" },
+        { classType: "nachfahrt", minimumHours: 3, description: "Night/dusk driving" },
+        { classType: "manual", minimumHours: 10, description: "Manual transmission training (B197)" },
+      ],
+      conversion: [
+        { classType: "manual", minimumHours: 10, description: "Manual transmission training (B197 conversion)" },
+      ],
+    },
+  },
+  {
+    id: "class-b78",
+    label: "Class B78",
+    requirements: {
+      new: [
+        { classType: "uberlandfahrt", minimumHours: 5, description: "Cross-country driving" },
+        { classType: "autobahnfahrt", minimumHours: 4, description: "Autobahn/motorway driving" },
+        { classType: "nachfahrt", minimumHours: 3, description: "Night/dusk driving" },
+      ],
+      conversion: [],
+    },
+  },
 ]
 
 const examLocations: ExamLocation[] = [

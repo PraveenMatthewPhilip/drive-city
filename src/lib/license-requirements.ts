@@ -1,4 +1,4 @@
-import type { LicenseType, RegistrationType } from "@/types/people"
+import type { LicenseType, LicenseTypeOption, RegistrationType } from "@/types/people"
 import type { LessonClassType } from "@/types/classes"
 
 export type RequirementType = "special" | "manual_training"
@@ -132,8 +132,28 @@ export const LICENSE_REQUIREMENTS: LicenseRequirements[] = [
 
 export function getLicenseRequirements(
   licenseType: LicenseType,
-  registrationType: RegistrationType
+  registrationType: RegistrationType,
+  licenseTypes: LicenseTypeOption[] = []
 ): LicenseRequirements | undefined {
+  const configured = licenseTypes.find((lt) => lt.id === licenseType)
+  const configuredReqs = configured?.requirements?.[registrationType]
+
+  if (configuredReqs !== undefined) {
+    return {
+      licenseType,
+      registrationType,
+      requirements: configuredReqs.map((req) => ({
+        classType: req.classType as LessonClassType,
+        minimumHours: req.minimumHours,
+        description: req.description,
+      })),
+      totalMinimumHours: configuredReqs.reduce(
+        (total, req) => total + req.minimumHours,
+        0
+      ),
+    }
+  }
+
   return LICENSE_REQUIREMENTS.find(
     (req) => req.licenseType === licenseType && req.registrationType === registrationType
   )
@@ -159,9 +179,10 @@ export interface OverallProgress {
 export function calculateProgress(
   licenseType: LicenseType,
   registrationType: RegistrationType,
-  completedClasses: Array<{ classType: LessonClassType; durationMinutes: number }>
+  completedClasses: Array<{ classType: LessonClassType; durationMinutes: number }>,
+  licenseTypes: LicenseTypeOption[] = []
 ): OverallProgress {
-  const requirements = getLicenseRequirements(licenseType, registrationType)
+  const requirements = getLicenseRequirements(licenseType, registrationType, licenseTypes)
 
   if (!requirements) {
     return {

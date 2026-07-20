@@ -28,6 +28,9 @@ Drive City is a driving-school management app. It supports:
   - `classType.*` / `vehicleType.*` — class and vehicle type labels.
   - `common.*` — shared generic labels.
 
+## UI Text Conventions
+- All dropdown labels, placeholder text, and option items must use Title Case in English (e.g., "Class Type", "Driving Lesson").
+
 ## License Types & Manual Lesson Rules
 - License types: `class-b`, `class-b197`, `class-b78`.
 - Manual lessons are **only** required for `class-b197`.

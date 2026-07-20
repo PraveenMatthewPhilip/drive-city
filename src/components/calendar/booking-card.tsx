@@ -27,6 +27,7 @@ type BookingCardProps = {
   instructorName: string
   classType: LessonClassType
   vehicleType: VehicleType
+  vehicleName: string
   startTime: string
   endTime: string
   status: ClassStatus
@@ -61,6 +62,7 @@ type BookingCardContentProps = {
   instructorName: string
   classType: LessonClassType
   vehicleType: VehicleType
+  vehicleName: string
   startTime: string
   endTime: string
   compact: boolean
@@ -144,6 +146,7 @@ function WrapHoverBookingContent({
   instructorName,
   classType,
   vehicleType,
+  vehicleName,
   startTime,
   endTime,
   status,
@@ -157,6 +160,7 @@ function WrapHoverBookingContent({
       instructorName={instructorName}
       classType={classType}
       vehicleType={vehicleType}
+      vehicleName={vehicleName}
       startTime={startTime}
       endTime={endTime}
       status={status}
@@ -171,10 +175,9 @@ function WrapHoverBookingContent({
 
 type StackedBookingContentProps = Omit<
   BookingCardContentProps,
-  "compact" | "expanded" | "wrapContent"
+  "compact" | "expanded" | "wrapContent" | "verticalName"
 > & {
   iconsCompact?: boolean
-  verticalName?: boolean
   moreThanTwoItems?: boolean
   showInstructor?: boolean
   showStatus?: boolean
@@ -186,13 +189,13 @@ function StackedBookingContent({
   instructorName,
   classType,
   vehicleType,
+  vehicleName,
   startTime,
   endTime,
   status,
   paid,
   isVacation = false,
   iconsCompact = true,
-  verticalName = false,
   moreThanTwoItems = false,
   showInstructor = true,
   showStatus = false,
@@ -212,7 +215,7 @@ function StackedBookingContent({
         {!isVacation ? (
           <p
             className={cn(
-              "min-w-0 truncate font-mono text-[10px] leading-none font-medium text-muted-foreground tabular-nums",
+              "min-w-0 font-mono text-[10px] leading-none font-medium break-words text-muted-foreground tabular-nums",
               CALENDAR_CARD_NAME_TEXT_CLASS
             )}
             title={timeText}
@@ -222,7 +225,7 @@ function StackedBookingContent({
         ) : (
           <p
             className={cn(
-              "min-w-0 truncate text-[10px] leading-none font-medium text-muted-foreground",
+              "min-w-0 text-[10px] leading-none font-medium break-words text-muted-foreground",
               CALENDAR_CARD_NAME_TEXT_CLASS
             )}
             title={instructorName}
@@ -236,16 +239,10 @@ function StackedBookingContent({
       </div>
 
       {/* Second line: Student name and class icons */}
-      <div
-        className={cn(
-          "flex w-full min-w-0 items-center gap-1.5",
-          moreThanTwoItems ? "flex-col items-center" : ""
-        )}
-      >
+      <div className="flex w-full min-w-0 flex-col items-start gap-1.5">
         <h3
           className={cn(
-            "min-w-0 text-left leading-tight font-semibold text-foreground",
-            verticalName ? "line-clamp-2" : "truncate",
+            "w-full min-w-0 text-left leading-tight font-semibold break-words text-foreground",
             CALENDAR_CARD_NAME_TEXT_CLASS,
             status === "cancelled" && "line-through decoration-foreground/30"
           )}
@@ -265,13 +262,24 @@ function StackedBookingContent({
             uniqueKey={`${instructorId}-${studentName}`}
           />
         ) : null}
+        {!isVacation && vehicleName && (
+          <p
+            className={cn(
+              "w-full min-w-0 text-[10px] leading-none break-words text-muted-foreground",
+              CALENDAR_CARD_NAME_TEXT_CLASS
+            )}
+            title={vehicleName}
+          >
+            {vehicleName}
+          </p>
+        )}
       </div>
 
       {/* Third line: Instructor name */}
       {!isVacation && showInstructor && (
         <p
           className={cn(
-            "min-w-0 truncate text-[10px] leading-none text-muted-foreground",
+            "w-full min-w-0 text-[10px] leading-none break-words text-muted-foreground",
             CALENDAR_CARD_NAME_TEXT_CLASS
           )}
           title={instructorName}
@@ -289,6 +297,7 @@ function BookingCardContent({
   instructorName,
   classType,
   vehicleType,
+  vehicleName,
   startTime,
   endTime,
   compact = false,
@@ -297,11 +306,9 @@ function BookingCardContent({
   status,
   paid,
   isVacation = false,
-  verticalName = false,
   moreThanTwoItems = false,
   isShortBooking = false,
 }: BookingCardContentProps & {
-  verticalName?: boolean
   moreThanTwoItems?: boolean
   isShortBooking?: boolean
 }) {
@@ -313,6 +320,7 @@ function BookingCardContent({
         instructorName={instructorName}
         classType={classType}
         vehicleType={vehicleType}
+        vehicleName={vehicleName}
         startTime={startTime}
         endTime={endTime}
         status={status}
@@ -330,13 +338,13 @@ function BookingCardContent({
         instructorName={instructorName}
         classType={classType}
         vehicleType={vehicleType}
+        vehicleName={vehicleName}
         startTime={startTime}
         endTime={endTime}
         status={status}
         paid={paid}
         isVacation={isVacation}
         iconsCompact={compact || wrapContent}
-        verticalName={verticalName}
         moreThanTwoItems={moreThanTwoItems}
         showInstructor={!isShortBooking}
         showStatus={!compact && !wrapContent}
@@ -351,13 +359,13 @@ function BookingCardContent({
       instructorName={instructorName}
       classType={classType}
       vehicleType={vehicleType}
+      vehicleName={vehicleName}
       startTime={startTime}
       endTime={endTime}
       status={status}
       paid={paid}
       isVacation={isVacation}
       iconsCompact={compact}
-      verticalName={false}
       moreThanTwoItems={false}
       showInstructor={true}
       showStatus={true}
@@ -371,6 +379,7 @@ export function BookingCard({
   instructorName,
   classType,
   vehicleType,
+  vehicleName,
   startTime,
   endTime,
   status,
@@ -503,9 +512,12 @@ export function BookingCard({
   const durationMinutes =
     parseTimeToMinutes(endTime) - parseTimeToMinutes(startTime)
   const isShortBooking = durationMinutes < 60
+  const isExam = classType === "pruefung"
 
   const cardStyle = {
-    backgroundColor: "var(--card)",
+    backgroundColor: isExam
+      ? "color-mix(in srgb, var(--card) 92%, rgb(20 184 166))"
+      : "var(--card)",
     borderLeftColor: accentColor,
     ...(isVacation
       ? {
@@ -523,12 +535,8 @@ export function BookingCard({
 
   const articleClassName = (expanded: boolean) =>
     cn(
-      "@container box-border flex h-full w-full flex-col rounded-lg border border-l-[3px] shadow-sm",
-      expanded
-        ? "overflow-visible"
-        : useWrapLayout
-          ? "overflow-x-hidden overflow-y-auto"
-          : "overflow-hidden",
+      "@container box-border flex w-full flex-col rounded-lg border border-l-[3px] shadow-sm",
+      expanded ? "h-auto overflow-visible" : "h-full overflow-hidden",
       hoverTransitionClassName,
       expanded
         ? "gap-2 p-3"
@@ -563,6 +571,7 @@ export function BookingCard({
         left: style.left,
         width: style.width,
         height: style.height,
+        minHeight: style.height,
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -591,6 +600,7 @@ export function BookingCard({
           instructorName={instructorName}
           classType={classType}
           vehicleType={vehicleType}
+          vehicleName={vehicleName}
           startTime={startTime}
           endTime={endTime}
           compact={compact}
@@ -599,7 +609,6 @@ export function BookingCard({
           status={status}
           paid={paid}
           isVacation={isVacation}
-          verticalName={view === "week" && style.columns > 2}
           moreThanTwoItems={view === "week" && style.columns > 2}
           isShortBooking={isShortBooking}
         />
@@ -647,6 +656,7 @@ export function BookingCard({
           instructorName={instructorName}
           classType={classType}
           vehicleType={vehicleType}
+          vehicleName={vehicleName}
           startTime={startTime}
           endTime={endTime}
           compact={compact}
@@ -655,7 +665,6 @@ export function BookingCard({
           status={status}
           paid={paid}
           isVacation={isVacation}
-          verticalName={false}
           moreThanTwoItems={false}
           isShortBooking={false}
         />

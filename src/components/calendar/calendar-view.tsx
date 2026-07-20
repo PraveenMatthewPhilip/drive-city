@@ -51,6 +51,7 @@ type CalendarViewProps = {
   instructors: Instructor[]
   examLocations?: { id: string; name: string; address: string }[]
   vehicles?: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
+  licenseTypes?: { id: string; label: string }[]
   scopedInstructorId?: string | null
   onAddBooking?: (booking: Omit<BookedClass, "id">) => void
   onAddVacation?: (vacation: Omit<InstructorVacation, "id">) => void
@@ -104,6 +105,7 @@ export function CalendarView({
   instructors,
   examLocations = [],
   vehicles = [],
+  licenseTypes = [],
   scopedInstructorId = null,
   onAddBooking,
   onAddVacation,
@@ -154,7 +156,8 @@ export function CalendarView({
     const classBookings = resolveBookings(
       filteredBookedClasses,
       students,
-      instructors
+      instructors,
+      vehicles
     )
     const vacationBookings = resolveVacations(filteredVacations, instructors)
 
@@ -165,7 +168,7 @@ export function CalendarView({
 
       return a.startTime.localeCompare(b.startTime)
     })
-  }, [filteredBookedClasses, filteredVacations, students, instructors])
+  }, [filteredBookedClasses, filteredVacations, students, instructors, vehicles])
 
   const instructorHours = useMemo(() => {
     const dateKeys = getDateKeysForCalendarView(viewMode, focusedDate, weekStart)
@@ -509,6 +512,7 @@ export function CalendarView({
         instructors={instructors}
         examLocations={examLocations}
         vehicles={vehicles}
+        licenseTypes={licenseTypes}
         lockedInstructorId={scopedInstructorId}
         booking={activeDialogBooking}
         vacation={activeDialogVacation}

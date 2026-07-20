@@ -128,7 +128,7 @@ export function AddAccountDialog({
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Account type</Label>
+              <Label>Account Type</Label>
               <Select
                 value={form.accountType}
                 onValueChange={(value) =>
@@ -139,7 +139,7 @@ export function AddAccountDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select account type">
+                  <SelectValue placeholder="Select Account Type">
                     {form.accountType === "instructor" ? "Instructor" : form.accountType === "admin" ? "Admin" : ""}
                   </SelectValue>
                 </SelectTrigger>
@@ -151,7 +151,7 @@ export function AddAccountDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="account-first-name">First name</Label>
+              <Label htmlFor="account-first-name">First Name</Label>
               <Input
                 id="account-first-name"
                 value={form.firstName}
@@ -166,7 +166,7 @@ export function AddAccountDialog({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="account-last-name">Last name</Label>
+              <Label htmlFor="account-last-name">Last Name</Label>
               <Input
                 id="account-last-name"
                 value={form.lastName}
@@ -225,7 +225,7 @@ export function AddAccountDialog({
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select status">
+                  <SelectValue placeholder="Select Status">
                     {form.status && formatStatus(form.status)}
                   </SelectValue>
                 </SelectTrigger>
