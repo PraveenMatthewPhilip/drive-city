@@ -1000,7 +1000,12 @@ export function BookingDialog({
                 </div>
 
                 <div className="grid gap-2">
-                  <Label>{t("booking.vehicle")}</Label>
+                  <Label>
+                    {t("booking.vehicle")}
+                    {bookingTypeTab === "class" && (
+                      <span className="ml-0.5 text-red-500">*</span>
+                    )}
+                  </Label>
                   <Select
                     value={form.vehicleId || ""}
                     onValueChange={(value) => {
