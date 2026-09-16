@@ -1,5 +1,4 @@
 import {
-  formatDurationHours,
   type InstructorHoursSummary,
 } from "@/lib/instructor-hours"
 
@@ -26,7 +25,7 @@ export function InstructorHoursBar({ summaries }: InstructorHoursBarProps) {
           />
           <span className="font-medium">{summary.name}</span>
           <span className="font-semibold tabular-nums text-muted-foreground">
-            {formatDurationHours(summary.totalMinutes)}
+            {summary.totalMinutes}m
           </span>
         </div>
       ))}
