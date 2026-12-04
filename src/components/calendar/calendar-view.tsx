@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react"
+import { de as deLocale, enUS } from "date-fns/locale"
 
 import {
   BookingDialog,
+  DEFAULT_CLASS_DURATION,
   type BookingDraft,
 } from "@/components/calendar/booking-dialog"
 import { CalendarFiltersBar } from "@/components/calendar/calendar-filters-bar"
@@ -14,6 +16,12 @@ import {
 import { MonthCalendar } from "@/components/calendar/month-calendar"
 import { WeekCalendar } from "@/components/calendar/week-calendar"
 import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import {
   CALENDAR_FILTER_ALL,
   defaultCalendarFilters,
@@ -79,7 +87,7 @@ function createDefaultDraft(date: Date, studentId?: string, instructorId?: strin
   return {
     date: dateKey,
     startTime,
-    endTime: addMinutesToTime(startTime, 90),
+    endTime: addMinutesToTime(startTime, DEFAULT_CLASS_DURATION),
     studentId,
     instructorId,
   }
@@ -132,6 +140,7 @@ export function CalendarView({
   const [calendarFilters, setCalendarFilters] =
     useState<CalendarBookingFilters>(defaultCalendarFilters)
   const [showFilters, setShowFilters] = useState(false)
+  const [datePickerOpen, setDatePickerOpen] = useState(false)
 
   const weekStart = useMemo(
     () => startOfWeek(focusedDate),
@@ -330,7 +339,7 @@ export function CalendarView({
     openCreateDialog({
       date: dateKey,
       startTime,
-      endTime: addMinutesToTime(startTime, 90),
+      endTime: addMinutesToTime(startTime, DEFAULT_CLASS_DURATION),
       studentId,
       instructorId,
     })
@@ -371,9 +380,34 @@ export function CalendarView({
             <h1 className="font-heading text-2xl font-semibold tracking-tight">
               {t("calendar.title")}
             </h1>
-            <p className="text-sm text-muted-foreground">
-              {getCalendarPeriodLabel(viewMode, focusedDate, weekStart, intlLocale)}
-            </p>
+            <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+              <PopoverTrigger
+                render={
+                  <button
+                    type="button"
+                    className="cursor-pointer text-sm text-muted-foreground underline-offset-4 hover:underline"
+                  />
+                }
+              >
+                {getCalendarPeriodLabel(viewMode, focusedDate, weekStart, intlLocale)}
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={focusedDate}
+                  defaultMonth={focusedDate}
+                  locale={locale === "de" ? deLocale : enUS}
+                  onSelect={(date) => {
+                    if (!date) {
+                      return
+                    }
+
+                    setFocusedDate(startOfDay(date))
+                    setDatePickerOpen(false)
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -434,6 +468,7 @@ export function CalendarView({
           <CalendarFiltersBar
             instructors={instructors}
             students={students}
+            vehicles={vehicles}
             value={calendarFilters}
             onChange={setCalendarFilters}
             showInstructorFilter={!scopedInstructorId}

@@ -53,7 +53,8 @@ type StudentDetailViewProps = {
 function filterBookedClasses(
   bookedClasses: BookedClass[],
   statusFilter: ClassStatusFilter,
-  classTypeFilter: LessonClassType | "all"
+  classTypeFilter: LessonClassType | "all",
+  instructorFilter: string | "all"
 ) {
   let filtered = bookedClasses
 
@@ -66,6 +67,12 @@ function filterBookedClasses(
   if (classTypeFilter !== "all") {
     filtered = filtered.filter(
       (bookedClass) => bookedClass.classType === classTypeFilter
+    )
+  }
+
+  if (instructorFilter !== "all") {
+    filtered = filtered.filter(
+      (bookedClass) => bookedClass.instructorId === instructorFilter
     )
   }
 
@@ -85,12 +92,13 @@ export function StudentDetailView({
   const [statusFilter, setStatusFilter] =
     useState<ClassStatusFilter>("scheduled")
   const [classTypeFilter, setClassTypeFilter] = useState<LessonClassType | "all">("all")
+  const [instructorFilter, setInstructorFilter] = useState<string | "all">("all")
   const [editOpen, setEditOpen] = useState(false)
   const [contentOpen, setContentOpen] = useState(true)
 
   const filteredClasses = useMemo(
-    () => filterBookedClasses(bookedClasses, statusFilter, "all"),
-    [bookedClasses, statusFilter]
+    () => filterBookedClasses(bookedClasses, statusFilter, classTypeFilter, instructorFilter),
+    [bookedClasses, statusFilter, classTypeFilter, instructorFilter]
   )
 
   const statusCounts = useMemo(() => {
@@ -110,6 +118,12 @@ export function StudentDetailView({
       )
     }
 
+    if (instructorFilter !== "all") {
+      filteredClasses = filteredClasses.filter(
+        (c) => c.instructorId === instructorFilter
+      )
+    }
+
     const completedHours = filteredClasses
       .filter((c) => c.status === "completed")
       .reduce((sum, c) => sum + calculateClassHours(c.startTime, c.endTime), 0)
@@ -117,7 +131,7 @@ export function StudentDetailView({
       .filter((c) => c.status === "scheduled")
       .reduce((sum, c) => sum + calculateClassHours(c.startTime, c.endTime), 0)
     return { completed: completedHours, planned: plannedHours }
-  }, [bookedClasses, classTypeFilter])
+  }, [bookedClasses, classTypeFilter, instructorFilter])
 
   const licenseProgress = useMemo(() => {
     const completedClasses = bookedClasses
@@ -296,6 +310,18 @@ export function StudentDetailView({
           <h2 className="font-heading text-lg font-medium">{t("students.bookedClasses")}</h2>
           <div className="flex items-center gap-2">
             <ClassFilterTabs value={statusFilter} onChange={setStatusFilter} counts={statusCounts} />
+            <select
+              value={instructorFilter}
+              onChange={(e) => setInstructorFilter(e.target.value)}
+              className="rounded-xl border border-border bg-background px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              <option value="all">{t("students.allInstructors")}</option>
+              {instructors.map((instructor) => (
+                <option key={instructor.id} value={instructor.id}>
+                  {instructor.firstName} {instructor.lastName}
+                </option>
+              ))}
+            </select>
             <Button
               variant="outline"
               size="icon-sm"
@@ -311,6 +337,7 @@ export function StudentDetailView({
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>{t("students.number")}</TableHead>
                 <TableHead>{t("students.date")}</TableHead>
                 <TableHead>{t("students.time")}</TableHead>
                 <TableHead>{t("students.instructor")}</TableHead>
@@ -324,7 +351,7 @@ export function StudentDetailView({
               {filteredClasses.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className="h-24 text-center text-muted-foreground"
                   >
                     {bookedClasses.length === 0
@@ -333,8 +360,9 @@ export function StudentDetailView({
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredClasses.map((bookedClass) => (
+                filteredClasses.map((bookedClass, index) => (
                   <TableRow key={bookedClass.id}>
+                    <TableCell className="text-muted-foreground">{index + 1}</TableCell>
                     <TableCell>{formatDate(bookedClass.date)}</TableCell>
                     <TableCell>
                       {formatTimeRange(

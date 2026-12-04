@@ -72,8 +72,10 @@ export type TranslationKeys = {
   "calendar.filters": string
   "calendar.instructor": string
   "calendar.student": string
+  "calendar.vehicle": string
   "calendar.allInstructors": string
   "calendar.allStudents": string
+  "calendar.allVehicles": string
   "calendar.hours": string
   "calendar.clearAll": string
   "calendar.newClass": string
@@ -116,6 +118,7 @@ export type TranslationKeys = {
   "booking.instructorConflict": string
   "booking.studentConflict": string
   "booking.vehicleConflict": string
+  "booking.instructorVacationConflict": string
   "booking.findingAvailability": string
   "booking.nextAvailableTime": string
   "booking.useSuggestion": string
@@ -159,6 +162,7 @@ export type TranslationKeys = {
   "students.registrationType": string
   "students.licenseType": string
   "students.defaultInstructor": string
+  "students.allInstructors": string
   "students.classes": string
   "students.noClasses": string
   "students.searchPlaceholder": string
@@ -171,6 +175,7 @@ export type TranslationKeys = {
   "students.required": string
   "students.remaining": string
   "students.bookedClasses": string
+  "students.number": string
   "students.date": string
   "students.time": string
   "students.instructor": string

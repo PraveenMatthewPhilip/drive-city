@@ -69,8 +69,8 @@ const POPULAR_BOOKING_COLORS = [
   "#a855f7",
 ] as const
 
-const CLASS_DURATION_OPTIONS = [30, 45, 90, 120] as const
-const DEFAULT_CLASS_DURATION = 90
+export const CLASS_DURATION_OPTIONS = [80, 160] as const
+export const DEFAULT_CLASS_DURATION = 80
 
 export type BookingDraft = {
   date: string
@@ -216,7 +216,7 @@ function createInitialBookingForm({
     initialDraft ?? {
       date: "",
       startTime: "09:00",
-      endTime: "10:30",
+      endTime: addMinutesToTime("09:00", DEFAULT_CLASS_DURATION),
     },
     instructorId,
     defaultColor
@@ -453,7 +453,7 @@ export function BookingDialog({
       )
       .then((result) => {
         if (!cancelled) {
-          setConflictMessage(result.conflict ? result.message : null)
+          setConflictMessage(result.conflict ? (result.message.startsWith("booking.") ? t(result.message as any) : result.message) : null)
           setConflictRequestKey(conflictValidationKey)
         }
       })
@@ -603,7 +603,8 @@ export function BookingDialog({
       }
       handleOpenChange(false)
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t("booking.saveError"))
+      const errorMessage = error instanceof Error ? error.message : t("booking.saveError")
+      setSubmitError(errorMessage.startsWith("booking.") ? t(errorMessage as any) : errorMessage)
     }
   }
 
@@ -1136,7 +1137,7 @@ export function BookingDialog({
               {bookingTypeTab === "other" ? null : (
               <div className="grid gap-2">
                 <Label>{t("booking.classDuration")}</Label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {CLASS_DURATION_OPTIONS.map((duration) => {
                     const isSelected =
                       getClassDuration(form.startTime, form.endTime) === duration

@@ -32,18 +32,21 @@ export const CALENDAR_FILTER_ALL = "all"
 export type CalendarBookingFilters = {
   instructorId: string
   studentId: string
+  vehicleId: string
 }
 
 export function hasActiveCalendarFilters(filters: CalendarBookingFilters) {
   return (
     filters.instructorId !== CALENDAR_FILTER_ALL ||
-    filters.studentId !== CALENDAR_FILTER_ALL
+    filters.studentId !== CALENDAR_FILTER_ALL ||
+    filters.vehicleId !== CALENDAR_FILTER_ALL
   )
 }
 
 export const defaultCalendarFilters: CalendarBookingFilters = {
   instructorId: CALENDAR_FILTER_ALL,
   studentId: CALENDAR_FILTER_ALL,
+  vehicleId: CALENDAR_FILTER_ALL,
 }
 
 export function filterBookedClasses(
@@ -54,8 +57,10 @@ export function filterBookedClasses(
     filters.instructorId === CALENDAR_FILTER_ALL ? null : filters.instructorId
   const studentId =
     filters.studentId === CALENDAR_FILTER_ALL ? null : filters.studentId
+  const vehicleId =
+    filters.vehicleId === CALENDAR_FILTER_ALL ? null : filters.vehicleId
 
-  if (!instructorId && !studentId) {
+  if (!instructorId && !studentId && !vehicleId) {
     return bookedClasses
   }
 
@@ -65,6 +70,10 @@ export function filterBookedClasses(
     }
 
     if (studentId && booking.studentId !== studentId) {
+      return false
+    }
+
+    if (vehicleId && booking.vehicleId !== vehicleId) {
       return false
     }
 

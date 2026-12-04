@@ -14,9 +14,10 @@ export function printBookedClasses({
 }: PrintBookedClassesOptions) {
   const rows = classes
     .map(
-      (bookedClass) => {
+      (bookedClass, index) => {
         return `
         <tr>
+          <td>${index + 1}</td>
           <td>${formatDate(bookedClass.date)}</td>
           <td>${formatTimeRange(bookedClass.startTime, bookedClass.endTime)}</td>
           <td>${getInstructorName(bookedClass.instructorId)}</td>
@@ -29,7 +30,7 @@ export function printBookedClasses({
 
   const emptyRow = `
     <tr>
-      <td colspan="4" style="text-align:center;color:#666;padding:24px;">
+      <td colspan="5" style="text-align:center;color:#666;padding:24px;">
         Keine Unterrichtsstunden vorhanden.
       </td>
     </tr>
@@ -139,6 +140,7 @@ export function printBookedClasses({
         <table>
           <thead>
             <tr>
+              <th>Nr.</th>
               <th>Datum</th>
               <th>Zeit</th>
               <th>Fahrlehrer</th>

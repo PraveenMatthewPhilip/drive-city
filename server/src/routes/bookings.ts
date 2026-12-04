@@ -52,18 +52,29 @@ function findConflict(
     if (start >= existingEnd || end <= existingStart) continue
 
     if (existing.instructorId === booking.instructorId) {
-      return "Instructor already has a class"
+      return "booking.instructorConflict"
     }
     if (existing.studentId === booking.studentId) {
-      return "Student already has a class"
+      return "booking.studentConflict"
     }
     if (
       booking.vehicleId &&
       existing.vehicleId &&
       existing.vehicleId === booking.vehicleId
     ) {
-      return "The car is already booked for another class"
+      return "booking.vehicleConflict"
     }
+  }
+
+  for (const vacation of db.instructorVacations) {
+    if (vacation.instructorId !== booking.instructorId) continue
+    if (!isVacationOnDate(vacation, booking.date)) continue
+
+    const vacationStart = timeToMinutes(vacation.startTime)
+    const vacationEnd = timeToMinutes(vacation.endTime)
+    if (start >= vacationEnd || end <= vacationStart) continue
+
+    return "booking.instructorVacationConflict"
   }
 
   return null

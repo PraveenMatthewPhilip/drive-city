@@ -20,10 +20,10 @@ import { useMediaQuery } from "@/lib/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 const timeCellClassName =
-  "box-border sticky left-0 z-10 flex h-16 items-start justify-end border-b border-r border-border bg-background pt-1 pr-2 text-xs text-muted-foreground"
+  "box-border sticky left-0 z-10 flex h-11 items-start justify-end border-b border-r border-border bg-background pt-1 pr-2 text-xs text-muted-foreground"
 
 const slotCellClassName =
-  "box-border block h-16 w-full appearance-none border-0 border-b border-r border-border bg-background p-0"
+  "box-border block h-11 w-full appearance-none border-0 border-b border-r border-border bg-background p-0"
 
 type CalendarTimeGridProps = {
   dateKeys: string[]

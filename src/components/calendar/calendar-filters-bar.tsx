@@ -8,11 +8,13 @@ import {
 } from "@/lib/calendar-bookings"
 import { useTranslation } from "@/lib/i18n"
 import type { Instructor, Student } from "@/types/people"
+import type { VehicleType } from "@/types/classes"
 import { ListFilterIcon, XIcon } from "lucide-react"
 
 type CalendarFiltersBarProps = {
   instructors: Instructor[]
   students: Student[]
+  vehicles?: { id: string; name: string; licensePlate: string; vehicleType: VehicleType }[]
   value: CalendarBookingFilters
   onChange: (value: CalendarBookingFilters) => void
   showInstructorFilter?: boolean
@@ -21,6 +23,7 @@ type CalendarFiltersBarProps = {
 export function CalendarFiltersBar({
   instructors,
   students,
+  vehicles = [],
   value,
   onChange,
   showInstructorFilter = true,
@@ -72,6 +75,27 @@ export function CalendarFiltersBar({
           allOption={{
             value: CALENDAR_FILTER_ALL,
             label: t("calendar.allStudents"),
+          }}
+        />
+      </div>
+
+      <div className="relative min-w-0 flex-1">
+        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <ListFilterIcon className="size-4" />
+        </div>
+        <PersonAutocomplete
+          items={vehicles.map(v => ({ id: v.id, firstName: v.licensePlate, lastName: v.name }))}
+          value={value.vehicleId}
+          onChange={(vehicleId) => onChange({ ...value, vehicleId })}
+          label={t("calendar.vehicle")}
+          inputId="calendar-filter-vehicle"
+          placeholder={t("calendar.vehicle")}
+          emptyMessage=""
+          layout="inline"
+          inputClassName="pl-9"
+          allOption={{
+            value: CALENDAR_FILTER_ALL,
+            label: t("calendar.allVehicles"),
           }}
         />
       </div>

@@ -111,7 +111,7 @@ export function instructorBorderColor(color: string) {
 
 export const CALENDAR_START_HOUR = 0
 export const CALENDAR_END_HOUR = 24
-export const CALENDAR_HOUR_HEIGHT = 64
+export const CALENDAR_HOUR_HEIGHT = 44
 export const CALENDAR_TIME_INTERVAL = 30 // minutes
 export const CALENDAR_TIME_COLUMN_WIDTH = 64
 export const CALENDAR_BOOKING_INSET = 4
